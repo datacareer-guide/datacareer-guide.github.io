@@ -16,9 +16,9 @@ and what they must never look like. Product scope and file layout live elsewhere
 
 ## 0. Brand
 
-Decided on 2026-12-02, from four prototyped directions (`src/pages/prototype/brand.astro`,
-`?variant=A…E`). The name, the mark and the descriptor are settled; the ground is still the paper in
-§1.1 and the rebrand lands as one change.
+Decided on 2026-12-02 from four prototyped directions and the synthesis of two of them, each
+measured at 1440 / 768 / 390 with reduced motion. The name, the mark and the descriptor are settled;
+the ground is still the paper in §1.1 and the rebrand lands as one change.
 
 ### 0.1 Name and descriptor
 
@@ -204,8 +204,8 @@ One component serves a lesson and a note's study material.
 - Brand recorded in §0 (2026-12-02): name **Linhagem**, descriptor `carreira em dados`, the
   confluence mark, Newsreader as the shipped display serif.
 - Rebrand not yet applied to the site: the name in titles and body copy, `public/favicon.svg`, the
-  social card, and the ground moving from paper to bone. The prototype measures 0 FAIL at 1440, 768
-  and 390 (`src/pages/prototype/brand.astro?variant=E`).
+  social card, and the ground moving from paper to bone. The chosen direction measured 0 FAIL at
+  1440, 768 and 390 before its prototype was removed.
 - Course model recorded in `docs/adr/0001-course-and-lesson.md`: a module is a course, the lesson is
   the unit of study, a note is a reference entry.
 - Components with states in Storybook: `Plate`, `SearchTrigger`, `LessonSidebar`.
