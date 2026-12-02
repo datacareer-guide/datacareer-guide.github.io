@@ -260,7 +260,7 @@ const blocks = [
             <h2 id={`contributing-${block.key}`} class="t-head">
               {block.title}
             </h2>
-            <pre>
+            <pre tabindex="0">
               <code set:html={escapeHtml(block.code)} />
             </pre>
           </section>
@@ -289,7 +289,7 @@ const blocks = [
         <h2 id="contributing-commands" class="t-head">
           {copy.commandsTitle}
         </h2>
-        <pre>
+        <pre tabindex="0">
           <code set:html={escapeHtml('bun install\nbun run check\nbun run build')} />
         </pre>
       </section>

@@ -70,6 +70,10 @@ abrir PR, ou continuar na branch?**
 - O bloco de prosa duplicado de `Privacy` e `Contributing` virou `.longform` no
   `global.css`.
 - Modelo do curso registrado em `docs/adr/0001-course-and-lesson.md`.
+- `--ink-muted` estava em 4.14:1 sobre a superfície do sidebar e foi escurecido
+  para 5.4:1; três blocos `<pre>` roláveis ganharam `tabindex="0"`.
+- Verificação de acessibilidade virou comando: `bun run a11y` roda axe-core em 11
+  páginas do build e falha se houver violação WCAG A/AA. Hoje: zero.
 
 ## Pendências técnicas registradas
 

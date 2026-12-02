@@ -11,7 +11,8 @@
     "preview": "astro preview",
     "storybook": "storybook dev -p 6006",
     "storybook:build": "storybook build -o storybook-static",
-    "content:gaps": "node scripts/content-gaps.mjs"
+    "content:gaps": "node scripts/content-gaps.mjs",
+    "a11y": "bash scripts/a11y-check.sh"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",

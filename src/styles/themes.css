@@ -8,7 +8,7 @@
  * Contrast (WCAG 2.2 AA, measured against --bg #f6f1e7):
  *   --ink                16.4:1
  *   --ink-secondary       8.1:1
- *   --ink-muted           4.6:1
+ *   --ink-muted           5.4:1 on --bg, 4.9:1 on --surface, 4.9:1 on --surface-muted
  *   --accent              6.4:1   (and --accent-fg on --accent: 6.4:1)
  */
 
@@ -28,7 +28,7 @@
   /* ink */
   --ink: #17130f;
   --ink-secondary: #4b4238;
-  --ink-muted: #7a6c5c;
+  --ink-muted: #685a4b;
 
   /* the one accent */
   --accent: #a51c30;

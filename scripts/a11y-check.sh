@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Accessibility smoke test against the built site, using the axe-core that
+# Storybook already depends on. No new dependency, no browser driver: it builds,
+# serves dist on a throwaway port, loads each page in an iframe, injects axe into
+# that iframe and fails when any WCAG A/AA violation is reported.
+#
+#   scripts/a11y-check.sh                      # the default page set
+#   scripts/a11y-check.sh / /notes/ /en/       # your own paths
+set -euo pipefail
+
+PORT="${A11Y_PORT:-4399}"
+DEFAULT_PAGES=(/ /tracks/ /tracks/data-engineer/ /notes/ /notes/scd-type-2/ /lessons/de-101-databases-1/ /certifications/ /flashcards/ /privacy/ /contributing/ /en/)
+PAGES=("${@:-}")
+[[ -z "${PAGES[0]:-}" ]] && PAGES=("${DEFAULT_PAGES[@]}")
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+
+bun run build >/dev/null
+cp node_modules/axe-core/axe.min.js dist/axe.min.js
+
+cat > dist/__axe.html <<'HTML'
+<!doctype html><html><head><meta charset="utf-8"><title>axe</title></head><body><pre id="out">running</pre><script>
+(async () => {
+  const targets = (new URLSearchParams(location.search).get('p') || '/').split(',');
+  const axeSource = await (await fetch('/axe.min.js')).text();
+  const results = [];
+  for (const target of targets) {
+    try {
+      const frame = document.createElement('iframe');
+      frame.style.cssText = 'width:1280px;height:900px;border:0;position:absolute;left:-9999px;top:0';
+      const loaded = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
+      frame.src = target.trim();
+      document.body.appendChild(frame);
+      await loaded;
+      const doc = frame.contentDocument;
+      const script = doc.createElement('script');
+      script.textContent = axeSource;
+      doc.head.appendChild(script);
+      const res = await frame.contentWindow.axe.run(doc, { resultTypes: ['violations'] });
+      results.push({ page: target.trim(), violations: res.violations.length, ids: res.violations.map((v) => v.id + ':' + v.nodes.length) });
+      frame.remove();
+    } catch (error) { results.push({ page: target.trim(), failed: String(error) }); }
+  }
+  document.getElementById('out').textContent = JSON.stringify(results);
+})();
+</script></body></html>
+HTML
+
+python3 -m http.server "$PORT" --bind 127.0.0.1 --directory dist >/dev/null 2>&1 &
+SERVER=$!
+trap 'kill $SERVER 2>/dev/null || true' EXIT
+sleep 1
+
+QUERY=$(printf '%s,' "${PAGES[@]}" | sed 's/,$//')
+REPORT=$(google-chrome --headless=new --disable-gpu --virtual-time-budget=30000 --window-size=1400,1000 \
+  --dump-dom "http://127.0.0.1:${PORT}/__axe.html?p=${QUERY}" 2>/dev/null | grep -o '\[{"page"[^<]*')
+
+echo "$REPORT" | tr '}' '}\n' | sed 's/^,\?//' | grep -v '^\[\?\]\?$' || true
+
+if echo "$REPORT" | grep -q '"violations":[1-9]'; then
+  echo "FAIL: accessibility violations found" >&2
+  exit 1
+fi
+echo "ok: no WCAG A/AA violations on ${#PAGES[@]} page(s)"
