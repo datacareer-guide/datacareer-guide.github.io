@@ -9,6 +9,7 @@ import { render } from 'astro:content';
 
 import LessonSidebar from '@/components/islands/LessonSidebar.svelte';
 import CourseEnd from '@/components/course/CourseEnd.svelte';
+import Footer from '@/components/Footer.astro';
 import LessonFooter from '@/components/course/LessonFooter.svelte';
 import Quiz from '@/components/quiz/Quiz.svelte';
 import BaseLayout from '@/layouts/BaseLayout.astro';
@@ -266,6 +267,10 @@ const pageDescription = entry.data.goal;
         {next === undefined && (
           <CourseEnd client:visible data={courseEndData} locale={locale} />
         )}
+
+        {/* The site footer scrolls with the lesson, so the consent link is still
+            reachable while the shell stays fixed. */}
+        <Footer {locale} />
       </article>
     </div>
 
@@ -282,13 +287,47 @@ const pageDescription = entry.data.goal;
 </BaseLayout>
 
 <style>
+  /*
+   * A lesson is a fixed shell: the nav stays pinned at the top, the action bar
+   * is fixed at the bottom, the sidebar sits pinned under the nav, and only the
+   * article scrolls. The document itself never scrolls.
+   */
+  :global(html),
+  :global(body) {
+    block-size: 100dvh;
+    /* `clip` (not `hidden`) so the document never becomes a scroll container:
+       no scrollbar, and wheel/keyboard/scrollTo cannot scroll it. Only the
+       article (or the collapsed layout on a phone) scrolls. */
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  /* The action bar is the lesson's bottom chrome; the site footer steps aside
+     rather than collide with it. */
+  :global(body footer[data-pagefind-ignore]) {
+    display: none;
+  }
+
+  /* main fills the height between the pinned nav and the viewport edge. */
+  :global(main#main-content) {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+    overflow: hidden;
+  }
+
   .lesson-wrap {
+    flex: 1;
+    min-block-size: 0;
+    display: flex;
+    flex-direction: column;
     padding-block-start: clamp(0.75rem, 2vw, 1.25rem);
-    /* Room for the fixed lesson footer. */
-    padding-block-end: 5.5rem;
+    /* Room for the fixed action bar lives on the scrollers, not the shell. */
+    --lesson-action-clear: 5.5rem;
   }
 
   .crumbs {
+    flex: none;
     color: var(--ink-muted);
   }
 
@@ -316,20 +355,30 @@ const pageDescription = entry.data.goal;
 
   /* Sidebar first = the left rail; it separates by tone, never a border. */
   .lesson-layout {
+    flex: 1;
+    min-block-size: 0;
     display: grid;
     grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
     gap: clamp(2rem, 5vw, 4.5rem);
-    align-items: start;
+    align-items: stretch;
     margin-block-start: var(--block-gap);
   }
 
   .lesson-sidebar {
-    position: sticky;
-    top: clamp(1rem, 3vw, 2rem);
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-block-end: var(--lesson-action-clear);
+    scroll-padding-block-end: var(--lesson-action-clear);
   }
 
   .lesson {
     min-width: 0;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-block-end: var(--lesson-action-clear);
+    scroll-padding-block-end: var(--lesson-action-clear);
   }
 
   .lesson-head {
@@ -410,14 +459,29 @@ const pageDescription = entry.data.goal;
   }
 
   @media (max-width: 63.99rem) {
+    /* On a narrow viewport the layout itself becomes the one scroller: the
+       article and the collapsed sidebar (drawer) stack inside it. */
     .lesson-layout {
       grid-template-columns: 1fr;
+      align-items: start;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-block-end: var(--lesson-action-clear);
+      scroll-padding-block-end: var(--lesson-action-clear);
     }
 
     .lesson-sidebar {
-      position: static;
       order: 2;
       margin-block-start: var(--block-gap);
+      min-block-size: auto;
+      overflow: visible;
+      padding-block-end: 0;
+    }
+
+    .lesson {
+      min-block-size: auto;
+      overflow: visible;
+      padding-block-end: 0;
     }
   }
 </style>
