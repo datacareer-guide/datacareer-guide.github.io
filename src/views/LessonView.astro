@@ -8,13 +8,15 @@
 import { render } from 'astro:content';
 
 import LessonSidebar from '@/components/islands/LessonSidebar.svelte';
+import CourseEnd from '@/components/prototype/CourseEnd.svelte';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import {
   getLessonBySlug,
   getTrackByModuleId,
   listLessonsByModule,
+  loadSiteData,
 } from '@/lib/content-loader';
-import { trackHref } from '@/lib/graph';
+import { certHref, trackHref } from '@/lib/graph';
 import { getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
 
 interface Props {
@@ -92,7 +94,23 @@ const nextCourse =
     ? toCourseLink(coursesWithLessons[coursePosition + 1])
     : null;
 
-/** Reference kinds in the page's language; `kind` is schema vocabulary, not UI. */
+/* PROTOTYPE data: what the end of this course could show. */
+const courseNotes = currentCourse ? (currentCourse.module.notes ?? []) : [];
+const siteData = await loadSiteData();
+const courseCerts = [...siteData.certRecords.values()]
+  .filter(({ cert }) =>
+    (cert.domains ?? []).some((domain) =>
+      (domain.notes ?? []).some((slug) => courseNotes.includes(slug)),
+    ),
+  )
+  .map(({ cert }) => ({
+    code: cert.code,
+    title: pickLocalized(cert.title, locale),
+    href: certHref(locale, cert.id),
+  }));
+
+const courseOutcome = currentCourse?.module.outcome;
+
 const refKindLabel = (kind: string): string =>
   isEn
     ? ({ 'official-docs': 'official docs', book: 'book', article: 'article', video: 'video', repo: 'repository' } as Record<string, string>)[kind] ?? kind
@@ -121,6 +139,19 @@ const copy = isEn
     };
 
 const trackHrefHere = trackHref(locale, track.track.id);
+
+const courseEndData = {
+  courseTitle: moduleTitle,
+  lessonCount: moduleLessons.length,
+  outcomes: courseOutcome?.can ? [pickLocalized(courseOutcome.can, locale)] : [],
+  deliverable: courseOutcome?.deliverable
+    ? pickLocalized(courseOutcome.deliverable, locale)
+    : '',
+  certs: courseCerts,
+  nextCourse,
+  trackHref: trackHrefHere,
+  trackTitle: pickLocalized(track.track.title, locale),
+};
 const pageDescription = entry.data.goal;
 ---
 
@@ -184,6 +215,10 @@ const pageDescription = entry.data.goal;
           <h2 id="dcg-lesson-exercise" class="t-head">{copy.exercise}</h2>
           <p class="t-body">{entry.data.exercise}</p>
         </section>
+
+        {next === undefined && (
+          <CourseEnd client:load data={courseEndData} locale={locale} />
+        )}
 
         {
           entry.data.refs.length > 0 && (

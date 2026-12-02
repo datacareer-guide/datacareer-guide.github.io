@@ -29,7 +29,8 @@
 </script>
 
 <figure class="plate">
-  <svg {viewBox} role="img" aria-label={label}>
+  <div class="frame">
+    <svg {viewBox} role="img" aria-label={label}>
     {#each rails as rail (rail.id)}
       <g class="rail">
         <path d={rail.path} />
@@ -44,7 +45,8 @@
       <circle class="here" cx={focus.x} cy={focus.y} r="7" />
       <text class="focus-label" x={focus.x + 16} y={focus.y - 16}>{focus.label}</text>
     {/if}
-  </svg>
+    </svg>
+  </div>
 
   {#if caption}
     <figcaption>{caption}</figcaption>
@@ -55,12 +57,29 @@
   .plate {
     margin: 0;
     padding-block-end: clamp(1rem, 3vw, 2.5rem);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  /* On a phone the plate scrolls sideways at a readable size instead of
+     shrinking its labels below 13px. */
+  .frame {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    max-inline-size: 100%;
   }
 
   svg {
     display: block;
-    width: 100%;
-    height: auto;
+    inline-size: 100%;
+    min-inline-size: 34rem;
+    block-size: auto;
+  }
+
+  @media (min-width: 40rem) {
+    svg {
+      min-inline-size: 0;
+    }
   }
 
   .rail path {

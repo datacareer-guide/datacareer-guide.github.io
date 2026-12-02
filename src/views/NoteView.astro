@@ -48,6 +48,12 @@ const backlinks = note.node?.backlinks ?? [];
 const usedInTracks = note.node?.usedInTracks ?? [];
 const usedInCerts = note.node?.usedInCerts ?? [];
 
+/** Reference kinds in the page's language; `kind` is schema vocabulary. */
+const refKindLabel = (kind: string): string =>
+  isEn
+    ? ({ 'official-docs': 'official docs', book: 'book', article: 'article', video: 'video', repo: 'repository' } as Record<string, string>)[kind] ?? kind
+    : ({ 'official-docs': 'documentação oficial', book: 'livro', article: 'artigo', video: 'vídeo', repo: 'repositório' } as Record<string, string>)[kind] ?? kind;
+
 const copy = isEn
   ? {
       home: 'Home',
@@ -57,6 +63,7 @@ const copy = isEn
       refsLabel: 'Official docs',
       studyTitle: 'Study material',
       backlinksTitle: 'Backlinks',
+      graphTitle: 'This note in the graph',
       usedInTitle: 'Used in',
       inTracks: 'Tracks',
       inCerts: 'Certifications',
@@ -75,6 +82,7 @@ const copy = isEn
       refsLabel: 'Documentação oficial',
       studyTitle: 'Material de estudo',
       backlinksTitle: 'Backlinks',
+      graphTitle: 'Esta nota no grafo',
       usedInTitle: 'Usado em',
       inTracks: 'Trilhas',
       inCerts: 'Certificações',
@@ -177,7 +185,7 @@ const copy = isEn
                               >
                                 {ref.title}
                               </a>
-                              <span class="t-small note-ref-kind">{ref.kind}</span>
+                              <span class="t-small note-ref-kind">{refKindLabel(ref.kind)}</span>
                             </li>
                           ))}
                         </ul>
@@ -195,10 +203,13 @@ const copy = isEn
             </p>
           </NoteStudyTabs>
         </section>
+        <section class="note-graph" aria-labelledby="dcg-note-graph">
+          <h2 id="dcg-note-graph" class="aside-title">{copy.graphTitle}</h2>
+          <LocalGraph client:visible data={localGraph} locale={locale} />
+        </section>
       </article>
 
       <aside class="note-aside" data-pagefind-ignore aria-label={copy.backlinksTitle}>
-        <LocalGraph client:visible data={localGraph} locale={locale} />
 
         <section class="aside-block" aria-labelledby="dcg-note-backlinks">
           <h2 id="dcg-note-backlinks" class="aside-title">{copy.backlinksTitle}</h2>
@@ -427,6 +438,11 @@ const copy = isEn
     display: flex;
     flex-direction: column;
     gap: var(--block-gap);
+  }
+
+  .note-graph {
+    margin-block-start: var(--section-gap);
+    max-width: 40rem;
   }
 
   .aside-title {
