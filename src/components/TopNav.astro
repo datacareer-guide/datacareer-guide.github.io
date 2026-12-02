@@ -41,23 +41,22 @@ const isActive = (path: string): boolean =>
 
 <header data-pagefind-ignore class="bg-bg">
   <div class="wrap flex items-center gap-8 py-5">
-    <a href={homeHref} class="flex shrink-0 items-center gap-[0.6em] text-ink">
-      <img
-        src="/brand/linhagem-mark.svg"
-        alt=""
-        aria-hidden="true"
-        loading="eager"
-        class="h-[1.35em] w-auto shrink-0"
-      />
-      <span class="flex items-baseline gap-2">
+    <a href={homeHref} class="flex shrink-0 flex-col text-ink">
+      <span
+        class="mb-1 hidden w-fit bg-accent px-1.5 py-[0.1rem] font-sans text-[0.625rem] font-semibold uppercase tracking-[0.12em] text-accent-fg sm:block"
+        title={t(locale, 'nav.previewNote')}
+      >
+        {t(locale, 'nav.preview')}
+      </span>
+      <span class="flex items-center gap-[0.6em]">
+        <img
+          src="/brand/linhagem-mark.svg"
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+          class="h-[1.35em] w-auto shrink-0"
+        />
         <span class="font-serif text-[1.125rem] tracking-[-0.02em]">Linhagem</span>
-        <span
-          class="hidden items-center gap-1 font-sans text-[0.75rem] text-ink-muted sm:inline-flex"
-          title={t(locale, 'nav.previewNote')}
-        >
-          <span class="inline-block size-1.5 rounded-full bg-accent" aria-hidden="true"></span>
-          {t(locale, 'nav.preview')}
-        </span>
       </span>
     </a>
 

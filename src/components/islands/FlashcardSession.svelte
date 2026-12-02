@@ -55,7 +55,7 @@
           of: 'of',
           previous: 'Previous',
           next: 'Next',
-          keys: 'Space or Enter reveals · 1 knew it · 2 review · ← → move',
+          keys: 'Space or Enter reveals · 1 knew it · 2 review · ← goes back',
           summaryTitle: 'Session done',
           summaryLead: 'One pass through the deck, with your verdicts below.',
           sabiaCount: 'knew',
@@ -74,7 +74,7 @@
           of: 'de',
           previous: 'Anterior',
           next: 'Próxima',
-          keys: 'Espaço ou Enter revela · 1 sabia · 2 revisar · ← → navegam',
+          keys: 'Espaço ou Enter revela · 1 sabia · 2 revisar · ← volta',
           summaryTitle: 'Sessão concluída',
           summaryLead: 'Uma passada pelo baralho, com seus vereditos abaixo.',
           sabiaCount: 'sabidas',
@@ -185,44 +185,86 @@
       <span class="t-small text-ink-muted">{difficultyLabel}</span>
     </div>
 
-    <button
-      type="button"
-      onclick={toggleReveal}
-      aria-label={session.revealed ? copy.hide : copy.reveal}
-      class="min-h-40 w-full bg-surface p-5 text-left hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-    >
-      <span class="t-small block text-ink-muted">
-        {session.revealed ? copy.back : copy.front}
-      </span>
-      <span class="mt-2 block text-[1.0625rem] leading-6 text-ink">
+    <div class="card" class:revealed={session.revealed}>
+      <p class="t-small card-side">{session.revealed ? copy.back : copy.front}</p>
+      <p class="card-text">
         {session.revealed ? pickLocalized(card.back, locale) : pickLocalized(card.front, locale)}
-      </span>
-    </button>
+      </p>
+    </div>
 
     {#if session.revealed}
-      <div class="flex flex-wrap items-center gap-2">
-        <Button variant="primary" size="sm" onclick={() => setVerdict('sabia')}>
+      <div class="actions">
+        <Button variant="primary" size="md" onclick={() => setVerdict('sabia')}>
           {copy.sabia}
         </Button>
-        <Button variant="secondary" size="sm" onclick={() => setVerdict('revisar')}>
+        <Button variant="outline" size="md" onclick={() => setVerdict('revisar')}>
           {copy.revisar}
         </Button>
       </div>
     {:else}
-      <div class="flex flex-wrap items-center gap-2">
-        <Button variant="outline" size="sm" onclick={() => moveCard(-1)}>
-          <ArrowLeft class="size-4" aria-hidden="true" focusable="false" />
-          {copy.previous}
-        </Button>
-        <Button variant="outline" size="sm" onclick={() => moveCard(1)}>
-          {copy.next}
-          <ArrowRight class="size-4" aria-hidden="true" focusable="false" />
+      <div class="actions">
+        <Button variant="primary" size="md" onclick={toggleReveal}>
+          {copy.reveal}
+          <kbd class="key">Space</kbd>
         </Button>
       </div>
     {/if}
 
-    <p class="t-small text-ink-muted">{copy.keys}</p>
+    <p class="t-small keys">{copy.keys}</p>
   {:else}
     <p class="t-small text-ink-muted">{copy.empty}</p>
   {/if}
 </div>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-block: 1.25rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    background-color: var(--surface);
+    min-block-size: 9rem;
+  }
+
+  .card-side {
+    margin: 0;
+    color: var(--ink-muted);
+  }
+
+  .card-text {
+    margin: 0;
+    font-family: var(--font-serif), serif;
+    font-size: clamp(1.2rem, 1.9vw, 1.5rem);
+    line-height: 1.3;
+    color: var(--ink);
+  }
+
+  .revealed .card-text {
+    font-family: inherit;
+    font-size: var(--step-body);
+    line-height: 1.55;
+    color: var(--ink-secondary);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .key {
+    margin-inline-start: 0.5rem;
+    padding: 0.05rem 0.4rem;
+    border: 1px solid color-mix(in srgb, var(--accent-fg) 45%, transparent);
+    border-radius: 3px;
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+  }
+
+  .keys {
+    margin-block-start: 1.25rem;
+    color: var(--ink-muted);
+  }
+</style>

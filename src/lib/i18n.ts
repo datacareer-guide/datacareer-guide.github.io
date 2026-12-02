@@ -277,5 +277,5 @@ export function documentTitle(page: string, locale: Locale): string {
 
 /** Home long form: `Linhagem — guia de carreira em dados` (descriptor translated in EN). */
 export function homeTitle(locale: Locale): string {
-  return locale === 'en' ? 'Linhagem — data careers guide' : 'Linhagem — guia de carreira em dados';
+  return locale === 'en' ? 'Linhagem — guide to data careers' : 'Linhagem — guia de carreira em dados';
 }
