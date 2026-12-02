@@ -1,0 +1,96 @@
+id: aws-dea
+provider: aws
+code: DEA-C01
+title:
+  pt: AWS Certified Data Engineer – Associate
+  en: AWS Certified Data Engineer – Associate
+summary:
+  pt: >-
+    A certificação de dados da AWS no nível associate: Glue, EMR, Kinesis, Redshift e Lake
+    Formation aparecem sempre amarrados a uma decisão de ingestão, armazenamento ou segurança.
+    Catálogo planejado — o material de estudo já está mapeado nas notas compartilhadas.
+  en: >-
+    AWS's data certification at associate level: Glue, EMR, Kinesis, Redshift and Lake Formation
+    always appear tied to an ingestion, storage or security decision. Catalogue entry is planned —
+    the study material is already mapped onto the shared notes.
+officialGuideUrl: https://aws.amazon.com/certification/certified-data-engineer-associate/
+status: planned
+domains:
+  - id: dea-ingestion
+    weight: '~34%'
+    title:
+      pt: Ingestão e transformação de dados
+      en: Data ingestion and transformation
+    objectives:
+      - pt: Escolher entre Glue, EMR e Kinesis para uma carga batch ou streaming.
+        en: Choose between Glue, EMR and Kinesis for a batch or streaming load.
+      - pt: Implementar transformações idempotentes e reprocessáveis.
+        en: Implement idempotent, replayable transformations.
+      - pt: Tratar dados semiestruturados com formatos colunares e catálogo.
+        en: Handle semi-structured data with columnar formats and a catalog.
+    notes:
+      - etl-vs-elt
+      - incremental-load
+    officialDocs:
+      - title: AWS Glue documentation
+        url: https://docs.aws.amazon.com/glue/
+      - title: Amazon Kinesis Data Streams documentation
+        url: https://docs.aws.amazon.com/streams/latest/dev/introduction.html
+  - id: dea-store
+    weight: '~26%'
+    title:
+      pt: Gerenciamento de armazenamento de dados
+      en: Data store management
+    objectives:
+      - pt: Modelar em Redshift com chaves de distribuição e ordenação adequadas.
+        en: Model in Redshift with appropriate distribution and sort keys.
+      - pt: Organizar o data lake em camadas brutas, refinadas e de consumo.
+        en: Organize the data lake into raw, refined and consumption layers.
+      - pt: Aplicar ciclo de vida e compactação de arquivos no S3.
+        en: Apply lifecycle policies and file compaction on S3.
+    notes:
+      - databases-oltp-olap
+      - dimensional-modeling
+    officialDocs:
+      - title: Amazon Redshift documentation
+        url: https://docs.aws.amazon.com/redshift/
+      - title: Amazon S3 documentation
+        url: https://docs.aws.amazon.com/s3/
+  - id: dea-operations
+    weight: '~22%'
+    title:
+      pt: Operações e suporte de dados
+      en: Data operations and support
+    objectives:
+      - pt: Orquestrar com Step Functions e agendar com EventBridge.
+        en: Orchestrate with Step Functions and schedule with EventBridge.
+      - pt: Monitorar pipelines e responder a falhas com retry e alarmes.
+        en: Monitor pipelines and respond to failures with retries and alarms.
+      - pt: Automatizar a infraestrutura com IaC.
+        en: Automate infrastructure with IaC.
+    notes:
+      - incremental-load
+    officialDocs:
+      - title: AWS Step Functions documentation
+        url: https://docs.aws.amazon.com/step-functions/
+      - title: Amazon CloudWatch documentation
+        url: https://docs.aws.amazon.com/cloudwatch/
+  - id: dea-security
+    weight: '~18%'
+    title:
+      pt: Segurança e governança de dados
+      en: Data security and governance
+    objectives:
+      - pt: Aplicar controle de acesso no nível de tabela e coluna com Lake Formation.
+        en: Apply table- and column-level access control with Lake Formation.
+      - pt: Criptografar dados em repouso e em trânsito com KMS.
+        en: Encrypt data at rest and in transit with KMS.
+      - pt: Classificar PII e definir retenção e auditoria.
+        en: Classify PII and define retention and auditing.
+    notes:
+      - dimensional-modeling
+    officialDocs:
+      - title: AWS Lake Formation documentation
+        url: https://docs.aws.amazon.com/lake-formation/
+      - title: AWS Key Management Service documentation
+        url: https://docs.aws.amazon.com/kms/

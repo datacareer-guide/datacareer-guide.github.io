@@ -1,0 +1,174 @@
+id: ai-ml-engineer
+order: 3
+title:
+  pt: Engenharia de AI/ML
+  en: AI/ML Engineering
+subtitle:
+  pt: De features a modelos servidos
+  en: From features to served models
+description:
+  pt: >-
+    Esqueleto estruturado em três níveis: fundamentos de Python, matemática e ML; engenharia de
+    features e ML clássico; e LLM engineering, RAG, avaliação e serving. A trilha herda os
+    fundamentos de dados de Engenharia de Dados — sem pipeline confiável não existe modelo
+    confiável.
+  en: >-
+    A three-tier skeleton: Python, math and ML foundations; feature engineering and classical ML;
+    and LLM engineering, RAG, evaluation and serving. The track inherits its data foundations from
+    Data Engineering — there is no reliable model without a reliable pipeline.
+accent: branch
+relatedCerts:
+  - gcp-pde
+  - aws-dea
+tiers:
+  - id: ml-101
+    code: '101'
+    title:
+      pt: Fundamentos
+      en: Foundations
+    modules:
+      - id: ml-101-python
+        title:
+          pt: Python para Dados e ML
+          en: Python for Data and ML
+        summary:
+          pt: >-
+            Ambientes reproduzíveis, NumPy e pandas sem loop em Python, e a diferença entre um
+            notebook que roda na sua máquina e um artefato que roda em qualquer lugar.
+          en: >-
+            Reproducible environments, NumPy and pandas without Python loops, and the difference
+            between a notebook that runs on your machine and an artifact that runs anywhere.
+        requires: []
+      - id: ml-101-math
+        title:
+          pt: Matemática Aplicada
+          en: Applied Mathematics
+        summary:
+          pt: >-
+            Álgebra linear, probabilidade e gradiente o suficiente para ler um artigo e entender
+            por que a loss não desce — sem virar um curso de análise real.
+          en: >-
+            Enough linear algebra, probability and gradients to read a paper and understand why the
+            loss will not go down — without becoming a real analysis course.
+        requires:
+          - ml-101-python
+      - id: ml-101-ml
+        title:
+          pt: Fundamentos de Machine Learning
+          en: Machine Learning Foundations
+        summary:
+          pt: >-
+            Viés-variância, validação cruzada, vazamento de dados e métricas que respondem à
+            pergunta do negócio. Baseline primeiro, modelo complexo depois.
+          en: >-
+            Bias-variance, cross-validation, data leakage and metrics that answer the business
+            question. Baseline first, complex model later.
+        requires:
+          - ml-101-math
+  - id: ml-201
+    code: '201'
+    title:
+      pt: Intermediário
+      en: Intermediate
+    modules:
+      - id: ml-201-features
+        title:
+          pt: Engenharia de Features
+          en: Feature Engineering
+        summary:
+          pt: >-
+            Features derivadas de eventos, janelas de agregação e consistência entre treino e
+            serving. Feature store só resolve o problema se a definição for única.
+          en: >-
+            Event-derived features, aggregation windows and train/serve consistency. A feature
+            store only solves the problem when the definition is single-sourced.
+        notes:
+          - etl-vs-elt
+          - incremental-load
+        requires:
+          - ml-101-ml
+      - id: ml-201-classical
+        title:
+          pt: ML Clássico em Produção
+          en: Classical ML in Production
+        summary:
+          pt: >-
+            Regressão, árvores e gradient boosting com dados tabulares: ainda o estado da arte na
+            maioria dos problemas de negócio, e muito mais barato de operar.
+          en: >-
+            Regression, trees and gradient boosting on tabular data: still the state of the art for
+            most business problems, and far cheaper to operate.
+        notes:
+          - dimensional-modeling
+        requires:
+          - ml-201-features
+  - id: ml-301
+    code: '301'
+    title:
+      pt: Avançado
+      en: Advanced
+    modules:
+      - id: ml-301-llm
+        title:
+          pt: LLM Engineering
+          en: LLM Engineering
+        summary:
+          pt: >-
+            Prompting estruturado, tool calling, contexto e custo por token. Escolher entre
+            fine-tuning e prompting é uma decisão de produto, não de moda.
+          en: >-
+            Structured prompting, tool calling, context and cost per token. Choosing between
+            fine-tuning and prompting is a product decision, not a fashion one.
+        requires:
+          - ml-201-classical
+      - id: ml-301-rag
+        title:
+          pt: RAG e Recuperação
+          en: RAG and Retrieval
+        summary:
+          pt: >-
+            Chunking, embeddings, busca híbrida e re-ranking. A qualidade da resposta é limitada
+            pela qualidade do índice que você construiu.
+          en: >-
+            Chunking, embeddings, hybrid search and re-ranking. Answer quality is capped by the
+            quality of the index you built.
+        requires:
+          - ml-301-llm
+      - id: ml-301-evals
+        title:
+          pt: Avaliação e MLOps de Serving
+          en: Evaluation and MLOps Serving
+        summary:
+          pt: >-
+            Conjuntos de avaliação versionados, regressão de qualidade em CI e deploy com
+            rollback. Sem eval, toda mudança de prompt é fé.
+          en: >-
+            Versioned evaluation sets, quality regression in CI and deploys with rollback. Without
+            evals, every prompt change is faith.
+        requires:
+          - ml-301-rag
+branches:
+  - fromTier: ml-201
+    toTrack: data-engineer
+    label:
+      pt: Engenharia de Dados
+      en: Data Engineering
+    description:
+      pt: >-
+        Features boas nascem de pipelines boas. Se a sua dor é ingestão, orquestração ou
+        streaming, volte para a trilha de Engenharia de Dados.
+      en: >-
+        Good features come from good pipelines. If your pain is ingestion, orchestration or
+        streaming, go back to the Data Engineering track.
+  - fromTier: ml-301
+    toTrack: analytics-engineer
+    label:
+      pt: Analytics Engineering
+      en: Analytics Engineering
+    description:
+      pt: >-
+        Métricas de produto e de modelo precisam da mesma definição. A trilha de Analytics
+        Engineering entrega a camada semântica onde as duas conversam.
+      en: >-
+        Product metrics and model metrics need the same definition. The Analytics Engineering
+        track delivers the semantic layer where both meet.

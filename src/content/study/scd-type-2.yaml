@@ -1,0 +1,127 @@
+noteId: scd-type-2
+flashcards:
+  - id: scd2-f01
+    difficulty: easy
+    front:
+      pt: O que uma SCD tipo 2 preserva que o tipo 1 descarta?
+      en: What does SCD type 2 preserve that type 1 discards?
+    back:
+      pt: >-
+        O histórico das mudanças de atributo. O tipo 1 sobrescreve o valor antigo; o tipo 2 cria
+        uma nova linha por versão e mantém as anteriores válidas para os fatos do passado.
+      en: >-
+        The history of attribute changes. Type 1 overwrites the old value; type 2 adds a row per
+        version and keeps earlier ones valid for past facts.
+  - id: scd2-f02
+    difficulty: medium
+    front:
+      pt: Por que a junção entre fato e dimensão histórica usa meia-abertura no intervalo?
+      en: Why does the fact-to-history join use a half-open interval?
+    back:
+      pt: >-
+        Porque `>= valid_from AND < valid_to` impede que uma data pertença a duas versões ao mesmo
+        tempo. Intervalos fechados criam sobreposição de um dia quando uma versão termina e a
+        próxima começa no mesmo dia.
+      en: >-
+        Because `>= valid_from AND < valid_to` stops a date from belonging to two versions at
+        once. Closed intervals overlap for one day when one version ends and the next starts on the
+        same day.
+  - id: scd2-f03
+    difficulty: medium
+    front:
+      pt: O que é a surrogate key e por que o fato referencia ela?
+      en: What is the surrogate key and why does the fact reference it?
+    back:
+      pt: >-
+        É a chave sintética de cada versão da dimensão. O fato aponta para ela porque a chave de
+        negócio (customer_id) se repete entre versões — a surrogate identifica uma versão
+        específica.
+      en: >-
+        It is the synthetic key of each dimension version. The fact references it because the
+        business key (customer_id) repeats across versions — the surrogate identifies one specific
+        version.
+  - id: scd2-f04
+    difficulty: hard
+    front:
+      pt: Qual teste pega duas versões abertas para o mesmo cliente?
+      en: Which test catches two open versions for the same customer?
+    back:
+      pt: >-
+        Agrupar por chave de negócio e contar as linhas com `is_current` verdadeiro; qualquer
+        grupo com contagem maior que 1 falha. Duas versões abertas quebram a junção por `is_current`
+        e produzem duplicação.
+      en: >-
+        Group by business key and count rows where `is_current` is true; any group above 1 fails.
+        Two open versions break the `is_current` join and produce duplication.
+quiz:
+  - id: scd2-q01
+    question:
+      pt: Um cliente mudou de segmento em março. Qual estratégia mantém as vendas de janeiro no segmento antigo?
+      en: A customer changed segment in March. Which strategy keeps January sales in the old segment?
+    options:
+      - id: a
+        text:
+          pt: 'SCD tipo 1, sobrescrevendo o segmento'
+          en: 'SCD type 1, overwriting the segment'
+      - id: b
+        text:
+          pt: 'SCD tipo 2, com valid_from e valid_to por versão'
+          en: 'SCD type 2, with valid_from and valid_to per version'
+      - id: c
+        text:
+          pt: 'SCD tipo 3, com uma coluna previous_segment'
+          en: 'SCD type 3, with a previous_segment column'
+      - id: d
+        text: { pt: Apagar a dimensão e recriar do zero todo dia, en: Drop the dimension and rebuild it daily }
+    answer: b
+    explanation:
+      pt: >-
+        Só o tipo 2 mantém a versão vigente em cada data. O tipo 1 reescreve o passado; o tipo 3
+        guarda apenas a transição anterior.
+      en: >-
+        Only type 2 keeps the version that was current on each date. Type 1 rewrites the past; type
+        3 stores just the previous transition.
+  - id: scd2-q02
+    question:
+      pt: A versão atual tem valid_to nulo. Qual predicado inclui essa linha no join por data do evento?
+      en: The current version has a null valid_to. Which predicate includes that row in the event-date join?
+    options:
+      - id: a
+        text: { pt: 'f.order_date <= d.valid_to', en: 'f.order_date <= d.valid_to' }
+      - id: b
+        text: { pt: 'f.order_date >= d.valid_from AND f.order_date < COALESCE(d.valid_to, ''9999-12-31'')', en: 'f.order_date >= d.valid_from AND f.order_date < COALESCE(d.valid_to, ''9999-12-31'')' }
+      - id: c
+        text: { pt: 'd.is_current = FALSE', en: 'd.is_current = FALSE' }
+      - id: d
+        text: { pt: 'f.order_date = d.valid_from', en: 'f.order_date = d.valid_from' }
+    answer: b
+    explanation:
+      pt: >-
+        Comparar diretamente com NULL nunca retorna verdadeiro. O COALESCE transforma a versão
+        aberta em um limite superior efetivo.
+      en: >-
+        Comparing directly with NULL never returns true. COALESCE turns the open version into an
+        effective upper bound.
+  - id: scd2-q03
+    question:
+      pt: O que acontece se uma recarga fechar a versão anterior e inserir a nova sem transação?
+      en: What happens when a reload closes the previous version and inserts the new one without a transaction?
+    options:
+      - id: a
+        text:
+          pt: 'Nada, o warehouse sempre isola DDL'
+          en: 'Nothing, the warehouse always isolates DDL'
+      - id: b
+        text: { pt: Um leitor pode ver duas versões abertas e contar o cliente duas vezes, en: A reader may see two open versions and count the customer twice }
+      - id: c
+        text: { pt: O MERGE falha automaticamente e faz rollback, en: The MERGE fails automatically and rolls back }
+      - id: d
+        text: { pt: O histórico é descartado na próxima execução, en: History is discarded on the next run }
+    answer: b
+    explanation:
+      pt: >-
+        Entre o UPDATE e o INSERT existe um instante com duas linhas abertas. Embrulhar as duas
+        operações na mesma transação mantém o invariante de uma versão aberta.
+      en: >-
+        Between the UPDATE and the INSERT there is an instant with two open rows. Wrapping both
+        operations in one transaction preserves the single-open-version invariant.

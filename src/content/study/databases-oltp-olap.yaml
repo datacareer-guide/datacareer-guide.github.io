@@ -1,0 +1,120 @@
+noteId: databases-oltp-olap
+flashcards:
+  - id: oltp-f01
+    difficulty: easy
+    front:
+      pt: Qual é a operação dominante em um banco OLTP?
+      en: What is the dominant operation in an OLTP database?
+    back:
+      pt: >-
+        Escritas e leituras pontuais por chave, em transações curtas e concorrentes — por exemplo,
+        inserir um pedido e consultar o saldo de um cliente.
+      en: >-
+        Point writes and reads by key, in short concurrent transactions — for example inserting an
+        order and reading a customer balance.
+  - id: oltp-f02
+    difficulty: easy
+    front:
+      pt: Por que o armazenamento colunar favorece consultas analíticas?
+      en: Why does columnar storage favour analytical queries?
+    back:
+      pt: >-
+        Porque só lê as colunas usadas na consulta e comprime valores de mesmo tipo em sequência.
+        Ler 4 de 80 colunas custa aproximadamente 4/80 do I/O de uma leitura por linha.
+      en: >-
+        Because it reads only the columns the query uses and compresses same-type values in
+        sequence. Reading 4 of 80 columns costs roughly 4/80 of the I/O of a row read.
+  - id: oltp-f03
+    difficulty: medium
+    front:
+      pt: Que garantias o ACID oferece e para qual unidade?
+      en: What guarantees does ACID offer and for which unit?
+    back:
+      pt: >-
+        Atomicidade, consistência, isolamento e durabilidade por transação. A garantia vale para
+        cada transação, não para uma consulta analítica que agrega milhões de linhas.
+      en: >-
+        Atomicity, consistency, isolation and durability per transaction. The guarantee holds for
+        each transaction, not for an analytical query aggregating millions of rows.
+  - id: oltp-f04
+    difficulty: medium
+    front:
+      pt: Por que rodar um relatório pesado no banco transacional é um problema?
+      en: Why is running a heavy report on the transactional database a problem?
+    back:
+      pt: >-
+        Porque a varredura e a agregação competem por I/O, CPU e locks com o tráfego de escrita. O
+        checkout espera o relatório terminar.
+      en: >-
+        Because the scan and aggregation compete for I/O, CPU and locks with write traffic.
+        Checkout waits for the report to finish.
+quiz:
+  - id: oltp-q01
+    question:
+      pt: Um time precisa somar 24 meses de vendas por região. Qual destino é adequado?
+      en: A team needs to sum 24 months of sales by region. Which destination is appropriate?
+    options:
+      - id: a
+        text: { pt: O banco transacional que já atende o checkout, en: The transactional database already serving checkout }
+      - id: b
+        text: { pt: Um armazém colunar com tabelas modeladas em estrela, en: A columnar warehouse with star-schema tables }
+      - id: c
+        text: { pt: Um índice B-tree adicional no banco de pedidos, en: An extra B-tree index on the orders database }
+      - id: d
+        text: { pt: Um cache em memória do banco transacional, en: An in-memory cache of the transactional database }
+    answer: b
+    explanation:
+      pt: >-
+        A agregação varre muitas linhas e poucas colunas — o caso de uso colunar. No transacional
+        ela compete com o checkout.
+      en: >-
+        The aggregation scans many rows and few columns — the columnar use case. On the
+        transactional database it competes with checkout.
+  - id: oltp-q02
+    question:
+      pt: Qual afirmação sobre normalização está correta?
+      en: Which statement about normalization is correct?
+    options:
+      - id: a
+        text: { pt: OLTP tende a normalizar em 3NF para evitar anomalias de escrita, en: OLTP tends to normalize to 3NF to avoid write anomalies }
+      - id: b
+        text: { pt: OLAP exige 3NF para consultas rápidas, en: OLAP requires 3NF for fast queries }
+      - id: c
+        text: { pt: Bancos colunares não aceitam dados desnormalizados, en: Columnar databases reject denormalized data }
+      - id: d
+        text: { pt: Normalização e desnormalização produzem o mesmo custo de leitura, en: Normalization and denormalization have the same read cost }
+    answer: a
+    explanation:
+      pt: >-
+        Normalizar reduz redundância e anomalias de escrita. No analítico, a desnormalização em
+        estrela reduz JOINs e é aceitável porque o custo de storage caiu.
+      en: >-
+        Normalizing reduces redundancy and write anomalies. In analytics, star-schema
+        denormalization reduces JOINs and is acceptable because storage cost dropped.
+  - id: oltp-q03
+    question:
+      pt: O que caracteriza uma arquitetura HTAP e qual é seu custo?
+      en: What characterizes HTAP and what does it cost?
+    options:
+      - id: a
+        text:
+          pt: 'Um único sistema para cargas transacionais e analíticas, com isolamento e custo menos previsíveis'
+          en: 'One system for transactional and analytical load, with less predictable isolation and cost'
+      - id: b
+        text:
+          pt: 'Dois bancos separados sincronizados por CDC, sem nenhum custo adicional'
+          en: 'Two separate databases synced by CDC, with no extra cost'
+      - id: c
+        text:
+          pt: 'Um data lake sem schema, consultado por SQL'
+          en: 'A schema-less data lake queried with SQL'
+      - id: d
+        text: { pt: Um banco de documentos com índices secundários, en: A document database with secondary indexes }
+    answer: a
+    explanation:
+      pt: >-
+        HTAP une os dois regimes no mesmo motor; o preço aparece em isolamento entre cargas e em
+        previsibilidade de custo, não em capacidade.
+      en: >-
+        HTAP merges both regimes into one engine; the price shows up in workload isolation and cost
+        predictability, not in capability.

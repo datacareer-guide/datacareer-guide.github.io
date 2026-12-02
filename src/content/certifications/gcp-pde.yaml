@@ -1,0 +1,107 @@
+id: gcp-pde
+provider: gcp
+code: PDE
+title:
+  pt: Google Cloud Professional Data Engineer
+  en: Google Cloud Professional Data Engineer
+summary:
+  pt: >-
+    Certificação de nível profissional que cobra decisões de arquitetura: escolher entre BigQuery,
+    Dataflow e Pub/Sub com justificativa de custo, latência e governança. Não é prova de sintaxe,
+    é prova de projeto.
+  en: >-
+    A professional-level certification that tests architecture decisions: choosing between
+    BigQuery, Dataflow and Pub/Sub with cost, latency and governance justification. It is not a
+    syntax exam, it is a design exam.
+officialGuideUrl: https://cloud.google.com/learn/certification/data-engineer
+status: active
+domains:
+  - id: pde-design
+    weight: '~22%'
+    title:
+      pt: Projetar sistemas de processamento de dados
+      en: Designing data processing systems
+    objectives:
+      - pt: Escolher entre batch e streaming a partir do requisito de latência do consumidor.
+        en: Choose between batch and streaming from the consumer's latency requirement.
+      - pt: Projetar o layout de armazenamento (particionamento, clustering, formato de arquivo).
+        en: Design the storage layout (partitioning, clustering, file format).
+      - pt: Definir migração de data warehouse e estratégia de linhagem.
+        en: Define data warehouse migration and lineage strategy.
+      - pt: Dimensionar recursos e prever custo por consulta e por job.
+        en: Size resources and forecast cost per query and per job.
+    notes:
+      - databases-oltp-olap
+      - dimensional-modeling
+    officialDocs:
+      - title: Google Cloud data analytics overview
+        url: https://cloud.google.com/solutions/smart-analytics
+      - title: BigQuery documentation
+        url: https://cloud.google.com/bigquery/docs
+  - id: pde-ingest
+    weight: '~28%'
+    title:
+      pt: Ingerir e processar os dados
+      en: Ingesting and processing the data
+    objectives:
+      - pt: Implementar pipelines batch e streaming idempotentes.
+        en: Implement pipelines that are idempotent in batch and streaming.
+      - pt: Escolher entre Dataflow, Dataproc e jobs SQL para uma transformação.
+        en: Choose between Dataflow, Dataproc and SQL jobs for a transformation.
+      - pt: Tratar dados atrasados, duplicados e fora de ordem.
+        en: Handle late, duplicated and out-of-order data.
+      - pt: Definir estratégia de carga incremental e reprocessamento.
+        en: Define incremental load and reprocessing strategy.
+    notes:
+      - etl-vs-elt
+      - incremental-load
+    officialDocs:
+      - title: Dataflow documentation
+        url: https://cloud.google.com/dataflow/docs
+      - title: Pub/Sub documentation
+        url: https://cloud.google.com/pubsub/docs
+  - id: pde-store
+    weight: '~22%'
+    title:
+      pt: Armazenar os dados
+      en: Storing the data
+    objectives:
+      - pt: Modelar tabelas analíticas em esquema estrela e escolher o grão.
+        en: Model analytical tables as a star schema and choose the grain.
+      - pt: Implementar histórico de dimensões com SCD tipo 2.
+        en: Implement historical dimension state with SCD type 2.
+      - pt: Escolher entre Cloud Storage, BigQuery e Bigtable por padrão de acesso.
+        en: Choose between Cloud Storage, BigQuery and Bigtable by access pattern.
+      - pt: Aplicar políticas de retenção, particionamento e ciclo de vida.
+        en: Apply retention, partitioning and lifecycle policies.
+    notes:
+      - databases-oltp-olap
+      - dimensional-modeling
+      - scd-type-2
+    officialDocs:
+      - title: BigQuery table partitioning
+        url: https://cloud.google.com/bigquery/docs/partitioned-tables
+      - title: Bigtable documentation
+        url: https://cloud.google.com/bigtable/docs
+  - id: pde-prepare
+    weight: '~28%'
+    title:
+      pt: Preparar e usar os dados para análise e IA
+      en: Preparing and using data for analysis and AI
+    objectives:
+      - pt: Servir features consistentes entre treino e inferência.
+        en: Serve features consistently between training and inference.
+      - pt: Garantir qualidade com testes e contratos de dados.
+        en: Ensure quality with data tests and data contracts.
+      - pt: Escolher entre BigQuery ML e treino customizado no Vertex AI.
+        en: Choose between BigQuery ML and custom training on Vertex AI.
+      - pt: Expor a camada analítica com controle de acesso por coluna e por linha.
+        en: Expose the analytics layer with column- and row-level access control.
+    notes:
+      - incremental-load
+      - etl-vs-elt
+    officialDocs:
+      - title: BigQuery ML documentation
+        url: https://cloud.google.com/bigquery/docs/bqml-introduction
+      - title: Vertex AI documentation
+        url: https://cloud.google.com/vertex-ai/docs
