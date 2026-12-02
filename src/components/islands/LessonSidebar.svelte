@@ -40,6 +40,8 @@
      */
     courseEndHref?: string | null;
     courseEndLabel?: string | null;
+    /** Store key of the course project, so the panel can show its state. */
+    courseEndKey?: string | null;
     /**
      * Storybook and tests pass a fixed list of finished lessons, so every state
      * can be seen without touching localStorage. Null reads the real store.
@@ -59,6 +61,7 @@
     nextCourse = null,
     courseEndHref = null,
     courseEndLabel = null,
+    courseEndKey = null,
     doneSlugs = null,
   }: Props = $props();
 
@@ -85,6 +88,8 @@
           previous: 'Previous course',
           next: 'Next course',
           courseEnd: 'The course ends on',
+          projectDone: 'marked as delivered',
+          projectTodo: 'not marked yet',
           track: 'Back to the track',
         }
       : {
@@ -98,6 +103,8 @@
           previous: 'Curso anterior',
           next: 'Próximo curso',
           courseEnd: 'O curso termina em',
+          projectDone: 'marcado como entregue',
+          projectTodo: 'ainda não marcado',
           track: 'Voltar para a trilha',
         },
   );
@@ -175,6 +182,9 @@
     {#if courseEndHref && courseEndLabel}
       <p class="course-end">
         <a href={courseEndHref}>{copy.courseEnd}: {courseEndLabel}</a>
+        <span class="course-end-state">
+          {courseEndKey && studyState.getStatus(courseEndKey) === 'done' ? copy.projectDone : copy.projectTodo}
+        </span>
       </p>
     {/if}
 
@@ -351,8 +361,19 @@
     color: var(--ink);
   }
 
+  .course-end a {
+    display: block;
+  }
+
   .course-end a:hover {
     color: var(--accent);
+  }
+
+  .course-end-state {
+    display: block;
+    margin-block-start: 0.15rem;
+    font-size: var(--step-small);
+    color: var(--ink-muted);
   }
 
   .course-nav {

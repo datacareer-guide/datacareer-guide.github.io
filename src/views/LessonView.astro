@@ -218,6 +218,7 @@ const pageDescription = entry.data.goal;
           nextCourse={nextCourse}
           courseEndHref={courseProject ? lastLessonHref : null}
           courseEndLabel={courseProject ? pickLocalized(courseProject.title, locale) : null}
+          courseEndKey={courseProject ? `project:${courseId}` : null}
         />
       </aside>
 

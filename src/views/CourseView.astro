@@ -5,6 +5,7 @@
  * ending, because a certification ends on an exam and not on a project.
  */
 import ComingSoon from '@/components/ds/ComingSoon.svelte';
+import ProjectCheck from '@/components/course/ProjectCheck.svelte';
 import Plate from '@/components/ds/Plate.svelte';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getCourse, listLessonsByCourse, loadSiteData } from '@/lib/content-loader';
@@ -130,6 +131,7 @@ const copy = isEn
       none: 'None',
       project: 'Project',
       criteria: 'It is right when',
+      criteriaLabel: 'Criteria',
       certify: 'Exam',
       backToTrack: 'Back to the track',
       lessonsCount: (done: number, total: number) => `${done} of ${total} lessons`,
@@ -152,6 +154,7 @@ const copy = isEn
       none: 'Nenhum',
       project: 'Projeto',
       criteria: 'Está certo quando',
+      criteriaLabel: 'Critério',
       certify: 'Prova',
       backToTrack: 'Voltar para a trilha',
       lessonsCount: (done: number, total: number) => `${done} de ${total} lições`,
@@ -265,7 +268,9 @@ const courseUrl = courseHref(locale, courseId);
           {project.deliverable && (
             <p class="t-small project-deliverable">{project.deliverable}</p>
           )}
-          {project.criteria.length > 0 && (
+          <ProjectCheck client:visible courseId={courseId} {locale} />
+
+          {project.criteria.length > 0 ? (
             <>
               <p class="t-small label">{copy.criteria}</p>
               <ul class="criteria">
@@ -274,6 +279,10 @@ const courseUrl = courseHref(locale, courseId);
                 ))}
               </ul>
             </>
+          ) : (
+            <p class="criteria-missing">
+              <ComingSoon label={copy.criteriaLabel} />
+            </p>
           )}
         </>
       ) : (
@@ -476,6 +485,10 @@ const courseUrl = courseHref(locale, courseId);
     padding-inline-start: 0.9rem;
     position: relative;
     font-size: var(--step-body);
+  }
+
+  .criteria-missing {
+    margin-block-start: 1rem;
   }
 
   .criteria li::before {
