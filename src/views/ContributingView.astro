@@ -228,7 +228,7 @@ const blocks = [
       </p>
     </header>
 
-    <div class="prose">
+    <div class="longform">
       <section aria-labelledby="contributing-rules">
         <h2 id="contributing-rules" class="t-head">{copy.rulesTitle}</h2>
         <ul>
@@ -340,50 +340,36 @@ const blocks = [
     margin-block-start: 1rem;
   }
 
-  .prose {
-    margin-block-start: var(--section-gap);
-    max-width: var(--measure);
-  }
-
-  .prose section + section {
-    margin-block-start: var(--block-gap);
-  }
-
-  .prose p {
-    margin-block-start: 0.9rem;
-  }
-
-  .prose h2 + p,
-  .prose h2 + ul,
-  .prose h2 + ol,
-  .prose h2 + pre {
-    margin-block-start: 0.6rem;
-  }
-
-  .prose ul,
-  .prose ol {
+  .longform ul,
+  .longform ol {
     padding-inline-start: 1.2rem;
     font-size: var(--step-body);
     line-height: 1.6;
   }
 
-  .prose ul {
+  .longform ul {
     list-style: disc;
   }
 
-  .prose ol {
+  .longform ol {
     list-style: decimal;
   }
 
-  .prose li + li {
+  .longform li + li {
     margin-block-start: 0.4rem;
   }
 
-  .prose li::marker {
+  .longform li::marker {
     color: var(--accent);
   }
 
-  .prose pre {
+  .longform h2 + ul,
+  .longform h2 + ol,
+  .longform h2 + pre {
+    margin-block-start: 0.6rem;
+  }
+
+  .longform pre {
     background-color: var(--code-bg);
     color: var(--code-fg);
     font-size: var(--step-small);
@@ -392,15 +378,15 @@ const blocks = [
     padding: 1rem 1.25rem;
   }
 
-  .prose code {
+  .longform code {
     font-size: 0.9em;
   }
 
-  .prose pre code {
+  .longform pre code {
     font-size: inherit;
   }
 
-  .prose ul.paths {
+  .longform ul.paths {
     list-style: none;
     padding: 0;
     display: flex;
@@ -408,7 +394,7 @@ const blocks = [
     gap: 0.9rem;
   }
 
-  .prose .paths p {
+  .longform .paths p {
     margin-block-start: 0;
   }
 

@@ -214,6 +214,32 @@
     color: var(--accent);
   }
 
+  /* Long-form pages (privacy, contributing): one measure, one rhythm. */
+  .longform {
+    margin-block-start: var(--section-gap);
+    max-inline-size: var(--measure);
+  }
+
+  .longform section + section {
+    margin-block-start: var(--section-gap);
+  }
+
+  .longform p {
+    margin-block-start: 0.9rem;
+  }
+
+  .longform h2 + p {
+    margin-block-start: 0.6rem;
+  }
+
+  .longform strong {
+    font-weight: 600;
+  }
+
+  .longform .manage-action {
+    margin-block-start: clamp(1.25rem, 3vw, 1.75rem);
+  }
+
   /* ------------------------------------------------------------- prose */
   .note-prose {
     color: var(--ink);

@@ -242,7 +242,7 @@ const copy = isEn
       <p class="t-lead page-lead">{copy.intro}</p>
     </header>
 
-    <div class="prose">
+    <div class="longform">
       {
         copy.sections.map((section) => (
           <section aria-labelledby={`privacy-${section.id}`}>
@@ -336,29 +336,8 @@ const copy = isEn
     color: var(--ink-secondary);
   }
 
-  .prose {
-    margin-block-start: var(--section-gap);
-    max-width: var(--measure);
-  }
-
-  .prose section + section {
-    margin-block-start: var(--section-gap);
-  }
-
-  .prose p {
-    margin-block-start: 0.9rem;
-  }
-
-  .prose h2 + p {
-    margin-block-start: 0.6rem;
-  }
-
   .keys p {
     margin-block-start: 0.15rem;
-  }
-
-  .prose strong {
-    font-weight: 600;
   }
 
   .keys {
@@ -379,7 +358,4 @@ const copy = isEn
     color: var(--ink-muted);
   }
 
-  .prose .manage-action {
-    margin-block-start: clamp(1.25rem, 3vw, 1.75rem);
-  }
 </style>
