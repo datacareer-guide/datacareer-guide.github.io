@@ -61,8 +61,10 @@
           hintMultiple: 'Select every answer that applies.',
           next: 'Next question',
           finish: 'See result',
-          score: (right: number, total: number) => `${right} of ${total}`,
-          scoreLabel: 'right answers',
+          fraction: (right: number, total: number) => `${right} of ${total} right`,
+          allRight: 'All right.',
+          toReview: (n: number) => (n === 1 ? '1 to review.' : `${n} to review.`),
+          breakdown: 'Questions',
           review: 'Review answers',
           retake: 'Take it again',
           back: 'Back to the result',
@@ -80,8 +82,10 @@
           hintMultiple: 'Marque todas as que valem.',
           next: 'Próxima pergunta',
           finish: 'Ver resultado',
-          score: (right: number, total: number) => `${right} de ${total}`,
-          scoreLabel: 'respostas certas',
+          fraction: (right: number, total: number) => `${right} de ${total} certas`,
+          allRight: 'Todas certas.',
+          toReview: (n: number) => (n === 1 ? '1 para revisar.' : `${n} para revisar.`),
+          breakdown: 'Perguntas',
           review: 'Revisar respostas',
           retake: 'Refazer',
           back: 'Voltar ao resultado',
@@ -110,6 +114,17 @@
   );
 
   const isCorrect = (item: QuizQuestion): boolean => sameSet(picked[item.id] ?? [], item.answers);
+
+  const percent = $derived(total === 0 ? 0 : Math.round((rightCount / total) * 100));
+  const wrongCount = $derived(total - rightCount);
+
+  function openReview(target = 0): void {
+    phase = 'review';
+    if (typeof document === 'undefined') return;
+    requestAnimationFrame(() => {
+      document.getElementById(`dcg-quiz-review-${target}`)?.scrollIntoView({ block: 'start' });
+    });
+  }
 
   function start(): void {
     picked = {};
@@ -200,17 +215,45 @@
       </div>
     {:else if phase === 'result'}
       <div class="score">
-        <p class="score-number tabular-nums">{copy.score(rightCount, total)}</p>
-        <p class="t-small score-label">{copy.scoreLabel}</p>
+        <p class="percent tabular-nums">{percent}%</p>
+        <div class="score-side">
+          <p class="fraction tabular-nums">{copy.fraction(rightCount, total)}</p>
+          <p class="verdict">{wrongCount === 0 ? copy.allRight : copy.toReview(wrongCount)}</p>
+        </div>
       </div>
+
+      <div
+        class="segments"
+        role="img"
+        aria-label={copy.fraction(rightCount, total)}
+      >
+        {#each quiz as item (item.id)}
+          <span class:right={isCorrect(item)}></span>
+        {/each}
+      </div>
+
+      <p class="t-small breakdown-label">{copy.breakdown}</p>
+      <ol class="breakdown">
+        {#each quiz as item, position (item.id)}
+          <li>
+            <button type="button" class="breakdown-row" onclick={() => openReview(position)}>
+              <span class="mark" class:right={isCorrect(item)} aria-hidden="true">
+                {isCorrect(item) ? '✓' : '×'}
+              </span>
+              <span class="stem">{pickLocalized(item.question, locale)}</span>
+            </button>
+          </li>
+        {/each}
+      </ol>
+
       <div class="actions">
-        <button type="button" class="btn" onclick={() => (phase = 'review')}>{copy.review}</button>
+        <button type="button" class="btn" onclick={() => openReview(0)}>{copy.review}</button>
         <button type="button" class="link-action" onclick={start}>{copy.retake}</button>
       </div>
     {:else if phase === 'review'}
       <ol class="review">
         {#each quiz as item, position (item.id)}
-          <li class:right={isCorrect(item)} class:wrong={!isCorrect(item)}>
+          <li id={`dcg-quiz-review-${position}`} class:right={isCorrect(item)} class:wrong={!isCorrect(item)}>
             <p class="t-small review-number tabular-nums">{position + 1} / {total}</p>
             <p class="review-prompt">{pickLocalized(item.question, locale)}</p>
 
@@ -356,21 +399,109 @@
   }
 
   .score {
+    display: flex;
+    align-items: baseline;
+    gap: 1.25rem;
+    margin-block-start: 1.75rem;
+  }
+
+  .percent {
+    margin: 0;
+    font-family: var(--font-serif), serif;
+    font-size: clamp(3.5rem, 10vw, 5.5rem);
+    font-weight: 600;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+  }
+
+  .score-side {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .fraction {
+    margin: 0;
+    font-size: var(--step-body);
+    color: var(--ink-secondary);
+  }
+
+  .verdict {
+    margin: 0;
+    font-family: var(--font-serif), serif;
+    font-size: 1.0625rem;
+  }
+
+  .segments {
+    display: flex;
+    gap: 3px;
     margin-block-start: 1.5rem;
   }
 
-  .score-number {
-    margin: 0;
-    font-family: var(--font-serif), serif;
-    font-size: clamp(2.5rem, 6vw, 3.5rem);
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: -0.03em;
+  .segments span {
+    flex: 1;
+    block-size: 8px;
+    background-color: var(--surface-muted);
   }
 
-  .score-label {
-    margin: 0.35rem 0 0;
+  .segments span.right {
+    background-color: var(--accent);
+  }
+
+  .breakdown-label {
+    margin: 1.75rem 0 0;
     color: var(--ink-muted);
+  }
+
+  .breakdown {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .breakdown-row {
+    display: grid;
+    grid-template-columns: 1.1rem minmax(0, 1fr);
+    gap: 0.7rem;
+    align-items: start;
+    inline-size: 100%;
+    text-align: start;
+    padding: 0.45rem 0;
+    background: none;
+    border: 0;
+    border-block-end: 0;
+    font: inherit;
+    color: var(--ink-secondary);
+    cursor: pointer;
+  }
+
+  .breakdown-row:hover {
+    color: var(--ink);
+  }
+
+  .breakdown .mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin-block-start: 0.15rem;
+    font-size: 0.75rem;
+    line-height: 1;
+    color: var(--bg);
+    background-color: var(--status-progress);
+    border-radius: 50%;
+  }
+
+  .breakdown .mark.right {
+    background-color: var(--status-done);
+  }
+
+  .stem {
+    font-size: var(--step-body);
+    line-height: 1.4;
   }
 
   .review {

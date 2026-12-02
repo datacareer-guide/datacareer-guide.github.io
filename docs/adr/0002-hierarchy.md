@@ -1,6 +1,6 @@
 # ADR 0002 — A course is the middle of the hierarchy, whatever its source
 
-- **Status:** proposed (needs the owner's yes/no)
+- **Status:** accepted 2026-12-02 (the owner confirmed the hierarchy and the endings)
 - **Date:** 2026-12-02
 - **Related:** `docs/adr/0001-course-and-lesson.md`
 
@@ -71,9 +71,28 @@ All mirrored under `/en/`.
 - **Everything under a track**, with certifications as modules of a meta-track. It forces a career
   order onto an exam syllabus that follows a vendor's domains.
 
-## Open questions for the owner
+## The ending of a course (confirmed)
 
-1. Does a certification course also end on a project, or only on the exam? My reading: only the
-   exam, since the vendor already defines the bar.
-2. Do track courses keep "tiers" (101/201/301) as their only grouping, or does a tier become a course
+- **Track course:** ends on **one project** — scenario, deliverable, criteria. One per course, not
+  one per lesson.
+- **Certification course:** ends on a **simulado** (a mock exam built from the official domains).
+  The real exam is not the site's responsibility; the site prepares, the vendor certifies.
+- **Progress:** undecided. The question is whether the reader marks progress per lesson (today's
+  checkbox in the sidebar) or per course. Both readings are compatible with this graph; the sidebar
+  is the only place that changes.
+
+## Next feature: simulados
+
+A simulado is a course-ending assessment, not a lesson quiz. It needs what the lesson quiz
+deliberately does not have: a bank of questions large enough to sample, a time limit or none, a
+breakdown by domain (Magoosh's "result details" pattern), and a pass line taken from the vendor's
+published score. Its result screen should reuse the quiz's result screen — percentage, verdict,
+breakdown — adding the domain table.
+
+Nothing of this is built yet; it is recorded here so the lesson quiz is not bent to fit it later.
+
+## Open questions
+
+1. Do track courses keep "tiers" (101/201/301) as their only grouping, or does a tier become a course
    with several sub-courses?
+2. Progress per lesson or per course (above).
