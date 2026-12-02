@@ -32,6 +32,12 @@ domains:
               pt: Rodar o relatório à noite, fora do horário de pico.
               en: Run the report at night, outside peak hours.
         answers: [b]
+        related:
+          - course: de-101-databases
+            title: 'Curso: Bancos de Dados'
+          - note: databases-oltp-olap
+          - title: BigQuery storage overview
+            url: https://cloud.google.com/bigquery/docs/storage_overview
         explanation:
           pt: O problema é a disputa por recursos entre leitura analítica e escrita transacional. Rodar à noite adia a disputa. O índice não resolve a concorrência de leituras longas.
           en: The problem is the contention between analytical reads and transactional writes. Running at night postpones it, and an index does not fix long reads.
@@ -82,6 +88,11 @@ domains:
               pt: Materializar todas as consultas possíveis.
               en: Materialize every possible query.
         answers: [a]
+        related:
+          - lesson: de-101-databases-3
+            title: 'Lição: Colunar, compressão e por que existe pipeline'
+          - title: Partitioning and clustering
+            url: https://cloud.google.com/bigquery/docs/partitioned-tables
         explanation:
           pt: Particionamento e clustering reduzem o que a consulta lê, que é o que define o custo. Mais slots aceleram sem reduzir bytes lidos.
           en: Partitioning and clustering cut what a query reads, which is what sets the cost. More slots speed it up without reading fewer bytes.
@@ -132,6 +143,10 @@ domains:
               pt: Um alerta de falha no monitoramento.
               en: A failure alert in monitoring.
         answers: [a]
+        related:
+          - note: incremental-load
+          - title: dbt incremental models
+            url: https://docs.getdbt.com/docs/build/incremental-models
         explanation:
           pt: Reprocessar sem chave sobrescreve ou duplica. Idempotência é o que faz a segunda execução convergir para o mesmo estado.
           en: Reprocessing without a key either overwrites or duplicates. Idempotency is what makes the second run converge to the same state.

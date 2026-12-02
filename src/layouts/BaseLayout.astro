@@ -20,6 +20,11 @@ interface Props {
   currentPath?: string;
   /** Mark the main region as a Pagefind document. */
   pagefindBody?: boolean;
+  /**
+   * Render the site chrome (nav, footer, consent). A focused surface such as a
+   * timed simulado turns it off, because during the run only the run matters.
+   */
+  chrome?: boolean;
 }
 
 const {
@@ -28,6 +33,7 @@ const {
   locale,
   currentPath = Astro.url.pathname,
   pagefindBody = true,
+  chrome = true,
 } = Astro.props;
 
 const site = Astro.site ?? new URL(Astro.url.origin);
@@ -61,7 +67,7 @@ const htmlLang = locale === 'en' ? 'en' : 'pt-BR';
     <meta name="twitter:card" content="summary" />
   </head>
 
-  <body class="flex min-h-dvh flex-col bg-bg text-ink antialiased">
+  <body class="flex min-h-dvh flex-col bg-bg text-ink antialiased" data-chrome={chrome ? 'full' : 'focus'}>
     <a
       href="#main-content"
       class="sr-only rounded-control bg-surface px-4 py-2 text-sm font-medium text-ink focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:border focus:border-border-strong"
@@ -69,14 +75,14 @@ const htmlLang = locale === 'en' ? 'en' : 'pt-BR';
       {t(locale, 'nav.skipToContent')}
     </a>
 
-    <TopNav locale={locale} currentPath={currentPath} />
+    {chrome && <TopNav locale={locale} currentPath={currentPath} />}
 
     <main id="main-content" class="flex-1" data-pagefind-body={pagefindBody ? '' : undefined}>
       <slot />
     </main>
 
-    <Footer locale={locale} />
+    {chrome && <Footer locale={locale} />}
 
-    <ConsentBanner client:idle locale={locale} />
+    {chrome && <ConsentBanner client:idle locale={locale} />}
   </body>
 </html>

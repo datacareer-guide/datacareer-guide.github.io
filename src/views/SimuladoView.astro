@@ -5,7 +5,6 @@
  * judged against the vendor's published cut score.
  */
 import ComingSoon from '@/components/ds/ComingSoon.svelte';
-import Quiz from '@/components/quiz/Quiz.svelte';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getExamByCert, loadSiteData } from '@/lib/content-loader';
 import { certHref } from '@/lib/graph';
@@ -30,6 +29,9 @@ const { cert } = record;
 const exam = await getExamByCert(certId);
 const questions = (exam?.data.domains ?? []).flatMap((domain) => domain.questions ?? []);
 const hasBank = questions.length > 0;
+const runHref = isEn
+  ? `/en/certifications/${certId}/simulado/prova`
+  : `/certifications/${certId}/simulado/prova`;
 
 const copy = isEn
   ? {
@@ -45,6 +47,7 @@ const copy = isEn
       noTime: 'Untimed',
       noPass: 'Not published',
       minutes: 'min',
+      start: 'Start the mock exam',
       empty: 'Question bank',
       emptyNote: 'The bank is written from the official domains; until it exists there is nothing to sit.',
       back: 'Back to the certification',
@@ -62,6 +65,7 @@ const copy = isEn
       noTime: 'Sem limite',
       noPass: 'Não publicada',
       minutes: 'min',
+      start: 'Começar o simulado',
       empty: 'Banco de questões',
       emptyNote: 'O banco é escrito a partir dos domínios oficiais; enquanto não existir, não há o que responder.',
       back: 'Voltar para a certificação',
@@ -110,13 +114,9 @@ const url = isEn ? `/en/certifications/${certId}/simulado` : `/certifications/${
 
     {
       hasBank ? (
-        <Quiz
-          client:visible
-          locale={locale}
-          title={copy.title}
-          quiz={{ retake: false, questions }}
-          timeLimitMinutes={exam?.data.timeLimitMinutes ?? null}
-        />
+        <p class="start">
+          <a class="start-link" href={runHref}>{copy.start}</a>
+        </p>
       ) : (
         <section class="empty" aria-labelledby="dcg-simulado-empty">
           <h2 id="dcg-simulado-empty" class="t-head">{copy.empty}</h2>
@@ -174,6 +174,24 @@ const url = isEn ? `/en/certifications/${certId}/simulado` : `/certifications/${
   .facts dd {
     margin: 0;
     font-size: var(--step-small);
+  }
+
+  .start {
+    margin-block-start: var(--block-gap);
+  }
+
+  .start-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 1.25rem;
+    background-color: var(--accent);
+    color: var(--accent-fg);
+    font-weight: 500;
+  }
+
+  .start-link:hover {
+    opacity: 0.9;
   }
 
   .empty {

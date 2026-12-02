@@ -25,6 +25,15 @@ const quiz = [
       pt: 'Leitura analítica longa segura recursos que a escrita precisa. Separar em um banco colunar resolve a disputa, não a lentidão.',
       en: 'Long analytical reads hold resources the writes need. A columnar store fixes the contention, not the slowness.',
     },
+    links: [
+      { label: 'Curso: Bancos de Dados', href: '/courses/de-101-databases' },
+      { label: 'Nota: Bancos OLTP e OLAP', href: '/notes/databases-oltp-olap' },
+      {
+        label: 'BigQuery storage overview',
+        href: 'https://cloud.google.com/bigquery/docs/storage_overview',
+        external: true,
+      },
+    ],
   },
   {
     id: 'q2',

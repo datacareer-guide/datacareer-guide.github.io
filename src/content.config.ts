@@ -30,6 +30,21 @@ const quizQuestion = z.object({
   /** Always an array, even for a single-answer question. */
   answers: z.array(z.string()).min(1),
   explanation: localizedText,
+  /**
+   * Where the reader can go after reading the explanation: one of our notes, the
+   * lesson or course that teaches it, and a primary source when one exists.
+   */
+  related: z
+    .array(
+      z.object({
+        note: z.string().optional(),
+        lesson: z.string().optional(),
+        course: z.string().optional(),
+        title: z.string().optional(),
+        url: z.string().url().optional(),
+      }),
+    )
+    .default([]),
 });
 
 /** A quiz: its questions plus the settings its author decides. */

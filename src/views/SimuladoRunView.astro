@@ -1,0 +1,149 @@
+---
+/**
+ * A simulado in focus: the run owns the viewport, the header is only the way out
+ * and the clock, and nothing else on the site is reachable until it ends.
+ */
+import Quiz from '@/components/quiz/Quiz.svelte';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getExamByCert, loadSiteData } from '@/lib/content-loader';
+import { certHref, courseHref, noteHref } from '@/lib/graph';
+import { pickLocalized, type Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+  certId: string;
+}
+
+const { locale, certId } = Astro.props;
+const isEn = locale === 'en';
+
+const data = await loadSiteData();
+const record = data.certRecords.get(certId);
+
+if (record === undefined) {
+  throw new Error(`SimuladoRunView: unknown certification "${certId}".`);
+}
+
+const { cert } = record;
+const exam = await getExamByCert(certId);
+const questions = (exam?.data.domains ?? []).flatMap((domain) => domain.questions ?? []);
+
+const lessonHref = (slug: string): string =>
+  isEn ? `/en/lessons/${slug}` : `/lessons/${slug}`;
+
+/** Resolve what each question points at into a label and a URL. */
+function toLinks(question: (typeof questions)[number]) {
+  const links: { label: string; href: string; external?: boolean }[] = [];
+
+  for (const related of question.related ?? []) {
+    if (related.note) {
+      const note = data.graph.nodes.get(`${locale}/${related.note}`);
+      links.push({
+        label: note ? note.title : related.note,
+        href: noteHref(locale, related.note),
+      });
+      continue;
+    }
+    if (related.lesson) {
+      links.push({ label: related.title ?? related.lesson, href: lessonHref(related.lesson) });
+      continue;
+    }
+    if (related.course) {
+      links.push({ label: related.title ?? related.course, href: courseHref(locale, related.course) });
+      continue;
+    }
+    if (related.url) {
+      links.push({ label: related.title ?? related.url, href: related.url, external: true });
+    }
+  }
+
+  return links;
+}
+
+const prepared = questions.map((question) => ({ ...question, links: toLinks(question) }));
+
+const examUrl = isEn
+  ? `/en/certifications/${certId}/simulado`
+  : `/certifications/${certId}/simulado`;
+
+const copy = isEn
+  ? { exit: 'Leave the mock exam', title: 'Mock exam' }
+  : { exit: 'Sair do simulado', title: 'Simulado' };
+---
+
+<BaseLayout
+  title={`${copy.title}: ${pickLocalized(cert.title, locale)}`}
+  description={copy.title}
+  locale={locale}
+  currentPath={examUrl}
+  chrome={false}
+  pagefindBody={false}
+>
+  <div class="run">
+    <header class="run-bar">
+      <p class="run-title">
+        {cert.code}
+        <span aria-hidden="true"> · </span>
+        {copy.title}
+      </p>
+      <a class="exit" href={certHref(locale, certId)}>{copy.exit}</a>
+    </header>
+
+    <div class="run-body">
+      <Quiz
+        client:load
+        locale={locale}
+        title={copy.title}
+        quiz={{ retake: false, questions: prepared }}
+        timeLimitMinutes={exam?.data.timeLimitMinutes ?? null}
+        autostart
+      />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .run {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg);
+  }
+
+  .run-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem clamp(1rem, 4vw, 3rem);
+  }
+
+  .run-title {
+    margin: 0;
+    font-size: var(--step-small);
+    color: var(--ink-muted);
+  }
+
+  .exit {
+    font-size: var(--step-small);
+    color: var(--ink-secondary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .exit:hover {
+    color: var(--accent);
+  }
+
+  .run-body {
+    flex: 1;
+    padding: 0 clamp(1rem, 4vw, 3rem) 4rem;
+    max-inline-size: 46rem;
+    width: 100%;
+    margin-inline: auto;
+  }
+
+  .run-body :global(.quiz) {
+    margin-block-start: 1.5rem;
+  }
+</style>

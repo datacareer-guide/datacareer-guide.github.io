@@ -19,6 +19,12 @@
     text: { pt: string; en: string };
   }
 
+  interface QuizLink {
+    label: string;
+    href: string;
+    external?: boolean;
+  }
+
   interface QuizQuestion {
     id: string;
     type?: QuizQuestionType;
@@ -26,6 +32,8 @@
     options: QuizOption[];
     answers: string[];
     explanation: { pt: string; en: string };
+    /** Where to go after reading the explanation: ours first, then the source. */
+    links?: QuizLink[];
   }
 
   interface QuizBlock {
@@ -47,6 +55,8 @@
     initialIndex?: number;
     /** A simulado may be timed; a lesson quiz never is. */
     timeLimitMinutes?: number | null;
+    /** Start answering straight away, for a dedicated run route. */
+    autostart?: boolean;
   }
 
   let {
@@ -57,6 +67,7 @@
     initialPicked = null,
     initialIndex = 0,
     timeLimitMinutes = null,
+    autostart = false,
   }: Props = $props();
 
   type Phase = 'intro' | 'answering' | 'result' | 'review';
@@ -113,9 +124,13 @@
     return minutes === null || minutes === undefined ? null : minutes * 60;
   });
 
-  let phase = $state<Phase>(untrack(() => initialPhase) ?? 'intro');
+  let phase = $state<Phase>(
+    untrack(() => initialPhase) ?? (untrack(() => autostart) ? 'answering' : 'intro'),
+  );
   let remaining = $state<number | null>(
-    untrack(() => initialPhase) === 'answering' ? limitSeconds : null,
+    (untrack(() => initialPhase) === 'answering' || untrack(() => autostart))
+      ? untrack(() => limitSeconds)
+      : null,
   );
   let index = $state(untrack(() => initialIndex));
   /** questionId -> chosen option ids. */
@@ -318,6 +333,22 @@
 
             <p class="t-small explanation-label">{copy.why}</p>
             <p class="explanation">{pickLocalized(item.explanation, locale)}</p>
+
+            {#if item.links && item.links.length > 0}
+              <ul class="links">
+                {#each item.links as link (link.href)}
+                  <li>
+                    {#if link.external}
+                      <a class="link-prose" href={link.href} rel="noreferrer noopener" target="_blank">
+                        {link.label}
+                      </a>
+                    {:else}
+                      <a class="link-prose" href={link.href}>{link.label}</a>
+                    {/if}
+                  </li>
+                {/each}
+              </ul>
+            {/if}
           </li>
         {/each}
       </ol>
@@ -646,5 +677,15 @@
     margin: 0.15rem 0 0;
     color: var(--ink-secondary);
     max-inline-size: 40rem;
+  }
+
+  .links {
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: var(--step-small);
   }
 </style>
