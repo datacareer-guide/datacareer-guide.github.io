@@ -244,22 +244,6 @@ const otherTracks = [...data.trackRecords.values()].filter(
 
                 <p class="t-small module-summary">{module.summary}</p>
 
-                {module.lessons.length > 0 && (
-                  <p class="t-small module-lessons tabular-nums">
-                    {copy.lessons}:{' '}
-                    {module.lessons.map((lesson, index) => (
-                      <>
-                        <a class="link-prose" href={lesson.href}>
-                          {index + 1} {lesson.title}
-                        </a>
-                        {index < module.lessons.length - 1 && (
-                          <span aria-hidden="true"> · </span>
-                        )}
-                      </>
-                    ))}
-                  </p>
-                )}
-
                 <dl class="module-meta">
                   <div>
                     <dt>{copy.requires}</dt>

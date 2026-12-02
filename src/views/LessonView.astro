@@ -9,7 +9,7 @@ import { render } from 'astro:content';
 
 import LessonSidebar from '@/components/islands/LessonSidebar.svelte';
 import CourseEnd from '@/components/course/CourseEnd.svelte';
-import NextLessonLink from '@/components/course/NextLessonLink.svelte';
+import LessonFooter from '@/components/course/LessonFooter.svelte';
 import Quiz from '@/components/quiz/Quiz.svelte';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import {
@@ -263,45 +263,29 @@ const pageDescription = entry.data.goal;
           )
         }
 
-        {
-          (previous !== undefined || next !== undefined) && (
-            <nav class="lesson-nav" aria-label={copy.prevNext}>
-              {previous !== undefined ? (
-                <a class="lesson-nav-link" href={lessonHref(previous.slug)}>
-                  <span aria-hidden="true">←</span>
-                  <span class="lesson-nav-label">{copy.previous}</span>
-                  <span class="lesson-nav-title">{previous.entry.data.title}</span>
-                </a>
-              ) : (
-                <span aria-hidden="true"></span>
-              )}
-
-              {next !== undefined ? (
-                <NextLessonLink
-                  client:load
-                  href={lessonHref(next.slug)}
-                  title={next.entry.data.title}
-                  lessonKey={slug}
-                  gated={entry.data.quiz !== undefined && entry.data.quiz !== null}
-                  locale={locale}
-                />
-              ) : (
-                <span aria-hidden="true"></span>
-              )}
-            </nav>
-          )
-        }
         {next === undefined && (
           <CourseEnd client:visible data={courseEndData} locale={locale} />
         )}
       </article>
     </div>
+
+    <LessonFooter
+      client:load
+      lessonKey={slug}
+      quizAnchor={entry.data.quiz ? '#dcg-quiz-title' : null}
+      nextHref={next ? lessonHref(next.slug) : null}
+      nextTitle={next ? next.entry.data.title : null}
+      previousHref={previous ? lessonHref(previous.slug) : null}
+      locale={locale}
+    />
   </div>
 </BaseLayout>
 
 <style>
   .lesson-wrap {
     padding-block-start: clamp(0.75rem, 2vw, 1.25rem);
+    /* Room for the fixed lesson footer. */
+    padding-block-end: 5.5rem;
   }
 
   .crumbs {

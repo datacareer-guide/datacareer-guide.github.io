@@ -1,0 +1,44 @@
+import type { Meta, StoryObj } from '@storybook/svelte-vite';
+import LessonFooter from './LessonFooter.svelte';
+
+const meta = {
+  title: 'Course/LessonFooter',
+  component: LessonFooter,
+  args: {
+    lessonKey: 'demo-module-1',
+    quizAnchor: '#dcg-quiz-title',
+    nextHref: '/lessons/demo-module-2',
+    nextTitle: 'Chave de negócio e MERGE',
+    previousHref: null,
+    locale: 'pt' as const,
+  },
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      description: {
+        component:
+          'The one fixed control on a lesson: it points at the quiz until the quiz is answered, then becomes the way to the next lesson, with the result one click away.',
+      },
+    },
+  },
+} satisfies Meta<typeof LessonFooter>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+/** Before the quiz: the only action is to answer it. */
+export const BeforeQuiz: Story = { args: { initialDone: false } };
+
+/** After the quiz: the result and the next lesson. */
+export const AfterQuiz: Story = { args: { initialDone: true } };
+
+/** A lesson with no quiz has nothing to finish. */
+export const NoQuiz: Story = { args: { quizAnchor: null, initialDone: false } };
+
+/** The last lesson of a course: the way out is the end of the course. */
+export const LastLesson: Story = {
+  args: { initialDone: true, nextHref: null, nextTitle: null },
+};
+
+export const English: Story = { args: { locale: 'en', initialDone: true } };

@@ -216,20 +216,6 @@ const courseUrl = courseHref(locale, courseId);
       )}
     </header>
 
-    <section class="contract" aria-labelledby="dcg-course-outcome">
-      <h2 id="dcg-course-outcome" class="t-head">{copy.outcome}</h2>
-      {
-        outcome?.can ? (
-          <p class="t-lead contract-line">{pickLocalized(outcome.can, locale)}</p>
-        ) : (
-          <ComingSoon label={copy.outcomeLabel} tone="accent" />
-        )
-      }
-      {outcome?.deliverable && (
-        <p class="t-small contract-deliverable">{pickLocalized(outcome.deliverable, locale)}</p>
-      )}
-    </section>
-
     <section class="lessons" aria-labelledby="dcg-course-lessons">
       <h2 id="dcg-course-lessons" class="t-head">{copy.lessons}</h2>
 
@@ -271,6 +257,20 @@ const courseUrl = courseHref(locale, courseId);
         <p class="start">
           <a class="btn-lesson" href={readyLessons[0].href}>{copy.start}</a>
         </p>
+      )}
+    </section>
+
+    <section class="contract" aria-labelledby="dcg-course-outcome">
+      <h2 id="dcg-course-outcome" class="t-head">{copy.outcome}</h2>
+      {
+        outcome?.can ? (
+          <p class="t-lead contract-line">{pickLocalized(outcome.can, locale)}</p>
+        ) : (
+          <ComingSoon label={copy.outcomeLabel} tone="accent" />
+        )
+      }
+      {outcome?.deliverable && (
+        <p class="t-small contract-deliverable">{pickLocalized(outcome.deliverable, locale)}</p>
       )}
     </section>
 
