@@ -8,7 +8,6 @@ import { render } from 'astro:content';
 
 import LocalGraph from '@/components/islands/LocalGraph.svelte';
 import NoteStudyTabs from '@/components/islands/NoteStudyTabs.svelte';
-import Badge from '@/components/ui/Badge.svelte';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getNoteBySlug, loadSiteData } from '@/lib/content-loader';
 import { getLocalGraph, getStudyForNote, noteHref, trackHref } from '@/lib/graph';
@@ -37,9 +36,6 @@ const studyCollection = getStudyForNote(data.graph.study, { slug: note.slug, loc
 const localGraph = getLocalGraph(data.graph, note.slug, locale);
 
 const editUrl = `https://github.com/datacareer-guide/datacareer-guide.github.io/blob/main/src/content/notes/${note.locale}/${note.slug}.md`;
-
-const levelVariant = (level: string): 'default' | 'accent' | 'branch' | 'cert' =>
-  level === '101' ? 'default' : level === '201' ? 'accent' : level === '301' ? 'branch' : 'cert';
 
 const updatedLabel = entry.data.updatedAt
   ? new Intl.DateTimeFormat(isEn ? 'en-GB' : 'pt-BR', {
@@ -97,66 +93,50 @@ const copy = isEn
   locale={locale}
   currentPath={noteHref(locale, note.slug)}
 >
-  <div class="mx-auto w-full max-w-[1200px] px-4 pt-6 sm:px-6">
-    <nav aria-label={isEn ? 'Breadcrumb' : 'Trilha de navegação'} data-pagefind-ignore>
-      <ol class="flex flex-wrap items-center gap-1 font-mono text-xs text-ink-muted">
+  <div class="wrap note-wrap">
+    <nav class="crumbs t-small" aria-label={isEn ? 'Breadcrumb' : 'Trilha de navegação'} data-pagefind-ignore>
+      <ol>
         <li>
-          <a
-            href={getLocalizedPath('/', locale)}
-            class="inline-flex min-h-10 items-center underline decoration-1 underline-offset-4 hover:text-ink"
-          >
-            {copy.home}
-          </a>
+          <a href={getLocalizedPath('/', locale)}>{copy.home}</a>
         </li>
         <li aria-hidden="true">/</li>
         <li>
-          <a
-            href={getLocalizedPath('/notes', locale)}
-            class="inline-flex min-h-10 items-center underline decoration-1 underline-offset-4 hover:text-ink"
-          >
-            {copy.notes}
-          </a>
+          <a href={getLocalizedPath('/notes', locale)}>{copy.notes}</a>
         </li>
         <li aria-hidden="true">/</li>
-        <li aria-current="page" class="truncate text-ink-secondary">{noteTitle}</li>
+        <li aria-current="page" class="crumbs-current">{noteTitle}</li>
       </ol>
     </nav>
-  </div>
 
-  <div class="mx-auto w-full max-w-[1200px] px-4 pb-8 sm:px-6">
-    <div class="flex flex-col gap-8 lg:flex-row lg:items-start">
-      <article class="min-w-0 flex-1">
-        {note.isFallback && (
-          <div class="mb-4 rounded-card border border-progress-border bg-progress-soft p-3">
-            <p class="text-sm font-medium text-progress">{copy.fallbackTitle}</p>
-            <p class="mt-1 text-sm leading-6 text-ink-secondary">{copy.fallbackNotice}</p>
-            <a
-              href={editUrl}
-              rel="noreferrer noopener"
-              target="_blank"
-              class="mt-1 inline-flex min-h-10 items-center text-sm font-medium text-accent underline decoration-1 underline-offset-4 hover:decoration-2"
-            >
-              {copy.fallbackCta}
-            </a>
-          </div>
-        )}
+    <div class="note-layout">
+      <article class="note">
+        {
+          note.isFallback && (
+            <div class="note-fallback">
+              <p class="t-small note-fallback-title">{copy.fallbackTitle}</p>
+              <p class="t-body note-fallback-text">{copy.fallbackNotice}</p>
+              <p class="note-fallback-link">
+                <a href={editUrl} rel="noreferrer noopener" target="_blank" class="link-prose">
+                  {copy.fallbackCta}
+                </a>
+              </p>
+            </div>
+          )
+        }
 
-        <header class="flex flex-col gap-2">
-          <Badge variant={levelVariant(entry.data.level)}>
-            <span class="tabular-nums font-mono">{entry.data.level}</span>
-          </Badge>
-          <h1 class="text-[2rem] font-bold leading-tight tracking-[-0.01em] text-ink">
-            {noteTitle}
-          </h1>
-          <p class="max-w-[68ch] text-base leading-7 text-ink-secondary">{entry.data.summary}</p>
-          {updatedLabel !== undefined && (
-            <p class="font-mono text-xs text-ink-muted">
-              {copy.updatedLabel} <span class="tabular-nums">{updatedLabel}</span>
-            </p>
-          )}
+        <header class="note-head">
+          <h1 class="t-head note-title">{noteTitle}</h1>
+          <p class="t-lead note-summary">{entry.data.summary}</p>
+          <p class="t-small note-meta tabular-nums">
+            {
+              updatedLabel !== undefined
+                ? `${entry.data.level} · ${copy.updatedLabel} ${updatedLabel}`
+                : entry.data.level
+            }
+          </p>
         </header>
 
-        <section id="dcg-study" class="mt-6" aria-labelledby="dcg-study-title">
+        <section id="dcg-study" class="note-study" aria-labelledby="dcg-study-title">
           <h2 id="dcg-study-title" class="sr-only">{copy.studyTitle}</h2>
           <NoteStudyTabs
             client:load
@@ -168,51 +148,48 @@ const copy = isEn
               <Content />
             </div>
 
-            {entry.data.tags.length > 0 && (
-              <div class="mt-6 border-t border-border pt-3">
-                <p class="text-xs font-medium text-ink-muted">{copy.tagsLabel}</p>
-                <ul class="mt-1 flex flex-wrap gap-1.5">
-                  {entry.data.tags.map((tag) => (
-                    <li>
-                      <span class="inline-flex items-center rounded-chip border border-border bg-surface-muted px-2 py-0.5 font-mono text-xs text-ink-secondary">
-                        #{tag}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+            {
+              (entry.data.tags.length > 0 || entry.data.refs.length > 0) && (
+                <dl class="note-rows">
+                  {entry.data.tags.length > 0 && (
+                    <div>
+                      <dt class="t-small">{copy.tagsLabel}</dt>
+                      <dd class="note-tags">
+                        {entry.data.tags.map((tag) => (
+                          <span class="t-small">#{tag}</span>
+                        ))}
+                      </dd>
+                    </div>
+                  )}
 
-            {entry.data.refs.length > 0 && (
-              <section class="mt-6 border-t border-border pt-3" aria-labelledby="dcg-note-refs">
-                <h2 id="dcg-note-refs" class="text-xs font-medium text-ink-muted">
-                  {copy.refsLabel}
-                </h2>
-                <ul class="mt-1 flex flex-col gap-1">
-                  {entry.data.refs.map((ref) => (
-                    <li>
-                      <a
-                        href={ref.url}
-                        rel="noreferrer noopener"
-                        target="_blank"
-                        class="inline-flex min-h-10 items-center text-sm text-accent underline decoration-1 underline-offset-4 hover:decoration-2"
-                      >
-                        {ref.title}
-                        <span class="ml-1 font-mono text-[0.6875rem] text-ink-muted">{ref.kind}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
+                  {entry.data.refs.length > 0 && (
+                    <div>
+                      <dt class="t-small">{copy.refsLabel}</dt>
+                      <dd>
+                        <ul class="note-refs">
+                          {entry.data.refs.map((ref) => (
+                            <li>
+                              <a
+                                href={ref.url}
+                                rel="noreferrer noopener"
+                                target="_blank"
+                                class="link-prose"
+                              >
+                                {ref.title}
+                              </a>
+                              <span class="t-small note-ref-kind">{ref.kind}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              )
+            }
 
-            <p class="mt-6 border-t border-border pt-3">
-              <a
-                href={editUrl}
-                rel="noreferrer noopener"
-                target="_blank"
-                class="inline-flex min-h-10 items-center text-sm font-medium text-accent underline decoration-1 underline-offset-4 hover:decoration-2"
-              >
+            <p class="note-edit">
+              <a href={editUrl} rel="noreferrer noopener" target="_blank" class="link-prose">
                 {t(locale, 'workspace.editOnGitHub')}
               </a>
             </p>
@@ -220,83 +197,77 @@ const copy = isEn
         </section>
       </article>
 
-      <aside
-        data-pagefind-ignore
-        class="flex w-full min-w-0 flex-col gap-6 lg:w-[260px] lg:shrink-0"
-        aria-label={copy.backlinksTitle}
-      >
+      <aside class="note-aside" data-pagefind-ignore aria-label={copy.backlinksTitle}>
         <LocalGraph client:visible data={localGraph} locale={locale} />
 
-        <section aria-labelledby="dcg-note-backlinks">
-          <h2 id="dcg-note-backlinks" class="text-sm font-semibold text-ink">
-            {copy.backlinksTitle}
-          </h2>
-          {backlinks.length === 0 ? (
-            <p class="mt-1 text-xs text-ink-muted">{copy.emptyBacklinks}</p>
-          ) : (
-            <ul class="mt-2 divide-y divide-border rounded-card border border-border bg-surface">
-              {backlinks.map((link) => (
-                <li>
-                  <a
-                    href={noteHref(link.locale, link.slug)}
-                    class="flex min-h-10 items-center px-3 py-2 text-sm text-ink hover:bg-surface-muted"
-                  >
-                    {link.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
+        <section class="aside-block" aria-labelledby="dcg-note-backlinks">
+          <h2 id="dcg-note-backlinks" class="aside-title">{copy.backlinksTitle}</h2>
+          {
+            backlinks.length === 0 ? (
+              <p class="t-small aside-empty">{copy.emptyBacklinks}</p>
+            ) : (
+              <ul class="aside-list">
+                {backlinks.map((link) => (
+                  <li>
+                    <a class="aside-link" href={noteHref(link.locale, link.slug)}>
+                      {link.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
         </section>
 
-        <section aria-labelledby="dcg-note-used-in">
-          <h2 id="dcg-note-used-in" class="text-sm font-semibold text-ink">{copy.usedInTitle}</h2>
+        <section class="aside-block" aria-labelledby="dcg-note-used-in">
+          <h2 id="dcg-note-used-in" class="aside-title">{copy.usedInTitle}</h2>
 
-          {usedInTracks.length === 0 && usedInCerts.length === 0 ? (
-            <p class="mt-1 text-xs text-ink-muted">{copy.emptyUsedIn}</p>
-          ) : (
-            <div class="mt-2 flex flex-col gap-3">
-              {usedInTracks.length > 0 && (
-                <div>
-                  <p class="text-xs font-medium text-ink-muted">{copy.inTracks}</p>
-                  <ul class="mt-1 flex flex-col gap-1">
-                    {usedInTracks.map((usage) => (
-                      <li>
-                        <a
-                          href={trackHref(locale, usage.trackId)}
-                          class="flex items-baseline gap-2 text-sm text-ink hover:text-accent"
-                        >
-                          <span class="tabular-nums font-mono text-xs text-branch">
-                            {usage.tierCode}
-                          </span>
-                          <span class="min-w-0">{usage.moduleTitle}</span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+          {
+            usedInTracks.length === 0 && usedInCerts.length === 0 ? (
+              <p class="t-small aside-empty">{copy.emptyUsedIn}</p>
+            ) : (
+              <dl class="aside-meta">
+                {usedInTracks.length > 0 && (
+                  <div>
+                    <dt class="t-small">{copy.inTracks}</dt>
+                    <dd>
+                      <ul class="aside-list">
+                        {usedInTracks.map((usage) => (
+                          <li>
+                            <a class="aside-link" href={trackHref(locale, usage.trackId)}>
+                              <span class="t-small aside-code tabular-nums">{usage.tierCode}</span>
+                              {usage.moduleTitle}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </dd>
+                  </div>
+                )}
 
-              {usedInCerts.length > 0 && (
-                <div>
-                  <p class="text-xs font-medium text-ink-muted">{copy.inCerts}</p>
-                  <ul class="mt-1 flex flex-col gap-1">
-                    {usedInCerts.map((usage) => (
-                      <li>
-                        <a
-                          href={getLocalizedPath(`/certifications/${usage.certId}`, locale)}
-                          class="flex items-baseline gap-2 text-sm text-ink hover:text-accent"
-                        >
-                          <span class="font-mono text-xs text-cert">{usage.code}</span>
-                          <span class="min-w-0">{usage.domainTitle}</span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          )}
+                {usedInCerts.length > 0 && (
+                  <div>
+                    <dt class="t-small">{copy.inCerts}</dt>
+                    <dd>
+                      <ul class="aside-list">
+                        {usedInCerts.map((usage) => (
+                          <li>
+                            <a
+                              class="aside-link"
+                              href={getLocalizedPath(`/certifications/${usage.certId}`, locale)}
+                            >
+                              <span class="t-small aside-code tabular-nums">{usage.code}</span>
+                              {usage.domainTitle}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            )
+          }
         </section>
       </aside>
     </div>
@@ -325,3 +296,204 @@ const copy = isEn
     }, 120);
   })();
 </script>
+
+<style>
+  .note-wrap {
+    padding-block-start: clamp(0.75rem, 2vw, 1.25rem);
+  }
+
+  .crumbs {
+    color: var(--ink-muted);
+  }
+
+  .crumbs ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem;
+  }
+
+  .crumbs a:hover {
+    color: var(--accent);
+  }
+
+  .crumbs-current {
+    color: var(--ink-secondary);
+    max-width: 40ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .note-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+    margin-block-start: var(--block-gap);
+  }
+
+  .note {
+    min-width: 0;
+  }
+
+  .note-fallback {
+    background-color: var(--surface);
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+    margin-block-end: var(--block-gap);
+  }
+
+  .note-fallback-title {
+    margin: 0;
+    color: var(--accent);
+  }
+
+  .note-fallback-text {
+    margin-block-start: 0.35rem;
+    color: var(--ink-secondary);
+  }
+
+  .note-fallback-link {
+    margin-block-start: 0.5rem;
+  }
+
+  .note-head {
+    max-width: var(--measure);
+  }
+
+  .note-title {
+    margin: 0;
+  }
+
+  .note-summary {
+    margin-block-start: 0.75rem;
+    color: var(--ink-secondary);
+  }
+
+  .note-meta {
+    margin-block-start: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .note-study {
+    margin-block-start: var(--block-gap);
+  }
+
+  .note-rows {
+    margin-block-start: var(--block-gap);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .note-rows dt {
+    color: var(--ink-muted);
+  }
+
+  .note-rows dd {
+    margin: 0.25rem 0 0;
+  }
+
+  .note-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    color: var(--ink-secondary);
+  }
+
+  .note-refs {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .note-ref-kind {
+    margin-inline-start: 0.5rem;
+    color: var(--ink-muted);
+  }
+
+  .note-edit {
+    margin-block-start: var(--block-gap);
+  }
+
+  /* --------------------------------------------------------------- aside */
+  .note-aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--block-gap);
+  }
+
+  .aside-title {
+    font-family: var(--font-serif), serif;
+    font-size: var(--step-body);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    margin: 0;
+  }
+
+  .aside-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .aside-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .aside-link {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    color: var(--ink);
+    font-size: var(--step-small);
+    line-height: 1.4;
+  }
+
+  .aside-link:hover {
+    color: var(--accent);
+  }
+
+  .aside-code {
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .aside-empty {
+    color: var(--ink-muted);
+    margin: 0;
+  }
+
+  .aside-meta {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .aside-meta dt {
+    color: var(--ink-muted);
+  }
+
+  .aside-meta dd {
+    margin: 0.25rem 0 0;
+  }
+
+  @media (max-width: 63.99rem) {
+    .note-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

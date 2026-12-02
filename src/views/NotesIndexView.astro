@@ -4,7 +4,6 @@
  * free text, level or tag. The filter is a progressive enhancement: without
  * JavaScript every note is still listed and every link works.
  */
-import Badge from '@/components/ui/Badge.svelte';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { loadSiteData } from '@/lib/content-loader';
 import { noteHref, trackHref } from '@/lib/graph';
@@ -18,9 +17,6 @@ const { locale } = Astro.props;
 const isEn = locale === 'en';
 
 const data = await loadSiteData();
-
-const levelVariant = (level: string): 'default' | 'accent' | 'branch' | 'cert' =>
-  level === '101' ? 'default' : level === '201' ? 'accent' : level === '301' ? 'branch' : 'cert';
 
 const levelTitles: Record<string, string> = isEn
   ? { '101': 'Foundations', '201': 'Intermediate', '301': 'Advanced', meta: 'Meta' }
@@ -70,8 +66,7 @@ const copy = isEn
       title: 'Notes',
       description:
         'The Zettelkasten index: every atomic note by level and tag, with its flashcard, quiz and backlink counts. Each note answers one question and links to its neighbours.',
-      eyebrow: 'Zettelkasten',
-      lead: 'Every note answers one question and carries its own links. Filter by level, tag or text; the counts show what each note already has as study material.',
+      lead: 'The Zettelkasten index: every atomic note by level and tag. Each note answers one question and carries its own links. The counts show the study material it already holds.',
       filterLabel: 'Filter notes',
       searchLabel: 'Search notes',
       searchPlaceholder: 'scd, watermark, dataLayer…',
@@ -90,8 +85,7 @@ const copy = isEn
       title: 'Notas',
       description:
         'O índice Zettelkasten: todas as notas atômicas por nível e tag, com as contagens de flashcards, quiz e backlinks. Cada nota responde a uma pergunta e aponta para as vizinhas.',
-      eyebrow: 'Zettelkasten',
-      lead: 'Cada nota responde a uma pergunta e carrega as próprias ligações. Filtre por nível, tag ou texto; as contagens mostram o material de estudo que cada nota já tem.',
+      lead: 'O índice Zettelkasten: todas as notas atômicas por nível e tag. Cada nota responde a uma pergunta e carrega as próprias ligações. As contagens mostram o material de estudo que ela já tem.',
       filterLabel: 'Filtrar notas',
       searchLabel: 'Buscar nas notas',
       searchPlaceholder: 'scd, watermark, dataLayer…',
@@ -114,43 +108,36 @@ const copy = isEn
   locale={locale}
   currentPath={getLocalizedPath('/notes', locale)}
 >
-  <div class="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6">
-    <header class="flex flex-col gap-2">
-      <p class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">{copy.eyebrow}</p>
-      <h1 class="text-[2rem] font-bold leading-tight tracking-[-0.01em] text-ink">{copy.title}</h1>
-      <p class="max-w-[68ch] text-base leading-7 text-ink-secondary">{copy.lead}</p>
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="t-display">{copy.title}</h1>
+      <p class="t-lead page-lead">{copy.lead}</p>
     </header>
 
-    <div
+    <section
+      class="filter"
       data-note-filter
       data-pagefind-ignore
-      role="group"
-      aria-label={copy.filterLabel}
-      class="mt-6 flex flex-col gap-3 rounded-panel border border-border bg-surface p-3 sm:p-4"
+      aria-labelledby="dcg-filter-title"
     >
-      <div class="flex flex-col gap-1">
-        <label for="dcg-note-search" class="text-xs font-medium text-ink-secondary">
-          {copy.searchLabel}
-        </label>
+      <h2 id="dcg-filter-title" class="t-small filter-title">{copy.filterLabel}</h2>
+
+      <div class="filter-field">
+        <label for="dcg-note-search" class="t-small filter-label">{copy.searchLabel}</label>
         <input
           id="dcg-note-search"
           data-note-search
           type="search"
           autocomplete="off"
           placeholder={copy.searchPlaceholder}
-          class="min-h-10 w-full rounded-control border border-border-strong bg-bg px-3 py-1.5 text-sm text-ink placeholder:text-ink-muted coarse:min-h-11"
+          class="filter-input"
         />
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="text-xs font-medium text-ink-secondary">{copy.levelLabel}</span>
-        <div class="flex flex-wrap gap-1">
-          <button
-            type="button"
-            data-note-level="all"
-            aria-pressed="true"
-            class="inline-flex min-h-10 items-center rounded-control border border-border bg-surface-muted px-2.5 font-mono text-xs text-ink-secondary coarse:min-h-11 aria-pressed:border-accent-border aria-pressed:bg-accent-soft aria-pressed:text-accent"
-          >
+      <div class="filter-row">
+        <span class="t-small filter-label">{copy.levelLabel}</span>
+        <div class="filter-levels">
+          <button type="button" data-note-level="all" aria-pressed="true" class="filter-button">
             {copy.allLevels}
           </button>
           {levels.map((level) => (
@@ -158,7 +145,7 @@ const copy = isEn
               type="button"
               data-note-level={level}
               aria-pressed="false"
-              class="tabular-nums inline-flex min-h-10 items-center rounded-control border border-border bg-surface-muted px-2.5 font-mono text-xs text-ink-secondary coarse:min-h-11 aria-pressed:border-accent-border aria-pressed:bg-accent-soft aria-pressed:text-accent"
+              class="filter-button tabular-nums"
             >
               {level}
             </button>
@@ -169,97 +156,91 @@ const copy = isEn
           data-template={copy.countTemplate}
           role="status"
           aria-live="polite"
-          class="tabular-nums ml-auto font-mono text-xs text-ink-muted"
+          class="t-small filter-count tabular-nums"
         >
           {notes.length} {copy.countUnit}
         </p>
       </div>
 
       {tags.length > 0 && (
-        <div class="flex flex-col gap-1 border-t border-border pt-2">
-          <p class="text-xs font-medium text-ink-secondary">{copy.tagsLabel}</p>
-          <ul class="flex flex-wrap gap-1">
+        <div class="filter-tags">
+          <p class="t-small filter-label">{copy.tagsLabel}</p>
+          <ul class="filter-tag-list">
             {tags.map(([tag, count]) => (
               <li>
                 <button
                   type="button"
                   data-note-tag={tag}
-                  class="inline-flex min-h-10 items-center gap-1 rounded-chip border border-border bg-surface-muted px-2 font-mono text-xs text-ink-secondary coarse:min-h-11 hover:border-border-strong hover:text-ink"
+                  class="filter-tag tabular-nums"
                 >
-                  #{tag}
-                  <span class="tabular-nums text-ink-muted">{count}</span>
+                  #{tag} <span class="filter-tag-count">{count}</span>
                 </button>
               </li>
             ))}
           </ul>
         </div>
       )}
-    </div>
+    </section>
 
-    <div class="mt-8 flex flex-col gap-8">
+    <div class="levels">
       {levels.map((level) => {
         const levelNotes = notes.filter((note) => note.level === level);
         return (
           <section data-note-section aria-labelledby={`dcg-notes-${level}`}>
-            <div class="flex items-baseline gap-2 border-b border-border pb-2">
-              <span class="tabular-nums inline-flex items-center rounded-chip border border-branch-border bg-branch-soft px-1.5 py-0.5 font-mono text-xs text-branch">
-                {level}
-              </span>
-              <h2 id={`dcg-notes-${level}`} class="text-xl font-semibold tracking-[-0.01em] text-ink">
+            <header class="level-head">
+              <h2 id={`dcg-notes-${level}`} class="t-head level-title">
+                <span class="level-code t-small tabular-nums">{level}</span>
                 {levelTitles[level] ?? level}
               </h2>
-              <span class="tabular-nums ml-auto font-mono text-xs text-ink-muted">
-                {levelNotes.length}
-              </span>
-            </div>
+              <p class="t-small level-count tabular-nums">
+                {levelNotes.length} {copy.countUnit}
+              </p>
+            </header>
 
-            <ul class="mt-3 grid gap-3 md:grid-cols-2">
+            <ul class="note-list">
               {levelNotes.map((note) => (
-                <li
-                  data-note-card
-                  data-level={note.level}
-                  data-search={note.search}
-                  class="flex min-w-0 flex-col rounded-card border border-border bg-surface p-4"
-                >
-                  <div class="flex flex-wrap items-center gap-2">
-                    <Badge variant={levelVariant(note.level)}>
-                      <span class="tabular-nums font-mono">{note.level}</span>
-                    </Badge>
-                    {note.tags.map((tag) => (
-                      <span class="font-mono text-[0.75rem] text-ink-muted">#{tag}</span>
-                    ))}
-                  </div>
-
-                  <h3 class="mt-2 text-sm font-semibold text-ink">
-                    <a
-                      href={note.href}
-                      class="underline decoration-border-strong decoration-1 underline-offset-4 hover:text-accent"
-                    >
+                <li data-note-card data-level={note.level} data-search={note.search} class="note">
+                  <h3 class="note-title">
+                    <a class="note-link" href={note.href}>
                       {note.title}
                     </a>
                   </h3>
-                  <p class="mt-1 text-sm leading-6 text-ink-secondary">{note.summary}</p>
+                  <p class="t-body note-summary">{note.summary}</p>
 
-                  <p class="mt-2 flex flex-wrap items-center gap-x-3 font-mono text-[0.6875rem] text-ink-muted">
-                    <span class="tabular-nums">{copy.flashcardsLabel} {note.flashcards}</span>
-                    <span class="tabular-nums">{copy.quizLabel} {note.quiz}</span>
-                    <span class="tabular-nums">{copy.backlinksLabel} {note.backlinks}</span>
+                  <p class="t-small note-meta tabular-nums">
+                    {note.flashcards} {copy.flashcardsLabel} · {note.quiz} {copy.quizLabel} ·{' '}
+                    {note.backlinks} {copy.backlinksLabel}
                   </p>
 
-                  {note.tracks.length > 0 && (
-                    <p class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
-                      <span>{copy.tracksLabel}</span>
-                      {note.tracks.map((track) => (
-                        <a
-                          href={track.href}
-                          class="inline-flex min-h-10 items-center gap-1 text-accent underline decoration-1 underline-offset-4 hover:decoration-2"
-                        >
-                          <span class="tabular-nums font-mono text-[0.6875rem]">{track.code}</span>
-                          <span class="truncate">{track.title}</span>
-                        </a>
-                      ))}
-                    </p>
-                  )}
+                  {
+                    note.tags.length > 0 && (
+                      <p class="t-small note-tags">
+                        {note.tags.map((tag, index) => (
+                          <span>
+                            {index > 0 && ' '}
+                            <span class="note-tag">#{tag}</span>
+                          </span>
+                        ))}
+                      </p>
+                    )
+                  }
+
+                  {
+                    note.tracks.length > 0 && (
+                      <p class="t-small note-uses">
+                        <span class="note-uses-label">{copy.tracksLabel}</span>
+                        {note.tracks.map((track, index) => (
+                          <span>
+                            {index > 0 && <span class="note-sep">, </span>}
+                            <a class="note-track" href={track.href}>
+                              <span class="tabular-nums">{track.code}</span>
+                              {track.title}
+                            </a>
+                          </span>
+                        ))}
+                      </p>
+                    )
+                  }
                 </li>
               ))}
             </ul>
@@ -268,9 +249,7 @@ const copy = isEn
       })}
     </div>
 
-    <p data-note-empty hidden class="mt-8 rounded-card border border-border bg-surface p-4 text-sm text-ink-secondary">
-      {copy.emptyState}
-    </p>
+    <p data-note-empty hidden class="t-body note-empty">{copy.emptyState}</p>
   </div>
 </BaseLayout>
 
@@ -359,3 +338,247 @@ const copy = isEn
     apply();
   })();
 </script>
+
+<style>
+  .page-head {
+    padding-block: clamp(1rem, 2.5vw, 2rem) 0;
+  }
+
+  .page-lead {
+    max-width: 56ch;
+    margin-block-start: 0.75rem;
+    color: var(--ink-secondary);
+  }
+
+  /* ---------------------------------------------------------------- filter */
+  .filter {
+    margin-block-start: var(--section-gap);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    background-color: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .filter-title {
+    margin: 0;
+    color: var(--ink-muted);
+  }
+
+  .filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .filter-label {
+    color: var(--ink-muted);
+    margin: 0;
+  }
+
+  .filter-input {
+    min-height: 2.75rem;
+    width: 100%;
+    border: 0;
+    border-radius: var(--radius-control);
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans), sans-serif;
+    font-size: var(--step-body);
+    padding: 0.35rem 0.75rem;
+  }
+
+  .filter-input::placeholder {
+    color: var(--ink-muted);
+  }
+
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 1rem;
+  }
+
+  .filter-levels {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .filter-button {
+    min-height: 2.75rem;
+    padding-inline: 0.25rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--ink-secondary);
+    font-family: var(--font-sans), sans-serif;
+    font-size: var(--step-small);
+    line-height: 1.4;
+    cursor: pointer;
+  }
+
+  .filter-button:hover {
+    color: var(--accent);
+  }
+
+  .filter-button[aria-pressed='true'] {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .filter-count {
+    margin: 0 0 0 auto;
+    color: var(--ink-muted);
+  }
+
+  .filter-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.75rem;
+  }
+
+  .filter-tag-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.9rem;
+  }
+
+  .filter-tag {
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-secondary);
+    font-family: var(--font-sans), sans-serif;
+    font-size: var(--step-small);
+    line-height: 1.4;
+    cursor: pointer;
+  }
+
+  .filter-tag:hover {
+    color: var(--accent);
+  }
+
+  .filter-tag-count {
+    color: var(--ink-muted);
+  }
+
+  /* ---------------------------------------------------------------- levels */
+  .levels {
+    margin-block-start: var(--section-gap);
+    display: flex;
+    flex-direction: column;
+    gap: var(--section-gap);
+  }
+
+  .level-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .level-title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin: 0;
+  }
+
+  .level-code {
+    font-family: var(--font-sans), sans-serif;
+    font-weight: 400;
+    color: var(--ink-muted);
+  }
+
+  .level-count {
+    margin: 0;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .note-list {
+    list-style: none;
+    margin: var(--block-gap) 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--block-gap);
+  }
+
+  .note {
+    max-width: 70ch;
+  }
+
+  .note-title {
+    font-family: var(--font-serif), serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    margin: 0;
+  }
+
+  .note-link:hover {
+    color: var(--accent);
+  }
+
+  .note-summary {
+    margin-block-start: 0.35rem;
+    color: var(--ink-secondary);
+  }
+
+  .note-meta {
+    margin-block-start: 0.5rem;
+    color: var(--ink-muted);
+  }
+
+  .note-tags,
+  .note-uses {
+    margin-block-start: 0.25rem;
+    color: var(--ink-muted);
+  }
+
+  .note-tag {
+    color: var(--ink-muted);
+  }
+
+  .note-uses-label {
+    margin-inline-end: 0.35rem;
+  }
+
+  .note-track {
+    color: var(--ink-secondary);
+  }
+
+  .note-track:hover {
+    color: var(--accent);
+  }
+
+  .note-sep {
+    color: var(--ink-muted);
+  }
+
+  .note-empty {
+    margin-block-start: var(--section-gap);
+    color: var(--ink-muted);
+  }
+
+  @media (max-width: 47.99rem) {
+    .level-head {
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .filter-count {
+      margin-inline-start: 0;
+    }
+  }
+</style>

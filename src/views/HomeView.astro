@@ -1,11 +1,11 @@
 ---
 /**
- * Home. Light-first hero (one h1), the value proposition, the three tracks,
- * the certification preview strip and the atomic-note showcase. Every number
- * on this page is computed from the Content Layer, never typed by hand.
+ * Home. Direction B · Manual: serif headline, the prerequisite plate beside it,
+ * then one specimen entry and the module index. Every label, count and title
+ * comes from the Content Layer.
  */
-import Badge from '@/components/ui/Badge.svelte';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import Plate from '@/components/ds/Plate.svelte';
 import { loadSiteData } from '@/lib/content-loader';
 import { certHref, noteHref, trackHref } from '@/lib/graph';
 import { getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
@@ -18,164 +18,128 @@ const { locale } = Astro.props;
 const isEn = locale === 'en';
 
 const data = await loadSiteData();
+const tracks = [...data.trackRecords.values()].sort(
+  (a, b) => (a.track.order ?? 0) - (b.track.order ?? 0),
+);
+const primary = data.trackRecords.get('data-engineer')?.track ?? tracks[0].track;
 
-const levelVariant = (level: string): 'default' | 'accent' | 'branch' | 'cert' =>
-  level === '101' ? 'default' : level === '201' ? 'accent' : level === '301' ? 'branch' : 'cert';
+const modules = primary.tiers.flatMap((tier) =>
+  tier.modules.map((module) => ({
+    id: module.id,
+    title: pickLocalized(module.title, locale),
+    summary: pickLocalized(module.summary, locale),
+    level: tier.code,
+    requires: module.requires ?? [],
+    notes: module.notes ?? [],
+  })),
+);
 
-const trackCards = [...data.trackRecords.values()].map(({ track }) => {
-  const modules = track.tiers.flatMap((tier) => tier.modules);
-  const noteSlugs = new Set(modules.flatMap((module) => module.notes ?? []));
+const specimen = modules.find((module) => module.level === '201' && module.requires.length > 0) ?? modules[0];
+const specimenRequires = specimen.requires
+  .map((id) => modules.find((module) => module.id === id))
+  .filter((module): module is (typeof modules)[number] => Boolean(module));
+const specimenNote = specimen.notes[0] ? data.graph.nodes.get(`${locale}/${specimen.notes[0]}`) : undefined;
+const specimenCert = specimenNote
+  ? [...data.certRecords.values()].find(({ cert }) =>
+      (cert.domains ?? []).some((domain) => (domain.notes ?? []).includes(specimenNote.slug)),
+    )
+  : undefined;
 
-  return {
-    id: track.id,
-    href: trackHref(locale, track.id),
-    title: pickLocalized(track.title, locale),
-    subtitle: track.subtitle ? pickLocalized(track.subtitle, locale) : '',
-    moduleCount: modules.length,
-    noteCount: noteSlugs.size,
-    tiers: track.tiers.map((tier) => ({
-      id: tier.id,
-      code: tier.code,
-      title: pickLocalized(tier.title, locale),
-      moduleCount: tier.modules.length,
-    })),
-    branchTags: modules.flatMap((module) =>
-      module.branchTag ? [pickLocalized(module.branchTag, locale)] : [],
-    ),
-    certCodes: (track.relatedCerts ?? []).flatMap((id) => {
-      const record = data.certRecords.get(id);
-      return record ? [{ id, code: record.cert.code }] : [];
-    }),
-  };
-});
-
-const certCards = [...data.certRecords.values()].map(({ cert }) => ({
-  id: cert.id,
-  href: certHref(locale, cert.id),
-  code: cert.code,
-  provider: cert.provider,
-  status: cert.status ?? 'active',
-  title: pickLocalized(cert.title, locale),
+const index = primary.tiers.map((tier) => ({
+  code: tier.code,
+  title: pickLocalized(tier.title, locale),
+  modules: tier.modules.map((module) => ({
+    id: module.id,
+    title: pickLocalized(module.title, locale),
+    notes: (module.notes ?? []).length,
+  })),
 }));
 
-const noteCards = [...data.graph.nodes.values()]
-  .filter((node) => node.locale === locale)
-  .sort((a, b) => (b.degree === a.degree ? a.slug.localeCompare(b.slug) : b.degree - a.degree))
-  .slice(0, 4)
-  .map((node) => ({
-    slug: node.slug,
-    href: noteHref(locale, node.slug),
-    title: node.title,
-    summary: node.summary,
-    level: node.level,
-    flashcards: node.flashcardsCount,
-    quiz: node.quizCount,
-    backlinks: node.backlinks.length,
-    tags: node.tags.slice(0, 3),
-  }));
+const plateRails = [
+  {
+    id: 'data-engineer',
+    label: tracks[0].track.title[locale],
+    path: 'M28 76 H360 L420 112 H592',
+    stops: [
+      { x: 28, y: 76 },
+      { x: 150, y: 76 },
+      { x: 360, y: 76 },
+      { x: 592, y: 112 },
+    ],
+  },
+  {
+    id: 'analytics-engineer',
+    label: tracks[1].track.title[locale],
+    path: 'M28 160 H280 L360 76',
+    stops: [
+      { x: 28, y: 160 },
+      { x: 280, y: 160 },
+    ],
+  },
+  {
+    id: 'ai-ml',
+    label: tracks[2].track.title[locale],
+    path: 'M28 214 H200 L260 178 H420',
+    stops: [
+      { x: 28, y: 214 },
+      { x: 120, y: 214 },
+      { x: 420, y: 178 },
+    ],
+  },
+];
 
-const totalModules = trackCards.reduce((sum, card) => sum + card.moduleCount, 0);
-const totalNotes = [...data.graph.nodes.values()].filter((node) => node.locale === locale).length;
-
-const providerLabel: Record<string, string> = {
-  gcp: 'Google Cloud',
-  aws: 'AWS',
-  azure: 'Microsoft Azure',
-};
-
-const statusLabel: Record<string, string> = {
-  active: isEn ? 'active' : 'ativo',
-  planned: isEn ? 'planned' : 'planejado',
-};
+const plateFocus = { x: 240, y: 76, label: specimen.title };
 
 const copy = isEn
   ? {
-      title: 'A data career is a graph, not a ladder',
+      title: 'A career in data',
       description:
-        'Three data-career tracks in explicit tiers, atomic notes that answer one question each, and the certifications that actually gate the next role. Open, bilingual and versioned in Git.',
-      eyebrow: 'Open data-career guide',
-      hero: 'A data career is a graph, not a ladder.',
-      lead: 'Three tracks in explicit levels — 101 Foundations, 201 Intermediate, 301 Advanced — atomic notes that answer one question each, and the certifications that actually gate the next role. Every module declares its prerequisites, so you choose the next node instead of the next page.',
-      ctaTracks: 'Open the track atlas',
-      ctaNotes: 'Read the notes',
-      stats: { modules: 'modules', notes: 'notes', certs: 'certifications' },
-      valuesTitle: 'How this guide is built',
-      values: [
-        {
-          title: 'Non-linear by design',
-          body: 'Every module declares its prerequisites. Skip what you already know; the graph shows what each node unlocks.',
-        },
-        {
-          title: 'One note, one question',
-          body: 'Notes stay atomic and link to each other with [[wikilinks]] — the same note feeds a track module and a certification domain.',
-        },
-        {
-          title: 'Progress without an account',
-          body: 'Study progress lives in your browser and exports as JSON. Nothing is sent anywhere until you allow analytics.',
-        },
-      ],
-      tracksTitle: 'Tracks',
-      tracksLead:
-        'Each track is a set of tiers whose modules point at notes and declare dependencies. Start at 101, then follow the branch that solves the problem in front of you.',
-      modulesLabel: 'modules',
-      notesLabel: 'notes',
-      branchesLabel: 'Branches',
-      openTrack: 'Open track',
-      certsTitle: 'Certifications',
-      certsLead:
-        'Every exam domain points at the notes that cover it, and the note study material is aggregated on the certification page.',
-      certsCta: 'See all certifications',
-      notesTitle: 'Atomic notes',
-      notesLead:
-        'Zettelkasten applied to data: one note per idea, explicit links, and nothing longer than eight minutes of reading.',
-      notesCta: 'Browse the note index',
-      flashcardsLabel: 'flashcards',
-      quizLabel: 'quiz',
-      backlinksLabel: 'backlinks',
+        'Three data-career tracks in explicit tiers, atomic notes that answer one question each, and the certifications that gate the next role.',
+      hero: ['A career in', 'data'],
+      heroSentence:
+        'Three tracks, atomic notes and the certifications that gate the next role.',
+      cta: 'See the tracks',
+      figure:
+        'Three tracks, three tiers. Every node is a module. Every segment is a prerequisite declared in the track file.',
+      specimen: {
+        requires: 'Needs first',
+        notes: 'Note',
+        cert: 'Exam',
+        none: 'No prerequisites.',
+        noNote: 'This module has no note yet.',
+        noCert: 'No exam domain yet.',
+        cards: 'cards',
+        questions: 'questions',
+      },
+      indexTitle: 'Module index',
+      noteSingular: 'note',
+      notePlural: 'notes',
+      noNote: 'no note',
     }
   : {
-      title: 'Carreira em dados é um grafo, não uma escada',
+      title: 'Carreira em dados',
       description:
-        'Três trilhas de carreira em dados em níveis explícitos, notas atômicas que respondem a uma pergunta cada e as certificações que de fato barram a próxima vaga. Aberto, bilíngue e versionado no Git.',
-      eyebrow: 'Guia aberto de carreira em dados',
-      hero: 'Carreira em dados é um grafo, não uma escada.',
-      lead: 'Três trilhas em níveis explícitos — 101 Fundamentos, 201 Intermediário, 301 Avançado —, notas atômicas que respondem a uma pergunta cada e as certificações que de fato barram a próxima vaga. Cada módulo declara seus pré-requisitos, então você escolhe o próximo nó em vez da próxima página.',
-      ctaTracks: 'Abrir o atlas de trilhas',
-      ctaNotes: 'Ler as notas',
-      stats: { modules: 'módulos', notes: 'notas', certs: 'certificações' },
-      valuesTitle: 'Como este guia é construído',
-      values: [
-        {
-          title: 'Não linear por desenho',
-          body: 'Todo módulo declara seus pré-requisitos. Pule o que você já sabe; o grafo mostra o que cada nó destrava.',
-        },
-        {
-          title: 'Uma nota, uma pergunta',
-          body: 'As notas ficam atômicas e se ligam por [[wikilinks]] — a mesma nota alimenta um módulo da trilha e um domínio de certificação.',
-        },
-        {
-          title: 'Progresso sem conta',
-          body: 'O progresso de estudo fica no seu navegador e sai em JSON quando você quiser. Nada é enviado até você permitir analytics.',
-        },
-      ],
-      tracksTitle: 'Trilhas',
-      tracksLead:
-        'Cada trilha é um conjunto de níveis com módulos que apontam para notas e declaram dependências. Comece pela 101 e siga o ramo que resolve o problema atual.',
-      modulesLabel: 'módulos',
-      notesLabel: 'notas',
-      branchesLabel: 'Ramos',
-      openTrack: 'Abrir trilha',
-      certsTitle: 'Certificações',
-      certsLead:
-        'Cada domínio de prova aponta para as notas que o cobrem, e o material de estudo das notas é agregado na página da certificação.',
-      certsCta: 'Ver todas as certificações',
-      notesTitle: 'Notas atômicas',
-      notesLead:
-        'Zettelkasten aplicado a dados: uma nota por ideia, ligações explícitas e nenhuma nota com mais de oito minutos de leitura.',
-      notesCta: 'Ver o índice de notas',
-      flashcardsLabel: 'flashcards',
-      quizLabel: 'quiz',
-      backlinksLabel: 'backlinks',
+        'Três trilhas de carreira em dados em níveis explícitos, notas atômicas que respondem a uma pergunta cada e as certificações que barram a próxima vaga.',
+      hero: ['Carreira em', 'dados'],
+      heroSentence:
+        'Três trilhas, notas atômicas e as certificações que barram a próxima vaga.',
+      cta: 'Ver as trilhas',
+      figure:
+        'Três trilhas, três níveis. Cada nó é um módulo. Cada trecho é um pré-requisito declarado no arquivo da trilha.',
+      specimen: {
+        requires: 'Exige antes',
+        notes: 'Nota ligada',
+        cert: 'Prova',
+        none: 'Nenhum pré-requisito.',
+        noNote: 'Este módulo ainda não tem nota.',
+        noCert: 'Sem domínio de prova ligado.',
+        cards: 'cartões',
+        questions: 'perguntas',
+      },
+      indexTitle: 'Índice de módulos',
+      noteSingular: 'nota',
+      notePlural: 'notas',
+      noNote: 'sem nota',
     };
 
 const homeHref = getLocalizedPath('/', locale);
@@ -187,239 +151,248 @@ const homeHref = getLocalizedPath('/', locale);
   locale={locale}
   currentPath={homeHref}
 >
-  <div class="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6 sm:py-12">
-    <!-- Hero: light-first, hairline surfaces, one h1, real counts. -->
-    <section class="rounded-panel border border-border bg-surface px-4 py-8 sm:px-8 sm:py-12">
-      <p class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">{copy.eyebrow}</p>
-      <h1 class="mt-3 max-w-[24ch] text-[2rem] font-bold leading-tight tracking-[-0.01em] text-ink">
-        {copy.hero}
-      </h1>
-      <p class="mt-4 max-w-[68ch] text-base leading-7 text-ink-secondary">{copy.lead}</p>
-
-      <div class="mt-6 flex flex-wrap items-center gap-2">
-        <a
-          href={getLocalizedPath('/tracks', locale)}
-          class="inline-flex min-h-10 items-center rounded-control border border-transparent bg-accent px-3.5 py-1.5 text-sm font-medium text-accent-fg coarse:min-h-11"
-        >
-          {copy.ctaTracks}
-        </a>
-        <a
-          href={getLocalizedPath('/notes', locale)}
-          class="inline-flex min-h-10 items-center rounded-control border border-border-strong bg-bg px-3.5 py-1.5 text-sm font-medium text-ink coarse:min-h-11 hover:bg-surface-muted"
-        >
-          {copy.ctaNotes}
-        </a>
+  <!-- Hero: the plate beside the headline; the text sits low in the frame. -->
+  <section class="hero" aria-labelledby="dcg-hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1 id="dcg-hero-title" class="t-display">
+          {copy.hero[0]}<br />{copy.hero[1]}
+        </h1>
+        <p class="t-lead hero-sentence">{copy.heroSentence}</p>
+        <a class="btn hero-cta" href={getLocalizedPath('/tracks', locale)}>{copy.cta}</a>
       </div>
 
-      <p class="mt-8 flex flex-wrap gap-x-8 gap-y-3 border-t border-border pt-4">
-        <span class="flex items-baseline gap-2">
-          <span class="tabular-nums font-mono text-lg font-semibold text-ink">
-            {trackCards.length}
-          </span>
-          <span class="text-xs text-ink-muted">{copy.tracksTitle.toLowerCase()}</span>
-        </span>
-        <span class="flex items-baseline gap-2">
-          <span class="tabular-nums font-mono text-lg font-semibold text-ink">{totalModules}</span>
-          <span class="text-xs text-ink-muted">{copy.stats.modules}</span>
-        </span>
-        <span class="flex items-baseline gap-2">
-          <span class="tabular-nums font-mono text-lg font-semibold text-ink">{totalNotes}</span>
-          <span class="text-xs text-ink-muted">{copy.stats.notes}</span>
-        </span>
-        <span class="flex items-baseline gap-2">
-          <span class="tabular-nums font-mono text-lg font-semibold text-ink">{certCards.length}</span>
-          <span class="text-xs text-ink-muted">{copy.stats.certs}</span>
-        </span>
-      </p>
-    </section>
+      <Plate
+        rails={plateRails}
+        focus={plateFocus}
+        caption={copy.figure}
+        label={copy.figure}
+      />
+    </div>
+  </section>
 
-    <!-- Value proposition: three claims, each one verifiable in the product. -->
-    <section class="mt-12" aria-labelledby="dcg-home-values">
-      <h2 id="dcg-home-values" class="text-xl font-semibold tracking-[-0.01em] text-ink">
-        {copy.valuesTitle}
-      </h2>
-      <ul class="mt-4 grid gap-4 md:grid-cols-3">
+  <!-- Specimen: one real module, completely described. -->
+  <section class="wrap specimen" aria-labelledby="dcg-specimen-title">
+    <p class="t-small specimen-tag">{specimen.level} · {primary.title[locale]}</p>
+    <h2 id="dcg-specimen-title" class="t-head">{specimen.title}</h2>
+    <p class="t-lead specimen-lead">{specimen.summary}</p>
+
+    <div class="specimen-grid">
+      <div>
+        <p class="t-small specimen-label">{copy.specimen.requires}</p>
         {
-          copy.values.map((value) => (
-            <li class="rounded-card border border-border bg-surface p-4">
-              <p class="text-sm font-medium text-ink">{value.title}</p>
-              <p class="mt-1 text-sm leading-6 text-ink-secondary">{value.body}</p>
-            </li>
-          ))
+          specimenRequires.length ? (
+            <ul class="specimen-list">
+              {specimenRequires.map((module) => (
+                <li>{module.title}</li>
+              ))}
+            </ul>
+          ) : (
+            <p class="t-small specimen-empty">{copy.specimen.none}</p>
+          )
         }
-      </ul>
-    </section>
-
-    <!-- Tracks -->
-    <section class="mt-12" aria-labelledby="dcg-home-tracks">
-      <div class="flex flex-wrap items-end justify-between gap-2">
-        <h2 id="dcg-home-tracks" class="text-xl font-semibold tracking-[-0.01em] text-ink">
-          {copy.tracksTitle}
-        </h2>
-        <a
-          href={getLocalizedPath('/tracks', locale)}
-          class="inline-flex min-h-10 items-center text-sm font-medium text-accent underline decoration-1 underline-offset-4 hover:decoration-2"
-        >
-          {copy.ctaTracks}
-        </a>
       </div>
-      <p class="mt-2 max-w-[68ch] text-sm leading-6 text-ink-secondary">{copy.tracksLead}</p>
 
-      <ul class="mt-4 grid gap-4 lg:grid-cols-3">
-        {
-          trackCards.map((track) => (
-            <li class="flex min-w-0 flex-col rounded-card border border-border bg-surface p-4">
-              <div class="flex items-center justify-between gap-2">
-                <span class="tabular-nums font-mono text-xs text-ink-muted">
-                  {String(track.moduleCount).padStart(2, '0')} {copy.modulesLabel}
-                </span>
-                <span class="tabular-nums font-mono text-xs text-ink-muted">
-                  {track.noteCount} {copy.notesLabel}
-                </span>
-              </div>
+      <div>
+        <p class="t-small specimen-label">{copy.specimen.notes}</p>
+        {specimenNote ? (
+          <>
+            <p class="specimen-value">
+              <a class="link-prose" href={noteHref(locale, specimenNote.slug)}>{specimenNote.title}</a>
+            </p>
+            <p class="t-small specimen-empty tabular-nums">
+              {specimenNote.flashcardsCount} {copy.specimen.cards} · {specimenNote.quizCount}{' '}
+              {copy.specimen.questions}
+            </p>
+          </>
+        ) : (
+          <p class="t-small specimen-empty">{copy.specimen.noNote}</p>
+        )}
+      </div>
 
-              <h3 class="mt-2 text-base font-semibold tracking-[-0.01em] text-ink">
-                <a href={track.href} class="underline decoration-border-strong decoration-1 underline-offset-4 hover:text-accent">
-                  {track.title}
-                </a>
-              </h3>
-              <p class="mt-1 text-sm leading-6 text-ink-secondary">{track.subtitle}</p>
-
-              <ul class="mt-3 flex flex-col gap-1">
-                {track.tiers.map((tier) => (
-                  <li class="flex items-baseline gap-2 text-xs">
-                    <span class="tabular-nums inline-flex min-w-10 justify-center rounded-chip border border-branch-border bg-branch-soft px-1.5 py-0.5 font-mono text-branch">
-                      {tier.code}
-                    </span>
-                    <span class="min-w-0 text-ink-secondary">{tier.title}</span>
-                    <span class="tabular-nums ml-auto font-mono text-ink-muted">
-                      {tier.moduleCount}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-
-              {track.branchTags.length > 0 && (
-                <div class="mt-3 border-t border-border pt-2">
-                  <p class="text-xs font-medium text-ink-muted">{copy.branchesLabel}</p>
-                  <ul class="mt-1 flex flex-wrap gap-1">
-                    {track.branchTags.map((tag) => (
-                      <li>
-                        <Badge variant="branch">
-                          <span aria-hidden="true">⑂</span>
-                          {tag}
-                        </Badge>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {track.certCodes.length > 0 && (
-                <ul class="mt-3 flex flex-wrap gap-1">
-                  {track.certCodes.map((cert) => (
-                    <li>
-                      <Badge variant="cert" href={certHref(locale, cert.id)}>
-                        <span aria-hidden="true">◆</span>
-                        <span class="font-mono">{cert.code}</span>
-                      </Badge>
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              <a
-                href={track.href}
-                class="mt-4 inline-flex min-h-10 items-center text-sm font-medium text-accent underline decoration-1 underline-offset-4 hover:decoration-2"
-              >
-                {copy.openTrack}
+      <div>
+        <p class="t-small specimen-label">{copy.specimen.cert}</p>
+        {specimenCert ? (
+          <>
+            <p class="specimen-value">
+              <a class="link-prose" href={certHref(locale, specimenCert.cert.id)}>
+                {specimenCert.cert.code}
               </a>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-
-    <!-- Certification preview strip -->
-    <section class="mt-12" aria-labelledby="dcg-home-certs">
-      <div class="flex flex-wrap items-end justify-between gap-2">
-        <h2 id="dcg-home-certs" class="text-xl font-semibold tracking-[-0.01em] text-ink">
-          {copy.certsTitle}
-        </h2>
-        <a
-          href={getLocalizedPath('/certifications', locale)}
-          class="inline-flex min-h-10 items-center text-sm font-medium text-accent underline decoration-1 underline-offset-4 hover:decoration-2"
-        >
-          {copy.certsCta}
-        </a>
+            </p>
+            <p class="t-small specimen-empty">{specimenCert.cert.title[locale]}</p>
+          </>
+        ) : (
+          <p class="t-small specimen-empty">{copy.specimen.noCert}</p>
+        )}
       </div>
-      <p class="mt-2 max-w-[68ch] text-sm leading-6 text-ink-secondary">{copy.certsLead}</p>
+    </div>
+  </section>
 
-      <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {
-          certCards.map((cert) => (
-            <li class="min-w-0">
-              <a
-                href={cert.href}
-                class="flex h-full flex-col rounded-card border border-cert-border bg-cert-soft p-3 hover:border-cert"
-              >
-                <span class="flex items-center justify-between gap-2 font-mono text-xs text-cert">
-                  <span>{cert.code}</span>
-                  <span class="text-ink-muted">{statusLabel[cert.status]}</span>
+  <!-- Module index: the whole track, named, with what each module holds. -->
+  <section class="wrap index" aria-labelledby="dcg-index-title">
+    <h2 id="dcg-index-title" class="t-head">{copy.indexTitle}</h2>
+
+    {
+      index.map((tier) => (
+        <div class="tier">
+          <p class="t-small specimen-label">{tier.code} · {tier.title}</p>
+          <ul class="tier-list">
+            {tier.modules.map((module) => (
+              <li>
+                <span class="tier-title">{module.title}</span>
+                <span class="t-small tier-meta tabular-nums">
+                  {module.notes
+                    ? `${module.notes} ${module.notes > 1 ? copy.notePlural : copy.noteSingular}`
+                    : copy.noNote}
                 </span>
-                <span class="mt-1 text-sm font-medium leading-6 text-ink">{cert.title}</span>
-                <span class="mt-1 text-xs text-ink-secondary">
-                  {providerLabel[cert.provider] ?? cert.provider}
-                </span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
 
-    <!-- Atomic notes showcase -->
-    <section class="mt-12" aria-labelledby="dcg-home-notes">
-      <div class="flex flex-wrap items-end justify-between gap-2">
-        <h2 id="dcg-home-notes" class="text-xl font-semibold tracking-[-0.01em] text-ink">
-          {copy.notesTitle}
-        </h2>
-        <a
-          href={getLocalizedPath('/notes', locale)}
-          class="inline-flex min-h-10 items-center text-sm font-medium text-accent underline decoration-1 underline-offset-4 hover:decoration-2"
-        >
-          {copy.notesCta}
-        </a>
-      </div>
-      <p class="mt-2 max-w-[68ch] text-sm leading-6 text-ink-secondary">{copy.notesLead}</p>
-
-      <ul class="mt-4 grid gap-3 md:grid-cols-2">
-        {
-          noteCards.map((note) => (
-            <li class="flex min-w-0 flex-col rounded-card border border-border bg-surface p-4">
-              <div class="flex items-center gap-2">
-                <Badge variant={levelVariant(note.level)}>
-                  <span class="tabular-nums font-mono">{note.level}</span>
-                </Badge>
-                {note.tags.map((tag) => (
-                  <span class="truncate font-mono text-[0.75rem] text-ink-muted">#{tag}</span>
-                ))}
-              </div>
-              <h3 class="mt-2 text-sm font-semibold text-ink">
-                <a href={note.href} class="underline decoration-border-strong decoration-1 underline-offset-4 hover:text-accent">
-                  {note.title}
-                </a>
-              </h3>
-              <p class="mt-1 text-sm leading-6 text-ink-secondary">{note.summary}</p>
-              <p class="mt-2 flex flex-wrap items-center gap-x-3 font-mono text-[0.6875rem] text-ink-muted">
-                <span class="tabular-nums">{copy.flashcardsLabel} {note.flashcards}</span>
-                <span class="tabular-nums">{copy.quizLabel} {note.quiz}</span>
-                <span class="tabular-nums">{copy.backlinksLabel} {note.backlinks}</span>
-              </p>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-  </div>
+    <a class="link-prose index-link" href={trackHref(locale, primary.id)}>
+      {primary.title[locale]}
+    </a>
+  </section>
 </BaseLayout>
+
+<style>
+  /* ---------------------------------------------------------------- hero */
+  .hero {
+    padding-block: clamp(0.75rem, 1.5vw, 1.25rem) 0;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: end;
+  }
+
+  .hero-copy {
+    padding-block-end: clamp(1rem, 3vw, 2.5rem);
+  }
+
+  .hero-sentence {
+    color: var(--ink-secondary);
+    max-width: 30ch;
+    margin-block-start: clamp(1rem, 2vw, 1.5rem);
+  }
+
+  .hero-cta {
+    margin-block-start: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  /* ------------------------------------------------------------ specimen */
+  .specimen {
+    margin-block-start: var(--section-gap);
+  }
+
+  .specimen-tag {
+    color: var(--ink-muted);
+    margin: 0 0 0.5rem;
+  }
+
+  .specimen-lead {
+    max-width: 44ch;
+    margin-block-start: 0.75rem;
+    color: var(--ink-secondary);
+  }
+
+  .specimen-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.5rem, 4vw, 3rem);
+    margin-block-start: clamp(1.75rem, 4vw, 3rem);
+  }
+
+  .specimen-label {
+    color: var(--ink-muted);
+    margin: 0 0 0.4rem;
+  }
+
+  .specimen-list {
+    margin: 0;
+    padding-inline-start: 1.1rem;
+    font-size: var(--step-body);
+  }
+
+  .specimen-value {
+    font-family: var(--font-serif), serif;
+    font-size: 1.25rem;
+    margin: 0;
+  }
+
+  .specimen-empty {
+    color: var(--ink-muted);
+    margin: 0.25rem 0 0;
+  }
+
+  /* ---------------------------------------------------------------- index */
+  .index {
+    margin-block-start: var(--section-gap);
+  }
+
+  .tier {
+    margin-block-start: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .tier-list {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .tier-list li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.2rem;
+  }
+
+  .tier-title {
+    font-size: var(--step-body);
+  }
+
+  .tier-meta {
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .index-link {
+    display: inline-block;
+    margin-block-start: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  /* --------------------------------------------------------------- phone */
+  @media (max-width: 63.99rem) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+      min-height: 0;
+      align-items: start;
+    }
+
+    .hero-copy {
+      padding-block-end: 0;
+    }
+
+    .plate {
+      padding-block-end: 0;
+    }
+
+    .specimen-grid {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .tier-list {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -25,7 +25,6 @@ const copy = isEn
       title: 'Privacy and cookies',
       description:
         'How Data Career Guide handles data: no accounts, no server-side storage, consent-gated Google Tag Manager GTM-M5J5H4R, and three local storage keys you can clear at any time.',
-      eyebrow: 'Privacy',
       updatedLabel: 'Last updated',
       updated: '2 December 2026',
       intro:
@@ -37,7 +36,7 @@ const copy = isEn
           title: 'Who is responsible',
           paragraphs: [
             'Data Career Guide is an open-source project maintained by its contributors. There is no company behind it and no commercial data product is built on your reading behaviour.',
-            'The project repository is the single point of contact for privacy requests, including access, correction and deletion: open an issue at github.com/datacareer-guide/datacareer-guide.github.io. Requests are answered in the repository, in public, unless the request itself contains personal data — in that case say so and it will be handled privately.',
+            'The project repository is the single point of contact for privacy requests, including access, correction and deletion: open an issue at github.com/datacareer-guide/datacareer-guide.github.io. Requests are answered in the repository, in public, unless the request itself contains personal data. In that case, say so and it will be handled privately.',
           ],
         },
         {
@@ -110,7 +109,7 @@ const copy = isEn
       ],
       cookiesTitle: 'Cookies',
       cookiesBody:
-        'This site sets no first-party cookies. After consent, Google Tag Manager may set analytics and advertising identifiers for the container above; those are third-party cookies governed by Google’s own policies, and refusing consent prevents them from being set.',
+        'This site sets no first-party cookies. After consent, Google Tag Manager may set analytics and advertising identifiers for the container above; those are third-party cookies governed by Google\'s own policies, and refusing consent prevents them from being set.',
       searchTitle: 'Search',
       searchBody:
         'Search is a static Pagefind index shipped with the site. Queries are matched in your browser and never leave the device.',
@@ -128,7 +127,6 @@ const copy = isEn
       title: 'Privacidade e cookies',
       description:
         'Como o Data Career Guide trata dados: sem contas, sem armazenamento em servidor, Google Tag Manager GTM-M5J5H4R condicionado a consentimento e três chaves de armazenamento local que você pode limpar quando quiser.',
-      eyebrow: 'Privacidade',
       updatedLabel: 'Última atualização',
       updated: '2 de dezembro de 2026',
       intro:
@@ -140,7 +138,7 @@ const copy = isEn
           title: 'Quem é o responsável',
           paragraphs: [
             'O Data Career Guide é um projeto de código aberto mantido por seus colaboradores. Não há empresa por trás dele nem produto comercial construído sobre o seu comportamento de leitura.',
-            'O repositório do projeto é o ponto único de contato para pedidos de privacidade, incluindo acesso, correção e exclusão: abra uma issue em github.com/datacareer-guide/datacareer-guide.github.io. Os pedidos são respondidos no repositório, em público, a menos que o próprio pedido contenha dado pessoal — nesse caso, diga isso e o tratamento será privado.',
+            'O repositório do projeto é o ponto único de contato para pedidos de privacidade, incluindo acesso, correção e exclusão: abra uma issue em github.com/datacareer-guide/datacareer-guide.github.io. Os pedidos são respondidos no repositório, em público, a menos que o próprio pedido contenha dado pessoal. Nesse caso, diga isso e o tratamento será privado.',
           ],
         },
         {
@@ -235,49 +233,38 @@ const copy = isEn
   locale={locale}
   currentPath={getLocalizedPath('/privacy', locale)}
 >
-  <div class="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6">
-    <header class="flex flex-col gap-2 border-b border-border pb-4">
-      <p class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">{copy.eyebrow}</p>
-      <h1 class="text-[2rem] font-bold leading-tight tracking-[-0.01em] text-ink">{copy.title}</h1>
-      <p class="font-mono text-xs text-ink-muted">
-        {copy.updatedLabel} <span class="tabular-nums">{copy.updated}</span>
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="t-display">{copy.title}</h1>
+      <p class="t-small page-updated tabular-nums">
+        {copy.updatedLabel} {copy.updated}
       </p>
-      <p class="max-w-[68ch] text-base leading-7 text-ink-secondary">{copy.intro}</p>
+      <p class="t-lead page-lead">{copy.intro}</p>
     </header>
 
-    <div class="note-prose mt-6">
+    <div class="prose">
       {
         copy.sections.map((section) => (
           <section aria-labelledby={`privacy-${section.id}`}>
-            <h2 id={`privacy-${section.id}`}>{section.title}</h2>
+            <h2 id={`privacy-${section.id}`} class="t-head">
+              {section.title}
+            </h2>
             {section.paragraphs.map((paragraph) => (
               <p>{paragraph}</p>
             ))}
 
             {section.kind === 'storage' && (
-              <div class="overflow-x-auto">
-                <table>
-                  <caption class="sr-only">{copy.storageTitle}</caption>
-                  <thead>
-                    <tr>
-                      {copy.storageColumns.map((column) => (
-                        <th scope="col">{column}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {copy.storageRows.map((row) => (
-                      <tr>
-                        <td>
-                          <code>{row[0]}</code>
-                        </td>
-                        <td>{row[1]}</td>
-                        <td>{row[2]}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <ul class="keys" role="list" aria-label={copy.storageTitle}>
+                {copy.storageRows.map((row) => (
+                  <li class="key">
+                    <p class="key-name">
+                      <code>{row[0]}</code>
+                    </p>
+                    <p class="key-purpose">{row[1]}</p>
+                    <p class="t-small key-category">{row[2]}</p>
+                  </li>
+                ))}
+              </ul>
             )}
 
             {section.kind === 'analytics' && (
@@ -302,21 +289,21 @@ const copy = isEn
       }
 
       <section aria-labelledby="privacy-manage">
-        <h2 id="privacy-manage">{copy.manageTitle}</h2>
+        <h2 id="privacy-manage" class="t-head">{copy.manageTitle}</h2>
         <p>{copy.manageBody}</p>
-        <p>
-          <button
-            type="button"
-            data-dcg-privacy-consent
-            class="inline-flex min-h-10 items-center rounded-control border border-border-strong bg-bg px-3.5 py-1.5 text-sm font-medium text-ink hover:bg-surface-muted coarse:min-h-11"
-          >
+        <p class="manage-action">
+          <button type="button" data-dcg-privacy-consent class="btn">
             {copy.manageButton}
           </button>
         </p>
         <p>
-          <a href={repo} rel="noreferrer noopener" target="_blank">{copy.repoLabel}</a>
+          <a class="link-prose" href={repo} rel="noreferrer noopener" target="_blank">
+            {copy.repoLabel}
+          </a>
           <span aria-hidden="true"> · </span>
-          <a href={getLocalizedPath('/contributing', locale)}>{copy.contributingLabel}</a>
+          <a class="link-prose" href={getLocalizedPath('/contributing', locale)}>
+            {copy.contributingLabel}
+          </a>
         </p>
       </section>
     </div>
@@ -332,3 +319,67 @@ const copy = isEn
     window.dispatchEvent(new CustomEvent('dcg:open-consent-settings'));
   });
 </script>
+
+<style>
+  .page-head {
+    padding-block: clamp(1rem, 2.5vw, 2rem) 0;
+  }
+
+  .page-updated {
+    margin-block-start: 0.4rem;
+    color: var(--ink-muted);
+  }
+
+  .page-lead {
+    max-width: 58ch;
+    margin-block-start: 1rem;
+    color: var(--ink-secondary);
+  }
+
+  .prose {
+    margin-block-start: var(--section-gap);
+    max-width: var(--measure);
+  }
+
+  .prose section + section {
+    margin-block-start: var(--section-gap);
+  }
+
+  .prose p {
+    margin-block-start: 0.9rem;
+  }
+
+  .prose h2 + p {
+    margin-block-start: 0.6rem;
+  }
+
+  .keys p {
+    margin-block-start: 0.15rem;
+  }
+
+  .prose strong {
+    font-weight: 600;
+  }
+
+  .keys {
+    list-style: none;
+    margin: 0;
+    margin-block-start: var(--block-gap);
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .keys .key-name {
+    margin-block-start: 0;
+  }
+
+  .key-category {
+    color: var(--ink-muted);
+  }
+
+  .prose .manage-action {
+    margin-block-start: clamp(1.25rem, 3vw, 1.75rem);
+  }
+</style>

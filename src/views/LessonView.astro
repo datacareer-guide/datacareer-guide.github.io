@@ -1,0 +1,379 @@
+---
+/**
+ * One lesson, in the study layout the product was missing: a left sidebar with
+ * the track tree and per-lesson checkboxes, and the lesson itself as a short,
+ * honest page — goal, metadata, body (still a placeholder), exercise, sources
+ * and next/previous links inside the same module.
+ */
+import { render } from 'astro:content';
+
+import LessonSidebar from '@/components/islands/LessonSidebar.svelte';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {
+  getLessonBySlug,
+  getTrackByModuleId,
+  listLessonsByModule,
+} from '@/lib/content-loader';
+import { trackHref } from '@/lib/graph';
+import { getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+  slug: string;
+}
+
+const { locale, slug } = Astro.props;
+const isEn = locale === 'en';
+
+const lessonHref = (targetSlug: string): string =>
+  isEn ? `/en/lessons/${targetSlug}` : `/lessons/${targetSlug}`;
+
+const lesson = await getLessonBySlug(slug, locale);
+
+if (lesson === undefined) {
+  throw new Error(`LessonView: unknown lesson "${slug}". Check getStaticPaths.`);
+}
+
+const { entry } = lesson;
+const moduleId = entry.data.moduleId;
+const { Content } = await render(entry);
+
+const track = await getTrackByModuleId(moduleId);
+if (track === undefined) {
+  throw new Error(`LessonView: lesson "${slug}" points at unknown module "${moduleId}".`);
+}
+
+const moduleTitle = (() => {
+  for (const tier of track.track.tiers) {
+    const found = tier.modules.find((module) => module.id === moduleId);
+    if (found) return pickLocalized(found.title, locale);
+  }
+  return moduleId;
+})();
+
+const lessonsByModule = await listLessonsByModule(locale);
+const moduleLessons = lessonsByModule.get(moduleId) ?? [];
+const lessonIndex = moduleLessons.findIndex((candidate) => candidate.slug === slug);
+const previous = lessonIndex > 0 ? moduleLessons[lessonIndex - 1] : undefined;
+const next =
+  lessonIndex >= 0 && lessonIndex < moduleLessons.length - 1
+    ? moduleLessons[lessonIndex + 1]
+    : undefined;
+
+/* Sidebar: one course at a time — this module, its lessons, the way out. */
+const trackModules = track.track.tiers.flatMap((tier) =>
+  tier.modules.map((module) => ({ tier, module })),
+);
+const currentCourse = trackModules.find((candidate) => candidate.module.id === moduleId);
+const courseCode = currentCourse ? currentCourse.tier.code : '';
+
+const sidebarLessons = moduleLessons.map((item) => ({
+  slug: item.slug,
+  title: item.entry.data.title,
+  href: lessonHref(item.slug),
+  minutes: item.entry.data.minutes,
+}));
+
+const coursesWithLessons = trackModules.filter(
+  (candidate) => (lessonsByModule.get(candidate.module.id) ?? []).length > 0,
+);
+const coursePosition = coursesWithLessons.findIndex(
+  (candidate) => candidate.module.id === moduleId,
+);
+const toCourseLink = (candidate: (typeof coursesWithLessons)[number] | undefined) => {
+  if (!candidate) return null;
+  const first = (lessonsByModule.get(candidate.module.id) ?? [])[0];
+  if (!first) return null;
+  return { title: pickLocalized(candidate.module.title, locale), href: lessonHref(first.slug) };
+};
+const previousCourse = coursePosition > 0 ? toCourseLink(coursesWithLessons[coursePosition - 1]) : null;
+const nextCourse =
+  coursePosition >= 0 && coursePosition < coursesWithLessons.length - 1
+    ? toCourseLink(coursesWithLessons[coursePosition + 1])
+    : null;
+
+/** Reference kinds in the page's language; `kind` is schema vocabulary, not UI. */
+const refKindLabel = (kind: string): string =>
+  isEn
+    ? ({ 'official-docs': 'official docs', book: 'book', article: 'article', video: 'video', repo: 'repository' } as Record<string, string>)[kind] ?? kind
+    : ({ 'official-docs': 'documentação oficial', book: 'livro', article: 'artigo', video: 'vídeo', repo: 'repositório' } as Record<string, string>)[kind] ?? kind;
+
+const copy = isEn
+  ? {
+      home: 'Home',
+      tracks: 'Tracks',
+      minutes: 'min',
+      exercise: 'Exercise',
+      sources: 'Sources',
+      prevNext: 'Lessons in this module',
+      previous: 'Previous',
+      next: 'Next',
+    }
+  : {
+      home: 'Início',
+      tracks: 'Trilhas',
+      minutes: 'min',
+      exercise: 'Exercício',
+      sources: 'Fontes',
+      prevNext: 'Lições deste módulo',
+      previous: 'Anterior',
+      next: 'Próxima',
+    };
+
+const trackHrefHere = trackHref(locale, track.track.id);
+const pageDescription = entry.data.goal;
+---
+
+<BaseLayout
+  title={`${entry.data.title} · Data Career Guide`}
+  description={pageDescription}
+  locale={locale}
+  currentPath={lessonHref(slug)}
+>
+  <div class="wrap lesson-wrap">
+    <nav class="crumbs t-small" aria-label={isEn ? 'Breadcrumb' : 'Trilha de navegação'} data-pagefind-ignore>
+      <ol>
+        <li>
+          <a href={getLocalizedPath('/', locale)}>{copy.home}</a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li>
+          <a href={getLocalizedPath('/tracks', locale)}>{copy.tracks}</a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li>
+          <a href={trackHrefHere}>{pickLocalized(track.track.title, locale)}</a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page" class="crumbs-current">{entry.data.title}</li>
+      </ol>
+    </nav>
+
+    <div class="lesson-layout">
+      <aside class="lesson-sidebar" data-pagefind-ignore>
+        <LessonSidebar
+          client:load
+          locale={locale}
+          trackTitle={pickLocalized(track.track.title, locale)}
+          trackHref={trackHrefHere}
+          courseTitle={moduleTitle}
+          courseCode={courseCode}
+          lessons={sidebarLessons}
+          currentSlug={slug}
+          previousCourse={previousCourse}
+          nextCourse={nextCourse}
+        />
+      </aside>
+
+      <article class="lesson">
+        <header class="lesson-head">
+          <h1 class="t-head lesson-title">{entry.data.title}</h1>
+          <p class="t-lead lesson-goal">{entry.data.goal}</p>
+          <p class="t-small lesson-meta">
+            {moduleTitle}
+            <span aria-hidden="true"> · </span>
+            <span class="tabular-nums">{entry.data.minutes} {copy.minutes}</span>
+          </p>
+        </header>
+
+        <section class="lesson-body note-prose" aria-label={entry.data.title}>
+          <Content />
+        </section>
+
+        <section class="lesson-exercise" aria-labelledby="dcg-lesson-exercise">
+          <h2 id="dcg-lesson-exercise" class="t-head">{copy.exercise}</h2>
+          <p class="t-body">{entry.data.exercise}</p>
+        </section>
+
+        {
+          entry.data.refs.length > 0 && (
+            <section class="lesson-sources" aria-labelledby="dcg-lesson-sources">
+              <h2 id="dcg-lesson-sources" class="t-head">{copy.sources}</h2>
+              <ul>
+                {entry.data.refs.map((ref) => (
+                  <li>
+                    <a href={ref.url} rel="noreferrer noopener" target="_blank" class="link-prose">
+                      {ref.title}
+                    </a>
+                    <span class="t-small lesson-ref-kind">{refKindLabel(ref.kind)}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        {
+          (previous !== undefined || next !== undefined) && (
+            <nav class="lesson-nav" aria-label={copy.prevNext}>
+              {previous !== undefined ? (
+                <a class="lesson-nav-link" href={lessonHref(previous.slug)}>
+                  <span aria-hidden="true">←</span>
+                  <span class="lesson-nav-label">{copy.previous}</span>
+                  <span class="lesson-nav-title">{previous.entry.data.title}</span>
+                </a>
+              ) : (
+                <span aria-hidden="true"></span>
+              )}
+
+              {next !== undefined ? (
+                <a class="lesson-nav-link lesson-nav-next" href={lessonHref(next.slug)}>
+                  <span class="lesson-nav-label">{copy.next}</span>
+                  <span class="lesson-nav-title">{next.entry.data.title}</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              ) : (
+                <span aria-hidden="true"></span>
+              )}
+            </nav>
+          )
+        }
+      </article>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .lesson-wrap {
+    padding-block-start: clamp(0.75rem, 2vw, 1.25rem);
+  }
+
+  .crumbs {
+    color: var(--ink-muted);
+  }
+
+  .crumbs ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem;
+  }
+
+  .crumbs a:hover {
+    color: var(--accent);
+  }
+
+  .crumbs-current {
+    color: var(--ink-secondary);
+    max-width: 40ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Sidebar first = the left rail; it separates by tone, never a border. */
+  .lesson-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+    margin-block-start: var(--block-gap);
+  }
+
+  .lesson-sidebar {
+    position: sticky;
+    top: clamp(1rem, 3vw, 2rem);
+  }
+
+  .lesson {
+    min-width: 0;
+  }
+
+  .lesson-head {
+    max-width: var(--measure);
+  }
+
+  .lesson-title {
+    margin: 0;
+  }
+
+  .lesson-goal {
+    margin-block-start: 0.75rem;
+    color: var(--ink-secondary);
+  }
+
+  .lesson-meta {
+    margin-block-start: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .lesson-body {
+    margin-block-start: var(--block-gap);
+  }
+
+  .lesson-exercise,
+  .lesson-sources {
+    margin-block-start: var(--section-gap);
+  }
+
+  .lesson-exercise .t-body {
+    margin-block-start: 0.75rem;
+    color: var(--ink-secondary);
+  }
+
+  .lesson-sources ul {
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .lesson-ref-kind {
+    margin-inline-start: 0.5rem;
+    color: var(--ink-muted);
+  }
+
+  .lesson-nav {
+    margin-block-start: var(--section-gap);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .lesson-nav-link {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    color: var(--ink);
+  }
+
+  .lesson-nav-link:hover .lesson-nav-title {
+    color: var(--accent);
+  }
+
+  .lesson-nav-next {
+    text-align: end;
+    justify-content: flex-end;
+  }
+
+  .lesson-nav-label {
+    font-size: var(--step-small);
+    color: var(--ink-muted);
+  }
+
+  .lesson-nav-title {
+    font-family: var(--font-serif), serif;
+    font-size: var(--step-lead);
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 1px;
+  }
+
+  @media (max-width: 63.99rem) {
+    .lesson-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .lesson-sidebar {
+      position: static;
+      order: 2;
+      margin-block-start: var(--block-gap);
+    }
+  }
+</style>

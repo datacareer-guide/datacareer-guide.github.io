@@ -1,10 +1,9 @@
 ---
 /**
- * Certifications index. Each card states what the exam actually tests, how many
+ * Certifications index. Each entry states what the exam actually tests, how many
  * domains it has, and how many atomic notes already cover those domains — so a
  * reader can see the study material before committing.
  */
-import Badge from '@/components/ui/Badge.svelte';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { loadSiteData } from '@/lib/content-loader';
 import { certHref, noteHref } from '@/lib/graph';
@@ -69,7 +68,6 @@ const copy = isEn
       title: 'Certifications',
       description:
         'Google Cloud, AWS and Microsoft Azure data certifications mapped domain by domain onto shared atomic notes, with aggregated flashcards and quiz material.',
-      eyebrow: 'Exam domains, not marketing pages',
       lead: 'Each certification lists its exam domains, the objectives inside them and the atomic notes that cover them. Study material from those notes is aggregated on the certification page, so a domain is either covered or visibly missing.',
       domainsLabel: 'domains',
       notesLabel: 'notes',
@@ -82,7 +80,6 @@ const copy = isEn
       title: 'Certificações',
       description:
         'Certificações de dados do Google Cloud, AWS e Microsoft Azure mapeadas domínio a domínio sobre notas atômicas compartilhadas, com flashcards e quiz agregados.',
-      eyebrow: 'Domínios de prova, não páginas de marketing',
       lead: 'Cada certificação lista seus domínios de prova, os objetivos dentro deles e as notas atômicas que os cobrem. O material de estudo dessas notas é agregado na página da certificação, então um domínio está coberto ou visivelmente em falta.',
       domainsLabel: 'domínios',
       notesLabel: 'notas',
@@ -99,110 +96,149 @@ const copy = isEn
   locale={locale}
   currentPath={getLocalizedPath('/certifications', locale)}
 >
-  <div class="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6">
-    <header class="flex flex-col gap-2">
-      <p class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">{copy.eyebrow}</p>
-      <h1 class="text-[2rem] font-bold leading-tight tracking-[-0.01em] text-ink">{copy.title}</h1>
-      <p class="max-w-[68ch] text-base leading-7 text-ink-secondary">{copy.lead}</p>
-      <ul class="mt-2 flex flex-wrap gap-3 font-mono text-xs text-ink-muted">
-        {Object.entries(providerCounts).map(([provider, count]) => (
-          <li class="tabular-nums inline-flex items-center gap-1.5">
-            <span aria-hidden="true">◆</span>
-            {providerLabel[provider] ?? provider}
-            <span>{count}</span>
-          </li>
-        ))}
-      </ul>
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="t-display">{copy.title}</h1>
+      <p class="t-lead page-lead">{copy.lead}</p>
+      <p class="t-small page-counts tabular-nums">
+        {
+          Object.entries(providerCounts).map(([provider, count], index) => (
+            <span class="provider">
+              {index > 0 && (
+                <span class="provider-sep" aria-hidden="true">
+                  ·
+                </span>
+              )}
+              {providerLabel[provider] ?? provider} {count}
+            </span>
+          ))
+        }
+      </p>
     </header>
 
-    <ul class="mt-8 flex flex-col gap-6">
+    <ul class="certs" role="list">
       {
         certs.map((cert) => (
-          <li class="min-w-0 rounded-panel border border-border bg-surface p-4 sm:p-6">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-              <div class="min-w-0">
-                <p class="flex flex-wrap items-center gap-2">
-                  <Badge variant="cert">
-                    <span aria-hidden="true">◆</span>
-                    <span class="font-mono">{cert.code}</span>
-                  </Badge>
-                  <span class="text-xs text-ink-secondary">
-                    {providerLabel[cert.provider] ?? cert.provider}
-                  </span>
-                  <span class="text-xs text-ink-muted">· {statusLabel[cert.status]}</span>
-                </p>
-                <h2 class="mt-2 text-xl font-semibold tracking-[-0.01em] text-ink">
-                  <a
-                    href={cert.href}
-                    class="underline decoration-border-strong decoration-1 underline-offset-4 hover:text-accent"
-                  >
-                    {cert.title}
-                  </a>
-                </h2>
-              </div>
-              <dl class="flex items-baseline gap-4">
-                <div class="flex items-baseline gap-1">
-                  <dd class="tabular-nums font-mono text-sm font-semibold text-ink">
-                    {cert.domainCount}
-                  </dd>
-                  <dt class="text-xs text-ink-muted">{copy.domainsLabel}</dt>
-                </div>
-                <div class="flex items-baseline gap-1">
-                  <dd class="tabular-nums font-mono text-sm font-semibold text-ink">
-                    {cert.noteCount}
-                  </dd>
-                  <dt class="text-xs text-ink-muted">{copy.notesLabel}</dt>
-                </div>
-              </dl>
-            </div>
+          <li class="cert">
+            <p class="cert-code">
+              <a href={cert.href}>{cert.code}</a>
+            </p>
+            <h2 class="t-head cert-title">
+              <a class="cert-link" href={cert.href}>
+                {cert.title}
+              </a>
+            </h2>
+            <p class="t-small cert-meta tabular-nums">
+              {providerLabel[cert.provider] ?? cert.provider}
+              <span aria-hidden="true"> · </span>
+              {statusLabel[cert.status]}
+              <span aria-hidden="true"> · </span>
+              {cert.domainCount} {copy.domainsLabel}
+              <span aria-hidden="true"> · </span>
+              {cert.noteCount} {copy.notesLabel}
+            </p>
 
-            {cert.summary !== '' && (
-              <p class="mt-3 max-w-[68ch] text-sm leading-6 text-ink-secondary">{cert.summary}</p>
-            )}
+            {cert.summary !== '' && <p class="t-body cert-summary">{cert.summary}</p>}
 
-            <ul class="mt-4 grid gap-2 sm:grid-cols-2">
-              {cert.domains.map((domain) => (
-                <li class="rounded-card border border-border bg-bg p-3">
-                  <p class="flex items-baseline justify-between gap-2">
-                    <span class="text-sm font-medium text-ink">{domain.title}</span>
-                    {domain.weight !== undefined && (
-                      <span class="tabular-nums shrink-0 font-mono text-xs text-ink-muted">
-                        {domain.weight}
-                      </span>
-                    )}
-                  </p>
-                  <p class="mt-1 font-mono text-[0.6875rem] text-ink-muted">
-                    <span class="tabular-nums">{domain.objectiveCount}</span>
-                    <span aria-hidden="true"> · </span>
-                    <span class="tabular-nums">
-                      {domain.noteCount} {copy.notesLabel}
-                    </span>
-                  </p>
-                </li>
-              ))}
-            </ul>
-
-            <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-3">
-              <a
-                href={cert.href}
-                class="inline-flex min-h-10 items-center text-sm font-medium text-accent underline decoration-1 underline-offset-4 hover:decoration-2"
-              >
+            <p class="cert-foot">
+              <a class="link-prose" href={cert.href}>
                 {copy.openLabel}
               </a>
               {cert.guideUrl !== undefined && (
                 <a
+                  class="t-small cert-guide"
                   href={cert.guideUrl}
                   rel="noreferrer noopener"
                   target="_blank"
-                  class="inline-flex min-h-10 items-center text-sm text-ink-secondary underline decoration-border-strong decoration-1 underline-offset-4 hover:text-ink"
                 >
                   {copy.guideLabel}
                 </a>
               )}
-            </div>
+            </p>
           </li>
         ))
       }
     </ul>
   </div>
 </BaseLayout>
+
+<style>
+  .page-head {
+    padding-block: clamp(1rem, 2.5vw, 2rem) 0;
+  }
+
+  .page-lead {
+    max-width: 56ch;
+    margin-block-start: 0.75rem;
+    color: var(--ink-secondary);
+  }
+
+  .page-counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-block-start: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .provider {
+    display: inline-flex;
+    gap: 0.75rem;
+  }
+
+  .provider-sep {
+    color: var(--ink-muted);
+  }
+
+  .certs {
+    list-style: none;
+    margin: 0;
+    margin-block-start: var(--section-gap);
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--section-gap);
+  }
+
+  .cert-code {
+    font-family: var(--font-serif), serif;
+    font-size: var(--step-small);
+    line-height: 1.3;
+    color: var(--ink-muted);
+    margin: 0 0 0.15rem;
+  }
+
+  .cert-code a:hover {
+    color: var(--accent);
+  }
+
+  .cert-link:hover {
+    color: var(--accent);
+  }
+
+  .cert-meta {
+    margin-block-start: 0.4rem;
+    color: var(--ink-muted);
+  }
+
+  .cert-summary {
+    margin-block-start: 0.75rem;
+    color: var(--ink-secondary);
+  }
+
+  .cert-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 1.75rem;
+    margin-block-start: clamp(0.75rem, 2vw, 1.25rem);
+  }
+
+  .cert-guide {
+    color: var(--ink-muted);
+  }
+
+  .cert-guide:hover {
+    color: var(--accent);
+  }
+</style>

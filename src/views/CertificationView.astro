@@ -5,7 +5,6 @@
  * aggregated from those notes inside the same study tabs as a note page.
  */
 import NoteStudyTabs from '@/components/islands/NoteStudyTabs.svelte';
-import Badge from '@/components/ui/Badge.svelte';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { loadSiteData } from '@/lib/content-loader';
 import { certHref, getStudyForCert, noteHref, trackHref } from '@/lib/graph';
@@ -123,81 +122,46 @@ const noteTotal = new Set(domains.flatMap((domain) => domain.notes.map((note) =>
   locale={locale}
   currentPath={certHref(locale, cert.id)}
 >
-  <div class="mx-auto w-full max-w-[1200px] px-4 pt-6 sm:px-6">
-    <nav aria-label={isEn ? 'Breadcrumb' : 'Trilha de navegação'} data-pagefind-ignore>
-      <ol class="flex flex-wrap items-center gap-1 font-mono text-xs text-ink-muted">
-        <li>
-          <a
-            href={getLocalizedPath('/', locale)}
-            class="inline-flex min-h-10 items-center underline decoration-1 underline-offset-4 hover:text-ink"
-          >
-            {copy.home}
-          </a>
-        </li>
-        <li aria-hidden="true">/</li>
-        <li>
-          <a
-            href={getLocalizedPath('/certifications', locale)}
-            class="inline-flex min-h-10 items-center underline decoration-1 underline-offset-4 hover:text-ink"
-          >
-            {copy.certifications}
-          </a>
-        </li>
-        <li aria-hidden="true">/</li>
-        <li aria-current="page" class="truncate text-ink-secondary">{certTitle}</li>
-      </ol>
+  <div class="wrap">
+    <nav class="crumbs t-small" aria-label={isEn ? 'Breadcrumb' : 'Trilha de navegação'} data-pagefind-ignore>
+      <a href={getLocalizedPath('/', locale)}>{copy.home}</a>
+      <span aria-hidden="true">/</span>
+      <a href={getLocalizedPath('/certifications', locale)}>{copy.certifications}</a>
+      <span aria-hidden="true">/</span>
+      <span class="crumb-here" aria-current="page">{certTitle}</span>
     </nav>
-  </div>
 
-  <div class="mx-auto w-full max-w-[1200px] px-4 pb-8 sm:px-6">
-    <header class="flex flex-col gap-2">
-      <div class="flex flex-wrap items-center gap-2">
-        <Badge variant="cert">
-          <span aria-hidden="true">◆</span>
-          <span class="font-mono">{cert.code}</span>
-        </Badge>
-        <span class="text-xs text-ink-secondary">
-          {providerLabel[cert.provider] ?? cert.provider}
-        </span>
-        <span class="text-xs text-ink-muted">· {statusLabel[cert.status ?? 'active']}</span>
-      </div>
-      <h1 class="text-[2rem] font-bold leading-tight tracking-[-0.01em] text-ink">{certTitle}</h1>
-      {certSummary !== '' && (
-        <p class="max-w-[68ch] text-base leading-7 text-ink-secondary">{certSummary}</p>
-      )}
+    <header class="cert-head">
+      <p class="cert-code">
+        <span>{cert.code}</span>
+        <span aria-hidden="true"> · </span>
+        {providerLabel[cert.provider] ?? cert.provider}
+      </p>
+      <h1 class="t-display">{certTitle}</h1>
+      {certSummary !== '' && <p class="t-lead cert-summary">{certSummary}</p>}
 
-      <dl class="mt-2 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border pt-3 font-mono text-xs text-ink-muted">
-        <div class="flex items-baseline gap-1.5">
-          <dt class="sr-only">{copy.domainsTitle}</dt>
-          <dd class="tabular-nums text-ink">{domains.length}</dd>
-          <span>{copy.domainsTitle.toLowerCase()}</span>
-        </div>
-        <div class="flex items-baseline gap-1.5">
-          <dt class="sr-only">{copy.objectivesLabel}</dt>
-          <dd class="tabular-nums text-ink">{objectiveTotal}</dd>
-          <span>{copy.objectivesLabel.toLowerCase()}</span>
-        </div>
-        <div class="flex items-baseline gap-1.5">
-          <dt class="sr-only">{copy.notesLabel}</dt>
-          <dd class="tabular-nums text-ink">{noteTotal}</dd>
-          <span>{copy.notesLabel.toLowerCase()}</span>
-        </div>
-        {cert.officialGuideUrl !== undefined && (
-          <a
-            href={cert.officialGuideUrl}
-            rel="noreferrer noopener"
-            target="_blank"
-            class="inline-flex min-h-10 items-center text-accent underline decoration-1 underline-offset-4 hover:decoration-2"
-          >
+      <p class="t-small cert-meta tabular-nums">
+        {statusLabel[cert.status ?? 'active']}
+        <span aria-hidden="true"> · </span>
+        {domains.length} {copy.domainsTitle.toLowerCase()}
+        <span aria-hidden="true"> · </span>
+        {objectiveTotal} {copy.objectivesLabel.toLowerCase()}
+        <span aria-hidden="true"> · </span>
+        {noteTotal} {copy.notesLabel.toLowerCase()}
+      </p>
+
+      {cert.officialGuideUrl !== undefined && (
+        <p class="cert-guide">
+          <a class="link-prose" href={cert.officialGuideUrl} rel="noreferrer noopener" target="_blank">
             {copy.guideLabel}
           </a>
-        )}
-      </dl>
+        </p>
+      )}
     </header>
 
-    <section class="mt-6" aria-labelledby="dcg-cert-study">
-      <h2 id="dcg-cert-study" class="sr-only">{copy.studyTitle}</h2>
-      <p class="mb-3 max-w-[68ch] text-sm text-ink-muted">{copy.studyNote}</p>
+    <section class="study" aria-labelledby="dcg-cert-study">
+      <h2 id="dcg-cert-study" class="t-head">{copy.studyTitle}</h2>
+      <p class="t-small study-note">{copy.studyNote}</p>
 
       <NoteStudyTabs
         client:load
@@ -206,116 +170,242 @@ const noteTotal = new Set(domains.flatMap((domain) => domain.notes.map((note) =>
         quiz={studyCollection.quiz}
       >
         <section aria-labelledby="dcg-cert-domains">
-          <h2 id="dcg-cert-domains" class="text-xl font-semibold tracking-[-0.01em] text-ink">
-            {copy.domainsTitle}
-          </h2>
+          <h2 id="dcg-cert-domains" class="t-head">{copy.domainsTitle}</h2>
 
-          <ol class="mt-3 flex flex-col gap-4">
-            {domains.map((domain, index) => (
-              <li
-                id={`domain-${domain.id}`}
-                class="min-w-0 rounded-panel border border-border bg-surface p-4"
-              >
-                <div class="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 class="flex min-w-0 items-baseline gap-2 text-base font-semibold text-ink">
-                    <span class="tabular-nums font-mono text-xs text-ink-muted">
-                      {String(index + 1).padStart(2, '0')}
+          <ul class="domains" role="list">
+            {domains.map((domain) => (
+              <li class="domain" id={`domain-${domain.id}`}>
+                <h3 class="domain-title">{domain.title}</h3>
+
+                <p class="t-small domain-meta tabular-nums">
+                  {domain.weight !== undefined && (
+                    <span>
+                      {domain.weight}
+                      <span aria-hidden="true"> · </span>
                     </span>
-                    <span class="min-w-0">{domain.title}</span>
-                  </h3>
-                  <p class="flex items-center gap-2 font-mono text-xs text-ink-muted">
-                    {domain.weight !== undefined && (
-                      <span class="tabular-nums rounded-chip border border-cert-border bg-cert-soft px-1.5 py-0.5 text-cert">
-                        {domain.weight}
-                      </span>
-                    )}
-                    <span class="tabular-nums">
-                      {domain.notes.length > 0
-                        ? `${domain.notes.length} ${copy.covered} ◇`
-                        : copy.uncovered}
-                    </span>
-                  </p>
-                </div>
+                  )}
+                  {domain.objectives.length} {copy.objectivesLabel.toLowerCase()}
+                  <span aria-hidden="true"> · </span>
+                  {domain.notes.length > 0
+                    ? `${domain.notes.length} ${copy.covered}`
+                    : copy.uncovered}
+                </p>
 
                 {domain.objectives.length > 0 && (
-                  <>
-                    <h4 class="mt-3 text-xs font-medium text-ink-muted">{copy.objectivesLabel}</h4>
-                    <ul class="mt-1 flex max-w-[68ch] flex-col gap-1">
-                      {domain.objectives.map((objective) => (
-                        <li class="flex items-start gap-2 text-sm leading-6 text-ink-secondary">
-                          <span aria-hidden="true" class="mt-0.5 font-mono text-xs text-ink-muted">
-                            ›
-                          </span>
-                          <span>{objective}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </>
+                  <ul class="objectives">
+                    {domain.objectives.map((objective) => (
+                      <li>{objective}</li>
+                    ))}
+                  </ul>
                 )}
 
-                <div class="mt-3 border-t border-border pt-2">
-                  <h4 class="text-xs font-medium text-ink-muted">{copy.notesLabel}</h4>
-                  {domain.notes.length === 0 ? (
-                    <p class="mt-1 text-sm text-ink-muted">{copy.notesEmpty}</p>
-                  ) : (
-                    <ul class="mt-1 flex flex-wrap gap-x-4 gap-y-1">
-                      {domain.notes.map((note) => (
-                        <li>
-                          <a
-                            href={note.href}
-                            class="inline-flex min-h-10 items-center gap-1.5 text-sm text-accent underline decoration-1 underline-offset-4 hover:decoration-2"
-                          >
-                            <span class="tabular-nums font-mono text-[0.6875rem] text-ink-muted">
-                              {note.level}
-                            </span>
-                            {note.title}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
+                {domain.notes.length === 0 ? (
+                  <p class="t-small domain-empty">{copy.notesEmpty}</p>
+                ) : (
+                  <ul class="domain-notes" aria-label={copy.notesLabel}>
+                    {domain.notes.map((note) => (
+                      <li>
+                        <a class="link-prose" href={note.href}>
+                          {note.title}
+                        </a>
+                        <span class="t-small note-level tabular-nums">{note.level}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
 
                 {domain.officialDocs.length > 0 && (
-                  <div class="mt-2 border-t border-border pt-2">
-                    <h4 class="text-xs font-medium text-ink-muted">{copy.docsLabel}</h4>
-                    <ul class="mt-1 flex flex-col gap-1">
-                      {domain.officialDocs.map((doc) => (
-                        <li>
-                          <a
-                            href={doc.url}
-                            rel="noreferrer noopener"
-                            target="_blank"
-                            class="inline-flex min-h-10 items-center text-sm text-ink-secondary underline decoration-border-strong decoration-1 underline-offset-4 hover:text-ink"
-                          >
-                            {doc.title}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                  <ul class="domain-docs" aria-label={copy.docsLabel}>
+                    {domain.officialDocs.map((doc) => (
+                      <li>
+                        <a
+                          class="t-small doc-link"
+                          href={doc.url}
+                          rel="noreferrer noopener"
+                          target="_blank"
+                        >
+                          {doc.title}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </li>
             ))}
-          </ol>
+          </ul>
         </section>
       </NoteStudyTabs>
     </section>
 
-    {relatedTracks.length > 0 && (
-      <section class="mt-8" aria-labelledby="dcg-cert-tracks">
-        <h2 id="dcg-cert-tracks" class="text-sm font-semibold text-ink">{copy.tracksTitle}</h2>
-        <ul class="mt-2 flex flex-wrap gap-2">
-          {relatedTracks.map((track) => (
-            <li>
-              <Badge variant="branch" href={track.href}>
-                <span aria-hidden="true">⑂</span>
-                {track.title}
-              </Badge>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
+    {
+      relatedTracks.length > 0 && (
+        <section class="tracks" aria-labelledby="dcg-cert-tracks">
+          <h2 id="dcg-cert-tracks" class="t-head">
+            {copy.tracksTitle}
+          </h2>
+          <ul class="tracks-list">
+            {relatedTracks.map((track) => (
+              <li>
+                <a class="track-link" href={track.href}>
+                  {track.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
   </div>
 </BaseLayout>
+
+<style>
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-block: clamp(0.75rem, 2vw, 1.25rem) 0;
+    color: var(--ink-muted);
+  }
+
+  .crumbs a:hover {
+    color: var(--accent);
+  }
+
+  .crumb-here {
+    color: var(--ink-secondary);
+  }
+
+  .cert-head {
+    padding-block: clamp(1rem, 2.5vw, 2rem) 0;
+  }
+
+  .cert-code {
+    font-family: var(--font-serif), serif;
+    font-size: var(--step-small);
+    line-height: 1.3;
+    color: var(--ink-muted);
+    margin: 0 0 0.15rem;
+  }
+
+  .cert-summary {
+    max-width: 52ch;
+    margin-block-start: 0.75rem;
+    color: var(--ink-secondary);
+  }
+
+  .cert-meta {
+    margin-block-start: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .cert-guide {
+    margin-block-start: 0.75rem;
+  }
+
+  .study {
+    margin-block-start: var(--section-gap);
+  }
+
+  .study-note {
+    max-width: var(--measure);
+    margin-block-start: 0.5rem;
+    color: var(--ink-muted);
+  }
+
+  .domains {
+    list-style: none;
+    margin: 0;
+    margin-block-start: var(--block-gap);
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--block-gap);
+  }
+
+  .domain-title {
+    font-family: var(--font-serif), serif;
+    font-size: var(--step-lead);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+
+  .domain-meta {
+    margin-block-start: 0.35rem;
+    color: var(--ink-muted);
+  }
+
+  .objectives {
+    margin-block-start: 0.65rem;
+    padding-inline-start: 1.1rem;
+    max-width: var(--measure);
+    list-style: disc;
+    font-size: var(--step-body);
+    line-height: var(--leading-body);
+    color: var(--ink-secondary);
+  }
+
+  .objectives li + li {
+    margin-block-start: 0.2rem;
+  }
+
+  .objectives li::marker {
+    color: var(--accent);
+  }
+
+  .domain-notes {
+    list-style: none;
+    margin: 0;
+    margin-block-start: 0.65rem;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .note-level {
+    margin-inline-start: 0.5rem;
+    color: var(--ink-muted);
+  }
+
+  .domain-empty {
+    margin-block-start: 0.65rem;
+    color: var(--ink-muted);
+  }
+
+  .domain-docs {
+    list-style: none;
+    margin: 0;
+    margin-block-start: 0.5rem;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .doc-link {
+    color: var(--ink-secondary);
+  }
+
+  .doc-link:hover {
+    color: var(--accent);
+  }
+
+  .tracks {
+    margin-block-start: var(--section-gap);
+  }
+
+  .tracks-list {
+    list-style: none;
+    margin: 0;
+    margin-block-start: clamp(0.75rem, 2vw, 1.25rem);
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.75rem;
+  }
+
+  .track-link:hover {
+    color: var(--accent);
+  }
+</style>
