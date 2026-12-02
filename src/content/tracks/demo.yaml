@@ -1,0 +1,75 @@
+# MOCK — curso de demonstração para validar o fluxo completo. Apagar quando o
+# curso real existir. Nada aqui pretende ensinar: o texto existe para dar volume
+# ao layout (corpo, quiz, projeto com critério).
+id: demo
+order: 99
+title:
+  pt: Curso de demonstração (mock)
+  en: Demo course (mock)
+subtitle:
+  pt: Um curso completo para validar o fluxo
+  en: A complete course to validate the flow
+description:
+  pt: >-
+    Este curso existe só para validar a experiência: três lições com corpo, quiz em cada uma,
+    projeto com critério e progresso. Some quando o conteúdo real chegar.
+  en: >-
+    This course exists only to validate the experience: three lessons with bodies, a quiz in each,
+    a project with criteria and progress. It disappears when the real content arrives.
+tiers:
+  - id: demo-101
+    code: '101'
+    title:
+      pt: Demonstração
+      en: Demonstration
+    modules:
+      - id: demo-module
+        title:
+          pt: Fazer um pipeline que não duplica
+          en: Build a pipeline that does not duplicate
+        summary:
+          pt: >-
+            Extrair de uma API, carregar em staging e escrever no fato sem duplicar quando o job
+            roda duas vezes. O módulo inteiro cabe em três lições.
+          en: >-
+            Extract from an API, load into staging and write to the fact table without duplicating
+            when the job runs twice. The whole module fits in three lessons.
+        outcome:
+          can:
+            pt: >-
+              Escrever uma carga incremental idempotente e provar que rodar duas vezes não muda a
+              contagem da tabela final.
+            en: >-
+              Write an idempotent incremental load and prove that running it twice does not change
+              the final count.
+          deliverable:
+            pt: >-
+              Um repositório com o job, o DDL e o teste que roda o job duas vezes e compara contagens.
+            en: >-
+              A repository with the job, the DDL and the test that runs it twice and compares counts.
+          effort: 4-6 h
+        notes: []
+        requires: []
+        project:
+          title:
+            pt: Pipeline diário com idempotência
+            en: Daily pipeline with idempotency
+          summary:
+            pt: >-
+              Uma API pública devolve pedidos por dia. Carregue os arquivos brutos, processe em
+              staging e escreva no fato com MERGE. Rode o job duas vezes seguidas e prove que a
+              contagem não muda.
+            en: >-
+              A public API returns orders per day. Load the raw files, process into staging and
+              write to the fact table with MERGE. Run the job twice and prove the count does not
+              change.
+          deliverable:
+            pt: Repositório com job, DDL e teste de execução dupla.
+            en: Repository with the job, the DDL and the double-run test.
+          criteria:
+            - pt: Duas execuções seguidas do mesmo dia produzem a mesma contagem.
+              en: Two runs of the same day produce the same count.
+            - pt: Uma linha por pedido no fato, com a data do evento e não a do processamento.
+              en: One row per order in the fact, keyed by event date and not processing date.
+            - pt: O teste falha se alguém trocar o MERGE por INSERT.
+              en: The test fails if someone swaps MERGE for INSERT.
