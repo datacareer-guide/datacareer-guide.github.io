@@ -41,7 +41,7 @@ quiz:
           url: https://docs.getdbt.com/docs/build/incremental-models
 ---
 
-**Em breve** viraria mentira aqui: este é o curso de demonstração, então o corpo existe para dar volume ao layout.
+Este é o curso de demonstração, então o corpo existe para dar volume ao layout.
 
 Um job que roda duas vezes é rotina. O que não pode acontecer é o resultado mudar. Quando a falha acontece no meio de uma janela e o operador reexecuta, a pergunta é sempre a mesma: a segunda execução sobrescreve ou acrescenta?
 
