@@ -50,7 +50,11 @@ const lessons = courseLessons.map((item, index) => ({
   minutes: item.entry.data.minutes,
   hasQuiz: (item.entry.data.quiz?.questions.length ?? 0) > 0,
   href: lessonHref(item.slug),
+  /** A lesson without a body is part of the plan, not a destination. */
+  ready: item.entry.data.bodyStatus === 'ready',
 }));
+
+const readyLessons = lessons.filter((lesson) => lesson.ready);
 
 const requires = (module.requires ?? []).map((id) => {
   for (const tierEntry of track.tiers) {
@@ -117,6 +121,7 @@ const copy = isEn
       minutes: 'min',
       quiz: 'quiz',
       noQuiz: 'No quiz',
+      lessonLabel: 'Lesson',
       openLesson: 'Open lesson',
       start: 'Start the first lesson',
       outcome: 'What you can do at the end',
@@ -138,6 +143,7 @@ const copy = isEn
       minutes: 'min',
       quiz: 'quiz',
       noQuiz: 'Sem quiz',
+      lessonLabel: 'Lição',
       openLesson: 'Abrir a lição',
       start: 'Começar pela primeira lição',
       outcome: 'O que você sabe fazer no fim',
@@ -178,7 +184,7 @@ const courseUrl = courseHref(locale, courseId);
           </div>
           <div>
             <dt>{copy.lessons}</dt>
-            <dd class="tabular-nums">{lessons.length}</dd>
+            <dd class="tabular-nums">{readyLessons.length} / {lessons.length}</dd>
           </div>
         </dl>
       </div>
@@ -211,27 +217,40 @@ const courseUrl = courseHref(locale, courseId);
       {lessons.length === 0 ? <ComingSoon label={copy.lessons} /> : (
         <ol class="lesson-list">
           {lessons.map((lesson) => (
-            <li>
-              <a class="lesson-row" href={lesson.href}>
-                <span class="lesson-index t-small tabular-nums">{lesson.index}</span>
-                <span class="lesson-body">
-                  <span class="lesson-title">{lesson.title}</span>
-                  <span class="t-small lesson-goal">{lesson.goal}</span>
-                </span>
-                <span class="t-small lesson-side tabular-nums">
-                  {lesson.minutes} {copy.minutes}
-                  <span aria-hidden="true"> · </span>
-                  {lesson.hasQuiz ? copy.quiz : copy.noQuiz}
-                </span>
-              </a>
+            <li class:list={['lesson-item', lesson.ready ? '' : 'is-pending']}>
+              {lesson.ready ? (
+                <a class="lesson-row" href={lesson.href}>
+                  <span class="lesson-index t-small tabular-nums">{lesson.index}</span>
+                  <span class="lesson-body">
+                    <span class="lesson-title">{lesson.title}</span>
+                    <span class="t-small lesson-goal">{lesson.goal}</span>
+                  </span>
+                  <span class="t-small lesson-side tabular-nums">
+                    {lesson.minutes} {copy.minutes}
+                    <span aria-hidden="true"> · </span>
+                    {lesson.hasQuiz ? copy.quiz : copy.noQuiz}
+                  </span>
+                </a>
+              ) : (
+                <div class="lesson-row">
+                  <span class="lesson-index t-small tabular-nums">{lesson.index}</span>
+                  <span class="lesson-body">
+                    <span class="lesson-title">{lesson.title}</span>
+                    <span class="t-small lesson-goal">{lesson.goal}</span>
+                  </span>
+                  <span class="lesson-side">
+                    <ComingSoon label={copy.lessonLabel} />
+                  </span>
+                </div>
+              )}
             </li>
           ))}
         </ol>
       )}
 
-      {lessons.length > 0 && (
+      {readyLessons.length > 0 && (
         <p class="start">
-          <a class="btn-lesson" href={lessons[0].href}>{copy.start}</a>
+          <a class="btn-lesson" href={readyLessons[0].href}>{copy.start}</a>
         </p>
       )}
     </section>
@@ -364,6 +383,14 @@ const courseUrl = courseHref(locale, courseId);
     align-items: baseline;
     padding-block: 0.75rem;
     color: var(--ink);
+  }
+
+  .is-pending .lesson-row {
+    color: var(--ink-muted);
+  }
+
+  .is-pending .lesson-title {
+    color: var(--ink-secondary);
   }
 
   .lesson-row:hover .lesson-title {

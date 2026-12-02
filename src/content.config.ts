@@ -65,6 +65,12 @@ const lessons = defineCollection({
     quiz: quizBlock.optional(),
     refs: z.array(reference).default([]),
     status: z.enum(['published', 'draft']).default('published'),
+    /**
+     * Whether the teaching text exists. A lesson with a pending body stays on
+     * the course page as part of the plan, without being a link: a link that
+     * opens an empty page lies.
+     */
+    bodyStatus: z.enum(['pending', 'ready']).default('ready'),
   }),
 });
 

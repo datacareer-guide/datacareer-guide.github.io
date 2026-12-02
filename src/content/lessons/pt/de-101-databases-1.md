@@ -4,6 +4,7 @@ order: 1
 title: OLTP versus OLAP
 goal: Distinguir os dois regimes de acesso e escolher o banco pelo padrão de acesso, não pela popularidade.
 minutes: 25
+bodyStatus: pending
 refs:
   - title: PostgreSQL 19 Documentation — Concurrency Control
     url: https://www.postgresql.org/docs/current/mvcc.html

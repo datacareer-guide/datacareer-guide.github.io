@@ -14,6 +14,8 @@
     title: string;
     href: string;
     minutes: number;
+    /** A lesson without a body is part of the plan, not a destination. */
+    ready?: boolean;
   }
 
   export interface SidebarCourseLink {
@@ -78,6 +80,7 @@
           progress: (n: number, m: number) => `Lesson ${n} of ${m}`,
           done: (n: number, m: number) => `${n} of ${m} done`,
           min: 'min',
+          soon: 'coming soon',
           course: 'Course',
           previous: 'Previous course',
           next: 'Next course',
@@ -90,6 +93,7 @@
           progress: (n: number, m: number) => `Lição ${n} de ${m}`,
           done: (n: number, m: number) => `${n} de ${m} concluídas`,
           min: 'min',
+          soon: 'em breve',
           course: 'Curso',
           previous: 'Curso anterior',
           next: 'Próximo curso',
@@ -144,18 +148,24 @@
             id={`lesson-${lesson.slug}`}
             type="checkbox"
             checked={done}
+            disabled={lesson.ready === false}
             onchange={(event) => toggleLesson(lesson.slug, event.currentTarget.checked)}
           />
           <label for={`lesson-${lesson.slug}`}>
             <span class="lesson-index t-small tabular-nums">{index + 1}</span>
-            <span class="lesson-body">
-              <a
-                href={lesson.href}
-                aria-current={lesson.slug === currentSlug ? 'page' : undefined}
-              >
-                {lesson.title}
-              </a>
-              <span class="lesson-minutes t-small tabular-nums">{lesson.minutes} {copy.min}</span>
+            <span class="lesson-body" class:not-ready={lesson.ready === false}>
+              {#if lesson.ready === false}
+                <span>{lesson.title}</span>
+                <span class="lesson-minutes t-small">{copy.soon}</span>
+              {:else}
+                <a
+                  href={lesson.href}
+                  aria-current={lesson.slug === currentSlug ? 'page' : undefined}
+                >
+                  {lesson.title}
+                </a>
+                <span class="lesson-minutes t-small tabular-nums">{lesson.minutes} {copy.min}</span>
+              {/if}
             </span>
           </label>
         </li>
@@ -312,6 +322,10 @@
   .lesson.current .lesson-body a {
     color: var(--accent);
     font-weight: 500;
+  }
+
+  .lesson-body.not-ready {
+    color: var(--ink-muted);
   }
 
   .lesson.done .lesson-body a {

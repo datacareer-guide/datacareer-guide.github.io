@@ -61,6 +61,7 @@ const sidebarLessons = courseLessons.map((item) => ({
   title: item.entry.data.title,
   href: lessonHref(item.slug),
   minutes: item.entry.data.minutes,
+  ready: item.entry.data.bodyStatus === 'ready',
 }));
 
 /* A track course also knows its track, its tier and its neighbours. */
