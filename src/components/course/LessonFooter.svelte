@@ -14,6 +14,8 @@
     nextHref: string | null;
     nextTitle: string | null;
     previousHref: string | null;
+    /** The site footer's links ride in the same bar, so nothing is missing. */
+    links: { label: string; href: string; external?: boolean }[];
     locale: Locale;
     /** Storybook and tests: pretend the quiz is done without touching storage. */
     initialDone?: boolean | null;
@@ -25,6 +27,7 @@
     nextHref,
     nextTitle,
     previousHref,
+    links,
     locale,
     initialDone = null,
   }: Props = $props();
@@ -41,6 +44,7 @@
           review: 'See the result',
           next: 'Next lesson',
           finish: 'End of the course',
+          cookies: 'Cookies',
         }
       : {
           previous: 'Anterior',
@@ -48,6 +52,7 @@
           review: 'Ver resultado',
           next: 'Próxima lição',
           finish: 'Fim do curso',
+          cookies: 'Cookies',
         },
   );
 </script>
@@ -57,6 +62,20 @@
     <div class="side">
       {#if previousHref}
         <a class="previous" href={previousHref}>← {copy.previous}</a>
+      {:else}
+        <ul class="links">
+          {#each links as link (link.href)}
+            <li>
+              <a
+                href={link.href}
+                rel={link.external ? 'noreferrer noopener' : undefined}
+                target={link.external ? '_blank' : undefined}>{link.label}</a>
+            </li>
+          {/each}
+          <li>
+            <button type="button" data-dcg-consent-settings>{copy.cookies}</button>
+          </li>
+        </ul>
       {/if}
     </div>
 
@@ -119,6 +138,32 @@
     color: var(--accent);
   }
 
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step-small);
+    color: var(--ink-muted);
+  }
+
+  .links a:hover,
+  .links button:hover {
+    color: var(--accent);
+  }
+
+  .links button {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    text-align: start;
+  }
+
   .actions {
     display: flex;
     align-items: center;
@@ -128,6 +173,7 @@
 
   .primary {
     display: inline-flex;
+    white-space: nowrap;
     align-items: center;
     gap: 0.5rem;
     min-height: 2.75rem;
@@ -169,6 +215,11 @@
 
     .side {
       min-inline-size: 0;
+    }
+
+    /* On a phone the bar keeps the one link that has nowhere else to live. */
+    .links li:not(:last-child) {
+      display: none;
     }
   }
 </style>

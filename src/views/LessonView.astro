@@ -9,7 +9,6 @@ import { render } from 'astro:content';
 
 import LessonSidebar from '@/components/islands/LessonSidebar.svelte';
 import CourseEnd from '@/components/course/CourseEnd.svelte';
-import Footer from '@/components/Footer.astro';
 import LessonFooter from '@/components/course/LessonFooter.svelte';
 import Quiz from '@/components/quiz/Quiz.svelte';
 import BaseLayout from '@/layouts/BaseLayout.astro';
@@ -20,7 +19,7 @@ import {
   loadSiteData,
 } from '@/lib/content-loader';
 import { certHref, trackHref } from '@/lib/graph';
-import { getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
+import { getLocalizedPath, pickLocalized, t, type Locale } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -177,6 +176,16 @@ const copy = isEn
       next: 'Próxima',
     };
 
+const repo = 'https://github.com/datacareer-guide/datacareer-guide.github.io';
+const footerLinks = [
+  { label: 'MIT License', href: `${repo}/blob/main/LICENSE`, external: true },
+  { label: t(locale, 'footer.contribute'), href: getLocalizedPath('/contributing', locale) },
+  {
+    label: isEn ? 'Privacy' : 'Privacidade',
+    href: getLocalizedPath('/privacy', locale),
+  },
+];
+
 const pageDescription = entry.data.goal;
 ---
 
@@ -267,10 +276,6 @@ const pageDescription = entry.data.goal;
         {next === undefined && (
           <CourseEnd client:visible data={courseEndData} locale={locale} />
         )}
-
-        {/* The site footer scrolls with the lesson, so the consent link is still
-            reachable while the shell stays fixed. */}
-        <Footer {locale} />
       </article>
     </div>
 
@@ -281,6 +286,7 @@ const pageDescription = entry.data.goal;
       nextHref={next ? lessonHref(next.slug) : null}
       nextTitle={next ? next.entry.data.title : null}
       previousHref={previous ? lessonHref(previous.slug) : null}
+      links={footerLinks}
       locale={locale}
     />
   </div>
@@ -358,8 +364,8 @@ const pageDescription = entry.data.goal;
     flex: 1;
     min-block-size: 0;
     display: grid;
-    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
-    gap: clamp(2rem, 5vw, 4.5rem);
+    grid-template-columns: minmax(0, 17.5rem) minmax(0, 1fr);
+    gap: clamp(1.5rem, 3vw, 3rem);
     align-items: stretch;
     margin-block-start: var(--block-gap);
   }
@@ -373,6 +379,8 @@ const pageDescription = entry.data.goal;
   }
 
   .lesson {
+    /* The manual reads wider than a note: 72ch instead of 62ch. */
+    --measure: 72ch;
     min-width: 0;
     min-block-size: 0;
     overflow-y: auto;
