@@ -1,0 +1,159 @@
+id: gcp-pde-mock
+certId: gcp-pde
+title:
+  pt: Simulado de demonstração
+  en: Demo mock exam
+# A demonstração existe para validar o fluxo do simulado, não para ensinar. As
+# questões abaixo são amostra escrita para este teste; o banco de verdade sai
+# dos domínios oficiais, quando o dono escrever.
+timeLimitMinutes: 15
+domains:
+  - id: pde-design
+    title:
+      pt: Projetar sistemas de processamento de dados
+      en: Designing data processing systems
+    questions:
+      - id: mock-1
+        type: single
+        question:
+          pt: Um relatório de 18 meses por região roda no banco transacional do checkout e trava as vendas. Qual é a decisão de arquitetura?
+          en: An 18-month report by region runs on the transactional checkout database and blocks sales. What is the architecture decision?
+        options:
+          - id: a
+            text:
+              pt: Criar um índice na tabela de pedidos do banco transacional.
+              en: Add an index to the orders table in the transactional database.
+          - id: b
+            text:
+              pt: Copiar os dados para o armazenamento analítico e rodar o relatório lá.
+              en: Copy the data to the analytical store and run the report there.
+          - id: c
+            text:
+              pt: Rodar o relatório à noite, fora do horário de pico.
+              en: Run the report at night, outside peak hours.
+        answers: [b]
+        explanation:
+          pt: O problema é a disputa por recursos entre leitura analítica e escrita transacional. Rodar à noite adia a disputa. O índice não resolve a concorrência de leituras longas.
+          en: The problem is the contention between analytical reads and transactional writes. Running at night postpones it, and an index does not fix long reads.
+      - id: mock-2
+        type: multiple
+        question:
+          pt: Quais requisitos empurram a solução para streaming em vez de lote?
+          en: Which requirements push the solution toward streaming instead of batch?
+        options:
+          - id: a
+            text:
+              pt: O consumidor precisa ver o evento em segundos.
+              en: The consumer needs to see the event within seconds.
+          - id: b
+            text:
+              pt: O volume diário passa de um terabyte.
+              en: Daily volume goes beyond one terabyte.
+          - id: c
+            text:
+              pt: A janela de agregação é de minutos e depende do horário do evento.
+              en: The aggregation window is minutes long and depends on event time.
+        answers: [a, c]
+        explanation:
+          pt: 'Latência do consumidor e janela por tempo de evento justificam streaming. Volume sozinho não: lote processa um terabyte por dia sem problema.'
+          en: Consumer latency and event-time windows justify streaming. Volume alone does not; batch handles a terabyte a day.
+
+  - id: pde-store
+    title:
+      pt: Armazenar os dados
+      en: Storing the data
+    questions:
+      - id: mock-3
+        type: single
+        question:
+          pt: As consultas filtram quase sempre por data e por país, e o custo por byte lido assusta. O que resolve primeiro?
+          en: Queries almost always filter by date and country, and cost per byte read is the worry. What fixes it first?
+        options:
+          - id: a
+            text:
+              pt: Particionar por data e agrupar por país.
+              en: Partition by date and cluster by country.
+          - id: b
+            text:
+              pt: Aumentar o número de slots do projeto.
+              en: Increase the project's slot count.
+          - id: c
+            text:
+              pt: Materializar todas as consultas possíveis.
+              en: Materialize every possible query.
+        answers: [a]
+        explanation:
+          pt: Particionamento e clustering reduzem o que a consulta lê, que é o que define o custo. Mais slots aceleram sem reduzir bytes lidos.
+          en: Partitioning and clustering cut what a query reads, which is what sets the cost. More slots speed it up without reading fewer bytes.
+      - id: mock-4
+        type: single
+        question:
+          pt: Um data lake precisa de governança federada entre times. Qual serviço é o ponto de partida no Google Cloud?
+          en: A data lake needs federated governance across teams. Which service is the starting point on Google Cloud?
+        options:
+          - id: a
+            text:
+              pt: Dataplex.
+              en: Dataplex.
+          - id: b
+            text:
+              pt: Cloud Composer.
+              en: Cloud Composer.
+          - id: c
+            text:
+              pt: Cloud SQL.
+              en: Cloud SQL.
+        answers: [a]
+        explanation:
+          pt: Dataplex governa catálogo, descoberta e políticas sobre dados distribuídos. Composer orquestra, Cloud SQL é banco relacional.
+          en: Dataplex governs catalog, discovery and policies over distributed data. Composer orchestrates, Cloud SQL is a relational database.
+
+  - id: pde-maintain
+    title:
+      pt: Manter e automatizar cargas de trabalho
+      en: Maintaining and automating data workloads
+    questions:
+      - id: mock-5
+        type: single
+        question:
+          pt: O pipeline rodou duas vezes para a mesma janela e duplicou linhas. O que faltava?
+          en: The pipeline ran twice for the same window and duplicated rows. What was missing?
+        options:
+          - id: a
+            text:
+              pt: Idempotência na escrita, com chave e merge.
+              en: Idempotent writes, with a key and a merge.
+          - id: b
+            text:
+              pt: Mais memória para o job.
+              en: More memory for the job.
+          - id: c
+            text:
+              pt: Um alerta de falha no monitoramento.
+              en: A failure alert in monitoring.
+        answers: [a]
+        explanation:
+          pt: Reprocessar sem chave sobrescreve ou duplica. Idempotência é o que faz a segunda execução convergir para o mesmo estado.
+          en: Reprocessing without a key either overwrites or duplicates. Idempotency is what makes the second run converge to the same state.
+      - id: mock-6
+        type: multiple
+        question:
+          pt: O que um SLO de pipeline precisa medir?
+          en: What does a pipeline SLO need to measure?
+        options:
+          - id: a
+            text:
+              pt: A experiência de quem consome o dado, com prazo e completude.
+              en: The experience of whoever consumes the data, with freshness and completeness.
+          - id: b
+            text:
+              pt: A disponibilidade da máquina que roda o job.
+              en: The availability of the machine running the job.
+          - id: c
+            text:
+              pt: A proporção de janelas entregues dentro do prazo combinado.
+              en: The share of windows delivered inside the agreed deadline.
+        answers: [a, c]
+        explanation:
+          pt: SLO mede o que o consumidor sente. Máquina de pé não garante dado entregue nem correto.
+          en: An SLO measures what the consumer feels. A machine being up does not mean data arrived or is right.

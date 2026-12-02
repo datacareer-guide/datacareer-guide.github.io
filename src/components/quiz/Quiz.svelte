@@ -45,6 +45,8 @@
     initialPhase?: Phase | null;
     initialPicked?: Record<string, string[]> | null;
     initialIndex?: number;
+    /** A simulado may be timed; a lesson quiz never is. */
+    timeLimitMinutes?: number | null;
   }
 
   let {
@@ -54,6 +56,7 @@
     initialPhase = null,
     initialPicked = null,
     initialIndex = 0,
+    timeLimitMinutes = null,
   }: Props = $props();
 
   type Phase = 'intro' | 'answering' | 'result' | 'review';
@@ -105,7 +108,15 @@
   );
 
   /* Storybook seeds the flow; read once, untracked, so it never re-runs. */
+  const limitSeconds = $derived.by(() => {
+    const minutes = untrack(() => timeLimitMinutes);
+    return minutes === null || minutes === undefined ? null : minutes * 60;
+  });
+
   let phase = $state<Phase>(untrack(() => initialPhase) ?? 'intro');
+  let remaining = $state<number | null>(
+    untrack(() => initialPhase) === 'answering' ? limitSeconds : null,
+  );
   let index = $state(untrack(() => initialIndex));
   /** questionId -> chosen option ids. */
   let picked = $state<Record<string, string[]>>(untrack(() => initialPicked) ?? {});
@@ -140,8 +151,28 @@
   function start(): void {
     picked = {};
     index = 0;
+    remaining = limitSeconds;
     phase = 'answering';
   }
+
+  /** The clock runs only while answering, and stops the run at zero. */
+  $effect(() => {
+    if (phase !== 'answering' || remaining === null) return;
+    if (remaining <= 0) {
+      phase = 'result';
+      return;
+    }
+    const timer = setTimeout(() => {
+      remaining = (remaining ?? 0) - 1;
+    }, 1000);
+    return () => clearTimeout(timer);
+  });
+
+  const clock = $derived(
+    remaining === null
+      ? ''
+      : `${String(Math.floor(remaining / 60)).padStart(2, '0')}:${String(remaining % 60).padStart(2, '0')}`,
+  );
 
   function toggle(optionId: string): void {
     if (current === undefined) return;
@@ -178,7 +209,12 @@
     <div class="head">
       <h2 id="dcg-quiz-title" class="t-head">{copy.title}</h2>
       {#if phase === 'answering'}
-        <p class="t-small count tabular-nums">{copy.question(index + 1, total)}</p>
+        <p class="t-small count tabular-nums">
+          {copy.question(index + 1, total)}
+          {#if remaining !== null}
+            <span class="clock" class:urgent={remaining <= 60}>{clock}</span>
+          {/if}
+        </p>
       {/if}
     </div>
 
@@ -315,6 +351,15 @@
   .intro {
     margin-block-start: 0.75rem;
     color: var(--ink-secondary);
+  }
+
+  .clock {
+    margin-inline-start: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .clock.urgent {
+    color: var(--accent);
   }
 
   .progress {

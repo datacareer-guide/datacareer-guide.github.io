@@ -105,7 +105,11 @@ breakdown by domain (Magoosh's "result details" pattern), and a pass line taken 
 published score. Its result screen should reuse the quiz's result screen — percentage, verdict,
 breakdown — adding the domain table.
 
-Nothing of this is built yet; it is recorded here so the lesson quiz is not bent to fit it later.
+What exists today: the `exams` collection (certId, time limit, pass score and scale, questions
+grouped by domain), the route `/certifications/<cert>/simulado` in both locales, the facts block
+(questions, domains, time, pass score) and the skeleton state while the bank is empty. The runner
+reuses the lesson quiz for answering; the domain breakdown arrives with the first bank, because it
+cannot be designed against no data.
 
 ## Open questions
 

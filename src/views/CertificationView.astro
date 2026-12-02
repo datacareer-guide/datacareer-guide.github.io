@@ -103,6 +103,7 @@ const copy = isEn
       sampleLabel: 'Questions and prep',
       pathLabel: 'Official learning path',
       pageLabel: 'Certification page',
+      simuladoLabel: 'Mock exam',
       lengthLabel: 'Length',
       priceLabel: 'Price',
       formatLabel: 'Format',
@@ -135,6 +136,7 @@ const copy = isEn
       sampleLabel: 'Questões e preparação',
       pathLabel: 'Trilha oficial',
       pageLabel: 'Página da certificação',
+      simuladoLabel: 'Simulado',
       lengthLabel: 'Duração',
       priceLabel: 'Preço',
       formatLabel: 'Formato',
@@ -166,13 +168,18 @@ const examFacts = [
   { label: copy.languagesLabel, value: cert.exam?.languages },
 ].filter((fact): fact is { label: string; value: string } => Boolean(fact.value));
 
+const simuladoHref = isEn
+  ? `/en/certifications/${certId}/simulado`
+  : `/certifications/${certId}/simulado`;
+
 const quickLinks = [
   { label: copy.guideLabel, href: cert.officialGuideUrl },
   { label: copy.registrationLabel, href: cert.registrationUrl },
   { label: copy.sampleLabel, href: cert.sampleQuestionsUrl },
   { label: copy.pathLabel, href: cert.learningPathUrl },
   { label: copy.pageLabel, href: cert.certificationUrl },
-].filter((link): link is { label: string; href: string } => Boolean(link.href));
+  { label: copy.simuladoLabel, href: simuladoHref, internal: true },
+].filter((link): link is { label: string; href: string; internal?: boolean } => Boolean(link.href));
 
 
 const objectiveTotal = domains.reduce((sum, domain) => sum + domain.objectives.length, 0);
@@ -228,9 +235,13 @@ const noteTotal = relatedNotes.length;
         <ul class="quick-links">
           {quickLinks.map((link) => (
             <li>
-              <a class="link-prose" href={link.href} rel="noreferrer noopener" target="_blank">
-                {link.label}
-              </a>
+              {link.internal ? (
+                <a class="link-prose" href={link.href}>{link.label}</a>
+              ) : (
+                <a class="link-prose" href={link.href} rel="noreferrer noopener" target="_blank">
+                  {link.label}
+                </a>
+              )}
             </li>
           ))}
         </ul>

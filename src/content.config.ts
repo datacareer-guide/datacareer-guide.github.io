@@ -74,6 +74,34 @@ const lessons = defineCollection({
   }),
 });
 
+/**
+ * A simulado: the mock exam that closes a certification course. It is not the
+ * lesson quiz. It carries its own bank, grouped by exam domain, and the vendor's
+ * pass line, because the real exam belongs to the vendor.
+ */
+const exams = defineCollection({
+  loader: glob({ pattern: '**/*.yaml', base: './src/content/exams' }),
+  schema: z.object({
+    id: z.string(),
+    certId: z.string(),
+    title: localizedText.optional(),
+    /** Minutes. Omit for an untimed practice run. */
+    timeLimitMinutes: z.number().int().positive().optional(),
+    /** The vendor's published cut score, on the vendor's own scale. */
+    passScore: z.number().optional(),
+    passScoreScale: z.number().optional(),
+    domains: z
+      .array(
+        z.object({
+          id: z.string(),
+          title: localizedText,
+          questions: z.array(quizQuestion).default([]),
+        }),
+      )
+      .default([]),
+  }),
+});
+
 const notes = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/notes' }),
   schema: z.object({
@@ -228,4 +256,4 @@ const study = defineCollection({
   }),
 });
 
-export const collections = { notes, tracks, certifications, study, lessons };
+export const collections = { notes, tracks, certifications, study, lessons, exams };

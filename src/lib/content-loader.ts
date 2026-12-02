@@ -27,6 +27,7 @@ export type TrackEntry = CollectionEntry<'tracks'>;
 export type CertEntry = CollectionEntry<'certifications'>;
 export type StudyEntry = CollectionEntry<'study'>;
 export type LessonEntry = CollectionEntry<'lessons'>;
+export type ExamEntry = CollectionEntry<'exams'>;
 
 /** A note entry paired with its graph identity and node, for page rendering. */
 export interface NoteRecord {
@@ -150,13 +151,15 @@ function byOrder<T extends { order?: number }>(
 }
 
 async function loadCollections(): Promise<SiteData> {
-  const [entries, trackEntries, certEntries, studyEntries, lessonEntries] = await Promise.all([
-    getCollection('notes'),
-    getCollection('tracks'),
-    getCollection('certifications'),
-    getCollection('study'),
-    getCollection('lessons'),
-  ]);
+  const [entries, trackEntries, certEntries, studyEntries, lessonEntries, examEntries] =
+    await Promise.all([
+      getCollection('notes'),
+      getCollection('tracks'),
+      getCollection('certifications'),
+      getCollection('study'),
+      getCollection('lessons'),
+      getCollection('exams'),
+    ]);
 
   const notes = entries
     .filter((entry) => (entry.body ?? '').trim() !== '')
@@ -398,6 +401,12 @@ export async function getCourse(
   }
 
   return undefined;
+}
+
+/** The simulado written for a certification, if one exists. */
+export async function getExamByCert(certId: string): Promise<ExamEntry | undefined> {
+  const exams = await getCollection('exams');
+  return exams.find((entry) => entry.data.certId === certId);
 }
 
 /** The track whose tiers contain the given module, if any. */

@@ -95,6 +95,11 @@ export const English: Story = {
   args: { locale: 'en', initialPhase: 'result', initialPicked: { q1: ['b'], q2: ['a', 'b'] } },
 };
 
+/** A timed run, as a simulado uses it: the clock sits beside the position. */
+export const Timed: Story = {
+  args: { initialPhase: 'answering', timeLimitMinutes: 15 },
+};
+
 /** Author set retake: false — the retake action does not exist. */
 export const NoRetake: Story = {
   args: {
