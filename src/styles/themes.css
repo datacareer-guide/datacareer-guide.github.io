@@ -1,0 +1,187 @@
+/*
+ * Semantic design tokens — datacareer.guide
+ *
+ * Four themes share one token contract. Components reference the semantic
+ * names only (`--bg`, `--ink`, `--accent`, ...); a theme swap is a pure token
+ * override, never a component change.
+ *
+ * Contrast budget (WCAG 2.2 AA):
+ *   --ink / --ink-secondary / --ink-muted / --accent / --branch / --cert
+ *     / --status-done / --status-progress on --bg and --surface  >= 4.5:1
+ *   --accent-fg on --accent, --code-fg on --code-bg                >= 4.5:1
+ *   --border-strong on --bg, --accent focus ring                   >= 3:1
+ *
+ * Two token families are deliberately below 3:1 and are exempt from
+ * WCAG 1.4.11 (non-text contrast), because they never carry information on
+ * their own:
+ *   --border          decorative 1px separator, redundant to whitespace
+ *   --*-border        hairline around a chip whose tinted fill AND text
+ *                     label already carry the state
+ * If either family later becomes the only signal for a control or a status,
+ * it must be raised to --border-strong. Measured ratios for every theme are
+ * recorded in DESIGN.md (Foundations -> Accessibility).
+ */
+
+/* ------------------------------------------------------------------ light */
+:root {
+  color-scheme: light;
+
+  /* surfaces */
+  --bg: #ffffff;
+  --surface: #f8fafc;
+  --surface-muted: #f1f5f9;
+  --border: #e2e8f0;
+  --border-strong: #808f9f;
+
+  /* ink */
+  --ink: #0f172a;
+  --ink-secondary: #475569;
+  --ink-muted: #64748b;
+
+  /* accent */
+  --accent: #1d4ed8;
+  --accent-soft: #eff6ff;
+  --accent-border: #bfdbfe;
+  --accent-fg: #ffffff;
+
+  /* status: done — emerald 700, not emerald 600 (#059669 = 3.77:1 on white) */
+  --status-done: #047857;
+  --status-done-soft: #ecfdf5;
+  --status-done-border: #a7f3d0;
+
+  /* status: in progress */
+  --status-progress: #b45309;
+  --status-progress-soft: #fffbeb;
+  --status-progress-border: #fde68a;
+
+  /* branch / track */
+  --branch: #7c3aed;
+  --branch-soft: #f5f3ff;
+  --branch-border: #ddd6fe;
+
+  /* certification */
+  --cert: #0369a1;
+  --cert-soft: #f0f9ff;
+  --cert-border: #bae6fd;
+
+  /* code */
+  --code-bg: #0f172a;
+  --code-fg: #e2e8f0;
+}
+
+/* ------------------------------------------------------------------- dark */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-muted: #1e293b;
+  --border: #1e293b;
+  --border-strong: #5b6b82;
+
+  --ink: #f1f5f9;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #94a3b8;
+
+  --accent: #7dd3fc;
+  --accent-soft: #12263c;
+  --accent-border: #1e40af;
+  --accent-fg: #071018;
+
+  --status-done: #34d399;
+  --status-done-soft: #0d2a22;
+  --status-done-border: #047857;
+
+  --status-progress: #fbbf24;
+  --status-progress-soft: #2a2110;
+  --status-progress-border: #b45309;
+
+  --branch: #a78bfa;
+  --branch-soft: #201c3b;
+  --branch-border: #6d28d9;
+
+  --cert: #38bdf8;
+  --cert-soft: #0c2433;
+  --cert-border: #0369a1;
+
+  --code-bg: #020617;
+  --code-fg: #e2e8f0;
+}
+
+/* ------------------------------------------------------------------ sepia */
+[data-theme='sepia'] {
+  color-scheme: light;
+
+  --bg: #faf4e8;
+  --surface: #f5ecdc;
+  --surface-muted: #efe3cd;
+  --border: #e3d5bb;
+  --border-strong: #9c8664;
+
+  --ink: #2a2118;
+  --ink-secondary: #5b4a35;
+  --ink-muted: #6d5b45;
+
+  --accent: #1b4d8f;
+  --accent-soft: #e7eef8;
+  --accent-border: #a9c1e3;
+  --accent-fg: #ffffff;
+
+  --status-done: #146c43;
+  --status-done-soft: #e4f4ea;
+  --status-done-border: #8ccfa8;
+
+  --status-progress: #8a4506;
+  --status-progress-soft: #fbefd4;
+  --status-progress-border: #dcb871;
+
+  --branch: #6b21a8;
+  --branch-soft: #f1e8fb;
+  --branch-border: #c4a6e8;
+
+  --cert: #0b5571;
+  --cert-soft: #e2f1f7;
+  --cert-border: #92c7d9;
+
+  --code-bg: #241d14;
+  --code-fg: #eaddc6;
+}
+
+/* ------------------------------------------------------------------- nord */
+[data-theme='nord'] {
+  color-scheme: dark;
+
+  --bg: #2e3440;
+  --surface: #353c4a;
+  --surface-muted: #3b4252;
+  --border: #434c5e;
+  --border-strong: #77869a;
+
+  --ink: #eceff4;
+  --ink-secondary: #d8dee9;
+  --ink-muted: #b6c0d0;
+
+  --accent: #88c0d0;
+  --accent-soft: #3a4654;
+  --accent-border: #5e81ac;
+  --accent-fg: #21262f;
+
+  --status-done: #a3be8c;
+  --status-done-soft: #38443a;
+  --status-done-border: #7d9c62;
+
+  --status-progress: #ebcb8b;
+  --status-progress-soft: #4a4433;
+  --status-progress-border: #b8925a;
+
+  --branch: #c39ed6;
+  --branch-soft: #413a4c;
+  --branch-border: #8f6ba8;
+
+  --cert: #8fbcbb;
+  --cert-soft: #354547;
+  --cert-border: #5b8f8e;
+
+  --code-bg: #242933;
+  --code-fg: #d8dee9;
+}
