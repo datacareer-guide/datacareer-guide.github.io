@@ -8,7 +8,7 @@
 import { render } from 'astro:content';
 
 import LessonSidebar from '@/components/islands/LessonSidebar.svelte';
-import CourseEnd from '@/components/prototype/CourseEnd.svelte';
+import CourseEnd from '@/components/course/CourseEnd.svelte';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import {
   getLessonBySlug,
@@ -109,7 +109,6 @@ const courseCerts = [...siteData.certRecords.values()]
     href: certHref(locale, cert.id),
   }));
 
-const courseOutcome = currentCourse?.module.outcome;
 
 const refKindLabel = (kind: string): string =>
   isEn
@@ -140,13 +139,20 @@ const copy = isEn
 
 const trackHrefHere = trackHref(locale, track.track.id);
 
+const courseProject = currentCourse?.module.project;
 const courseEndData = {
   courseTitle: moduleTitle,
   lessonCount: moduleLessons.length,
-  outcomes: courseOutcome?.can ? [pickLocalized(courseOutcome.can, locale)] : [],
-  deliverable: courseOutcome?.deliverable
-    ? pickLocalized(courseOutcome.deliverable, locale)
-    : '',
+  project: courseProject
+    ? {
+        title: pickLocalized(courseProject.title, locale),
+        scenario: pickLocalized(courseProject.summary, locale),
+        deliverable: courseProject.deliverable
+          ? pickLocalized(courseProject.deliverable, locale)
+          : '',
+        criteria: (courseProject.criteria ?? []).map((item) => pickLocalized(item, locale)),
+      }
+    : null,
   certs: courseCerts,
   nextCourse,
   trackHref: trackHrefHere,
@@ -216,10 +222,6 @@ const pageDescription = entry.data.goal;
           <p class="t-body">{entry.data.exercise}</p>
         </section>
 
-        {next === undefined && (
-          <CourseEnd client:load data={courseEndData} locale={locale} />
-        )}
-
         {
           entry.data.refs.length > 0 && (
             <section class="lesson-sources" aria-labelledby="dcg-lesson-sources">
@@ -263,6 +265,9 @@ const pageDescription = entry.data.goal;
             </nav>
           )
         }
+        {next === undefined && (
+          <CourseEnd client:visible data={courseEndData} locale={locale} />
+        )}
       </article>
     </div>
   </div>

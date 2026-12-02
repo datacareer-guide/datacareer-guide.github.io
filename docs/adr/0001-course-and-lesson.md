@@ -55,10 +55,17 @@ splits 728 lessons into parts.
   reads as a site map next to a single lesson, and the reader cannot tell which
   course they are in.
 
-## Open questions
+## Course ending (decided 2026-12-02)
 
-- Does a course end in a mandatory project, or is the exam enough? Three endings
-  are prototyped at `?variant=A|B|C` on the last lesson of a course; see
-  `docs/decisions-needed.md`.
+A course ends on its **deliverable**, not on a badge or a recap. The last lesson shows the
+project's scenario, what the reader hands in, and a short "it is right when" checklist they run
+against their own work, followed by the certification that covers the course and the next course.
+
+Evidence: Learn to Cloud closes each topic on a verified submission ("progress means more than
+checking off lessons"); DataTalksClub Zoomcamp closes on a final project with peer review and
+issues the certificate only for a project delivered in a cohort. Neither rewards ticking lessons,
+so the `3/3` seal prototype was discarded. The project schema therefore carries
+`deliverable` and `criteria`, matching the scenario/deliverable/criteria shape the owner already
+writes by hand.
 - Should a lesson without a written body appear at all, or stay hidden until it
   has one? Current behaviour: it appears and says the body is pending.

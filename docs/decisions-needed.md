@@ -4,7 +4,18 @@ Escrito enquanto você estava fora. Tudo abaixo está no ar em
 `https://fleet-a1.tail2f4647.ts.net:8446/` e o Storybook em `:8448/`; nada aqui
 depende de conteúdo que só você pode escrever, exceto onde está dito.
 
-## 1. Como um curso termina (protótipo pronto)
+## 1. Como um curso termina — **decidido: C, projeto com critério**
+
+Escolhido em 2026-12-02 depois de conferir Learn to Cloud (fecha o tópico em entrega
+verificada, "progress means more than checking off lessons") e DataTalksClub Zoomcamp (projeto
+final com peer review, certificado só com projeto entregue). O selo `3/3` foi descartado: nenhuma
+das duas premia marcar lição.
+
+O que existe agora: o fim do curso mostra **cenário, o que você entrega, e "está certo quando"** —
+uma lista curta que o leitor confere no próprio trabalho — mais a prova que cobre o curso e o
+próximo curso. Módulo sem projeto diz isso em vez de inventar um.
+
+## 1.1 O protótipo antigo (histórico)
 
 Abra `https://fleet-a1.tail2f4647.ts.net:8446/lessons/de-101-databases-3/?variant=A`
 e troque o `A` por `B` e `C`. A barra preta no rodapé também alterna (setas do

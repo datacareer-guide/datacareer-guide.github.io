@@ -44,7 +44,12 @@ export interface NoteInput {
 
 export interface TrackProject {
   title: LocalizedText;
+  /** The scenario the reader is dropped into. */
   summary: LocalizedText;
+  /** What the reader hands in. */
+  deliverable?: LocalizedText;
+  /** Short checks the reader runs against their own work. */
+  criteria: LocalizedText[];
 }
 
 /** The module contract the owner writes: what the reader gets, not the subject. */

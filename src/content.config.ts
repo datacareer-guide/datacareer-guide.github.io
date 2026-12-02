@@ -87,10 +87,20 @@ const tracks = defineCollection({
               .optional(),
             notes: z.array(z.string()).default([]),
             requires: z.array(z.string()).default([]),
+            /**
+             * The course's deliverable, in the shape the owner already writes in
+             * the vault: a scenario, what to hand in, and the criteria that say
+             * it is right. A course ends here, not on a badge.
+             */
             project: z
               .object({
                 title: localizedText,
+                /** The scenario: what the situation is, in a paragraph. */
                 summary: localizedText,
+                /** What the reader hands in. */
+                deliverable: localizedText.optional(),
+                /** Short checks the reader can run against their own work. */
+                criteria: z.array(localizedText).default([]),
               })
               .optional(),
             branchTag: localizedText.optional(),
