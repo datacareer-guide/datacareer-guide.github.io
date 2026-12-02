@@ -36,6 +36,8 @@ const lessonHref = (slug: string): string =>
 
 const lessonsByModule = await listLessonsByCourse(locale);
 
+const moduleHref = (id: string): string => (isEn ? `/en/courses/${id}` : `/courses/${id}`);
+
 const moduleTitle = (id: string): string => {
   for (const tier of track.tiers) {
     const found = tier.modules.find((module) => module.id === id);
@@ -217,7 +219,9 @@ const otherTracks = [...data.trackRecords.values()].filter(
           <ul class="modules">
             {tier.modules.map((module) => (
               <li class="module">
-                <h3 class="module-title">{module.title}</h3>
+                <h3 class="module-title">
+                  <a href={moduleHref(module.id)}>{module.title}</a>
+                </h3>
 
                 {module.hasOutcome ? (
                   <p class="module-outcome">{module.outcome}</p>

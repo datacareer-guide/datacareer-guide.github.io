@@ -2,7 +2,7 @@
 courseId: de-101-databases
 order: 3
 title: Colunar, compressão e por que existe pipeline
-goal: Explicar por que armazenamento colunar e compressão tornam a carga analítica separada — e por isso existe pipeline.
+goal: Explicar por que armazenamento colunar e compressão tornam a carga analítica separada, e por que isso exige um pipeline.
 minutes: 20
 refs:
   - title: BigQuery — Overview of BigQuery storage

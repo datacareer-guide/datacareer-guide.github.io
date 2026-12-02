@@ -1,0 +1,486 @@
+---
+/**
+ * One course of a track, as a page: contract, lessons, project, progress. The
+ * certification course has the same anatomy in its own view; what changes is the
+ * ending, because a certification ends on an exam and not on a project.
+ */
+import ComingSoon from '@/components/ds/ComingSoon.svelte';
+import Plate from '@/components/ds/Plate.svelte';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getCourse, listLessonsByCourse, loadSiteData } from '@/lib/content-loader';
+import { certHref, courseHref, trackHref } from '@/lib/graph';
+import { getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+  courseId: string;
+}
+
+const { locale, courseId } = Astro.props;
+const isEn = locale === 'en';
+
+const data = await loadSiteData();
+const lessonsByCourse = await listLessonsByCourse(locale);
+const courseLessons = lessonsByCourse.get(courseId) ?? [];
+const course = await getCourse(courseId, locale);
+
+const trackRecord = course?.kind === 'track' ? data.trackRecords.get(course.trackId) : undefined;
+const tierModule = trackRecord?.track.tiers
+  .flatMap((tier) => tier.modules.map((module) => ({ tier, module })))
+  .find((candidate) => candidate.module.id === courseId);
+
+if (trackRecord === undefined || course === undefined || tierModule === undefined) {
+  throw new Error(`CourseView: "${courseId}" is not a track module. Check getStaticPaths.`);
+}
+
+const { module, tier } = tierModule;
+const track = trackRecord.track;
+const title = pickLocalized(module.title, locale);
+const summary = pickLocalized(module.summary, locale);
+const outcome = module.outcome;
+
+const lessonHref = (slug: string): string =>
+  isEn ? `/en/lessons/${slug}` : `/lessons/${slug}`;
+
+const lessons = courseLessons.map((item, index) => ({
+  slug: item.slug,
+  index: index + 1,
+  title: item.entry.data.title,
+  goal: item.entry.data.goal,
+  minutes: item.entry.data.minutes,
+  hasQuiz: (item.entry.data.quiz?.questions.length ?? 0) > 0,
+  href: lessonHref(item.slug),
+}));
+
+const requires = (module.requires ?? []).map((id) => {
+  for (const tierEntry of track.tiers) {
+    const found = tierEntry.modules.find((candidate) => candidate.id === id);
+    if (found) return { id, title: pickLocalized(found.title, locale) };
+  }
+  return { id, title: id };
+});
+
+const projects = module.project;
+const project = projects
+  ? {
+      title: pickLocalized(projects.title, locale),
+      scenario: pickLocalized(projects.summary, locale),
+      deliverable: projects.deliverable ? pickLocalized(projects.deliverable, locale) : '',
+      criteria: (projects.criteria ?? []).map((item) => pickLocalized(item, locale)),
+    }
+  : null;
+
+const coveringCerts = [...data.certRecords.values()]
+  .filter(({ cert }) =>
+    (cert.domains ?? []).some((domain) =>
+      (domain.notes ?? []).some((slug) => (module.notes ?? []).includes(slug)),
+    ),
+  )
+  .map(({ cert }) => ({
+    code: cert.code,
+    title: pickLocalized(cert.title, locale),
+    href: certHref(locale, cert.id),
+  }));
+
+/* Plate: this track's tiers, with this course marked. */
+const PLATE_WIDTH = 620;
+const RAIL_GAP = 64;
+const PLATE_PAD = 52;
+
+const plateRails = track.tiers.map((tierEntry, index) => {
+  const y = PLATE_PAD + index * RAIL_GAP;
+  const count = Math.max(tierEntry.modules.length, 1);
+  const step = (PLATE_WIDTH - PLATE_PAD * 2) / Math.max(count - 1, 1);
+  const stops = tierEntry.modules.map((_, stopIndex) => ({
+    x: count === 1 ? PLATE_PAD : PLATE_PAD + stopIndex * step,
+    y,
+  }));
+
+  return {
+    id: tierEntry.id,
+    label: `${tierEntry.code} · ${pickLocalized(tierEntry.title, locale)}`,
+    path: `M${stops[0].x} ${y} ${stops.slice(1).map((stop) => `H${stop.x}`).join(' ')}`,
+    stops,
+  };
+});
+
+const hereIndex = tier.modules.findIndex((candidate) => candidate.id === courseId);
+const hereRail = plateRails[track.tiers.findIndex((entry) => entry.id === tier.id)];
+const hereStop = hereRail?.stops[Math.max(hereIndex, 0)] ?? null;
+
+const copy = isEn
+  ? {
+      home: 'Home',
+      tracks: 'Tracks',
+      course: 'Course',
+      lessons: 'Lessons',
+      minutes: 'min',
+      quiz: 'quiz',
+      noQuiz: 'No quiz',
+      openLesson: 'Open lesson',
+      start: 'Start the first lesson',
+      outcome: 'What you can do at the end',
+      outcomeLabel: 'Outcome',
+      requires: 'Needs first',
+      none: 'None',
+      project: 'Project',
+      criteria: 'It is right when',
+      certify: 'Exam',
+      backToTrack: 'Back to the track',
+      lessonsCount: (done: number, total: number) => `${done} of ${total} lessons`,
+      progressNote: 'Progress lives in this browser.',
+    }
+  : {
+      home: 'Início',
+      tracks: 'Trilhas',
+      course: 'Curso',
+      lessons: 'Lições',
+      minutes: 'min',
+      quiz: 'quiz',
+      noQuiz: 'Sem quiz',
+      openLesson: 'Abrir a lição',
+      start: 'Começar pela primeira lição',
+      outcome: 'O que você sabe fazer no fim',
+      outcomeLabel: 'Resultado',
+      requires: 'Exige antes',
+      none: 'Nenhum',
+      project: 'Projeto',
+      criteria: 'Está certo quando',
+      certify: 'Prova',
+      backToTrack: 'Voltar para a trilha',
+      lessonsCount: (done: number, total: number) => `${done} de ${total} lições`,
+      progressNote: 'O progresso fica neste navegador.',
+    };
+
+const courseUrl = courseHref(locale, courseId);
+---
+
+<BaseLayout title={`${title} · Data Career Guide`} description={summary} locale={locale} currentPath={courseUrl}>
+  <div class="wrap">
+    <nav class="crumbs t-small" aria-label={copy.tracks}>
+      <a href={getLocalizedPath('/', locale)}>{copy.home}</a>
+      <span aria-hidden="true">/</span>
+      <a href={trackHref(locale, track.id)}>{pickLocalized(track.title, locale)}</a>
+    </nav>
+
+    <header class="course-head">
+      <div>
+        <p class="t-small course-tier">{tier.code} · {pickLocalized(tier.title, locale)}</p>
+        <h1 class="t-display">{title}</h1>
+        <p class="t-lead course-summary">{summary}</p>
+
+        <dl class="course-meta">
+          <div>
+            <dt>{copy.requires}</dt>
+            <dd>
+              {requires.length > 0 ? requires.map((item) => item.title).join(', ') : copy.none}
+            </dd>
+          </div>
+          <div>
+            <dt>{copy.lessons}</dt>
+            <dd class="tabular-nums">{lessons.length}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <Plate
+        rails={plateRails}
+        focus={hereStop ? { x: hereStop.x, y: hereStop.y, label: title } : null}
+        label={pickLocalized(track.title, locale)}
+        viewBox={`0 0 ${PLATE_WIDTH + 170} ${PLATE_PAD * 2 + (plateRails.length - 1) * RAIL_GAP}`}
+      />
+    </header>
+
+    <section class="contract" aria-labelledby="dcg-course-outcome">
+      <h2 id="dcg-course-outcome" class="t-head">{copy.outcome}</h2>
+      {
+        outcome?.can ? (
+          <p class="t-lead contract-line">{pickLocalized(outcome.can, locale)}</p>
+        ) : (
+          <ComingSoon label={copy.outcomeLabel} tone="accent" />
+        )
+      }
+      {outcome?.deliverable && (
+        <p class="t-small contract-deliverable">{pickLocalized(outcome.deliverable, locale)}</p>
+      )}
+    </section>
+
+    <section class="lessons" aria-labelledby="dcg-course-lessons">
+      <h2 id="dcg-course-lessons" class="t-head">{copy.lessons}</h2>
+
+      {lessons.length === 0 ? <ComingSoon label={copy.lessons} /> : (
+        <ol class="lesson-list">
+          {lessons.map((lesson) => (
+            <li>
+              <a class="lesson-row" href={lesson.href}>
+                <span class="lesson-index t-small tabular-nums">{lesson.index}</span>
+                <span class="lesson-body">
+                  <span class="lesson-title">{lesson.title}</span>
+                  <span class="t-small lesson-goal">{lesson.goal}</span>
+                </span>
+                <span class="t-small lesson-side tabular-nums">
+                  {lesson.minutes} {copy.minutes}
+                  <span aria-hidden="true"> · </span>
+                  {lesson.hasQuiz ? copy.quiz : copy.noQuiz}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {lessons.length > 0 && (
+        <p class="start">
+          <a class="btn-lesson" href={lessons[0].href}>{copy.start}</a>
+        </p>
+      )}
+    </section>
+
+    <section class="course-project" aria-labelledby="dcg-course-project">
+      <h2 id="dcg-course-project" class="t-head">{copy.project}</h2>
+
+      {project ? (
+        <>
+          <h3 class="project-title">{project.title}</h3>
+          <p class="t-body project-scenario">{project.scenario}</p>
+          {project.deliverable && (
+            <p class="t-small project-deliverable">{project.deliverable}</p>
+          )}
+          {project.criteria.length > 0 && (
+            <>
+              <p class="t-small label">{copy.criteria}</p>
+              <ul class="criteria">
+                {project.criteria.map((criterion) => (
+                  <li>{criterion}</li>
+                ))}
+              </ul>
+            </>
+          )}
+        </>
+      ) : (
+        <ComingSoon label={copy.project} tone="accent" />
+      )}
+    </section>
+
+    {coveringCerts.length > 0 && (
+      <p class="cert-line t-small">
+        <span class="label">{copy.certify}:</span>
+        {coveringCerts.map((cert, index) => (
+          <span>
+            {index > 0 && <span aria-hidden="true"> · </span>}
+            <a class="link-prose" href={cert.href}>{cert.code}</a>
+          </span>
+        ))}
+      </p>
+    )}
+
+    <p class="back t-small">
+      <a class="link-prose" href={trackHref(locale, track.id)}>{copy.backToTrack}</a>
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .crumbs {
+    display: flex;
+    gap: 0.5rem;
+    padding-block: clamp(0.75rem, 2vw, 1.25rem) 0;
+    color: var(--ink-muted);
+  }
+
+  .crumbs a:hover {
+    color: var(--accent);
+  }
+
+  .course-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: end;
+    padding-block: clamp(1rem, 2.5vw, 2rem) 0;
+  }
+
+  .course-tier {
+    margin: 0;
+    color: var(--ink-muted);
+  }
+
+  .course-summary {
+    margin-block-start: 0.75rem;
+    max-inline-size: 40ch;
+    color: var(--ink-secondary);
+  }
+
+  .course-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2.5rem;
+    margin: 1.25rem 0 0;
+  }
+
+  .course-meta div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .course-meta dt {
+    font-size: var(--step-small);
+    color: var(--ink-muted);
+  }
+
+  .course-meta dd {
+    margin: 0;
+    font-size: var(--step-small);
+  }
+
+  .contract,
+  .lessons,
+  .course-project {
+    margin-block-start: var(--section-gap);
+  }
+
+  .contract-line {
+    margin-block-start: 0.75rem;
+    max-inline-size: 40ch;
+  }
+
+  .contract-deliverable {
+    margin-block-start: 0.5rem;
+    color: var(--ink-muted);
+  }
+
+  .lesson-list {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    max-inline-size: 52rem;
+  }
+
+  .lesson-row {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+    gap: 0.9rem;
+    align-items: baseline;
+    padding-block: 0.75rem;
+    color: var(--ink);
+  }
+
+  .lesson-row:hover .lesson-title {
+    color: var(--accent);
+  }
+
+  .lesson-index {
+    color: var(--ink-muted);
+  }
+
+  .lesson-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .lesson-title {
+    font-family: var(--font-serif), serif;
+    font-size: 1.125rem;
+  }
+
+  .lesson-goal {
+    color: var(--ink-muted);
+  }
+
+  .lesson-side {
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .start {
+    margin-block-start: 1.5rem;
+  }
+
+  .btn-lesson {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 1.15rem;
+    background-color: var(--accent);
+    color: var(--accent-fg);
+    font-weight: 500;
+  }
+
+  .btn-lesson:hover {
+    opacity: 0.9;
+  }
+
+  .project-title {
+    margin: 0.75rem 0 0;
+    font-family: var(--font-serif), serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .project-scenario {
+    margin-block-start: 0.5rem;
+    color: var(--ink-secondary);
+    max-inline-size: 44rem;
+  }
+
+  .project-deliverable {
+    margin-block-start: 0.5rem;
+    color: var(--ink-muted);
+  }
+
+  .label {
+    margin-block: 1.25rem 0;
+    color: var(--ink-muted);
+  }
+
+  .criteria {
+    list-style: none;
+    margin: 0.4rem 0 0;
+    padding: 0;
+    max-inline-size: 44rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .criteria li {
+    padding-inline-start: 0.9rem;
+    position: relative;
+    font-size: var(--step-body);
+  }
+
+  .criteria li::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 0.5em;
+    inline-size: 6px;
+    block-size: 6px;
+    background-color: var(--accent);
+  }
+
+  .cert-line {
+    margin-block-start: var(--block-gap);
+  }
+
+  .back {
+    margin-block-start: var(--block-gap);
+  }
+
+  @media (max-width: 63.99rem) {
+    .course-head {
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+
+    .lesson-row {
+      grid-template-columns: 1.25rem minmax(0, 1fr);
+    }
+
+    .lesson-side {
+      grid-column: 2;
+    }
+  }
+</style>

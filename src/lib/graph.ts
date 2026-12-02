@@ -291,6 +291,11 @@ export function trackHref(locale: Locale, trackId: string): string {
   return locale === 'en' ? `/en/tracks/${trackId}` : `/tracks/${trackId}`;
 }
 
+/** A course page: a track module (a certification keeps its own URL). */
+export function courseHref(locale: Locale, courseId: string): string {
+  return locale === 'en' ? `/en/courses/${courseId}` : `/courses/${courseId}`;
+}
+
 export function certHref(locale: Locale, certId: string): string {
   return locale === 'en' ? `/en/certifications/${certId}` : `/certifications/${certId}`;
 }

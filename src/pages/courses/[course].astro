@@ -1,0 +1,31 @@
+---
+/**
+ * Course page for a track module. The certification course keeps its own URL;
+ * both render the same anatomy: contract, lessons, project, progress.
+ */
+import { loadSiteData, listLessonsByCourse } from '@/lib/content-loader';
+import CourseView from '@/views/CourseView.astro';
+
+export async function getStaticPaths() {
+  const data = await loadSiteData();
+  const lessonsByCourse = await listLessonsByCourse('pt');
+  const courses: string[] = [];
+
+  for (const { track } of data.trackRecords.values()) {
+    for (const tier of track.tiers) {
+      for (const module of tier.modules) {
+        courses.push(module.id);
+      }
+    }
+  }
+
+  return courses.map((course) => ({
+    params: { course },
+    props: { lessonCount: (lessonsByCourse.get(course) ?? []).length },
+  }));
+}
+
+const { course } = Astro.params;
+---
+
+<CourseView locale="pt" courseId={course ?? ''} />

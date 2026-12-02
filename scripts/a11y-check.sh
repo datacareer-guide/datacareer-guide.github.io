@@ -9,7 +9,7 @@
 set -euo pipefail
 
 PORT="${A11Y_PORT:-4399}"
-DEFAULT_PAGES=(/ /tracks/ /tracks/data-engineer/ /notes/ /notes/scd-type-2/ /lessons/de-101-databases-1/ /certifications/ /flashcards/ /privacy/ /contributing/ /en/)
+DEFAULT_PAGES=(/ /tracks/ /tracks/data-engineer/ /courses/de-101-databases/ /notes/ /notes/scd-type-2/ /lessons/de-101-databases-1/ /certifications/ /certifications/gcp-pde/ /flashcards/ /privacy/ /contributing/ /en/)
 PAGES=("${@:-}")
 [[ -z "${PAGES[0]:-}" ]] && PAGES=("${DEFAULT_PAGES[@]}")
 
