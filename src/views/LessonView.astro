@@ -306,7 +306,7 @@ const pageDescription = entry.data.goal;
       client:load
       lessonKey={slug}
       quizHref={step === 'content' && entry.data.quiz ? quizUrl : null}
-      nextHref={step === 'quiz' || !entry.data.quiz ? (next ? lessonHref(next.slug) : null) : null}
+      nextHref={next ? lessonHref(next.slug) : null}
       nextTitle={next ? next.entry.data.title : null}
       endHref={courseId ? coursePageHref(locale, courseId) : null}
       previousHref={step === 'quiz' ? lessonHref(slug) : previous ? lessonHref(previous.slug) : null}

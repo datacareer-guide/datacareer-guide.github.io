@@ -4,6 +4,7 @@
    * While the quiz is unanswered it points at the quiz; once the quiz is done it
    * becomes the way to the next lesson. Content scrolls behind it.
    */
+  import { primaryAction, showsRetake, type FooterState } from '@/lib/lesson-footer';
   import { studyState } from '@/lib/study-state.svelte';
   import type { Locale } from '@/lib/i18n';
 
@@ -41,6 +42,9 @@
   const done = $derived(
     initialDone === null ? studyState.getStatus(lessonKey) === 'done' : initialDone,
   );
+
+  const state = $derived<FooterState>({ done, variant, quizHref, nextHref, endHref });
+  const action = $derived(primaryAction(state));
 
   const copy = $derived(
     locale === 'en'
@@ -92,28 +96,21 @@
     </div>
 
     <div class="actions">
-      {#if done && quizHref}
+      {#if showsRetake(state)}
         <a class="secondary" href={quizHref}>{copy.review}</a>
       {/if}
 
-      {#if done}
-        {#if nextHref}
-          <a class="primary" href={nextHref}>
-            {copy.next}
-            <span class="next-title">{nextTitle}</span>
-          </a>
-        {:else if endHref}
-          <a class="primary" href={endHref}>{copy.finish}</a>
-        {/if}
-      {:else if quizHref}
-        <a class="primary" href={quizHref}>{copy.takeQuiz}</a>
-      {:else if variant === 'quiz'}
+      {#if action.kind === 'waiting'}
         <span class="waiting">{copy.answering}</span>
-      {:else if nextHref}
-        <a class="primary" href={nextHref}>
+      {:else if action.kind === 'takeQuiz'}
+        <a class="primary" href={action.href}>{copy.takeQuiz}</a>
+      {:else if action.kind === 'next'}
+        <a class="primary" href={action.href}>
           {copy.next}
           <span class="next-title">{nextTitle}</span>
         </a>
+      {:else if action.kind === 'end'}
+        <a class="primary" href={action.href}>{copy.finish}</a>
       {/if}
     </div>
   </div>
