@@ -1,0 +1,148 @@
+/**
+ * Content Layer collections for the Astro 7 data store.
+ *
+ * Note ids come from the file path relative to `src/content/notes`, so the
+ * locale is part of the id (`pt/scd-type-2`, `en/scd-type-2`) while the slug
+ * stays the wikilink key. Tracks, certifications and study material are YAML
+ * because they are structured data, not prose.
+ */
+
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+/** Every reader-facing string exists in both locales. */
+const localizedText = z.object({ pt: z.string(), en: z.string() });
+
+const reference = z.object({
+  title: z.string(),
+  url: z.string().url(),
+  kind: z.enum(['official-docs', 'book', 'article', 'video', 'repo']).default('official-docs'),
+});
+
+const notes = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/notes' }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string(),
+    level: z.enum(['101', '201', '301', 'meta']),
+    tags: z.array(z.string()).default([]),
+    status: z.enum(['published', 'draft']).default('published'),
+    updatedAt: z.coerce.date().optional(),
+    refs: z.array(reference).default([]),
+  }),
+});
+
+const tracks = defineCollection({
+  loader: glob({ pattern: '**/*.yaml', base: './src/content/tracks' }),
+  schema: z.object({
+    id: z.string(),
+    order: z.number().int().default(0),
+    title: localizedText,
+    subtitle: localizedText,
+    description: localizedText,
+    accent: z.enum(['accent', 'branch', 'cert']).default('accent'),
+    tiers: z.array(
+      z.object({
+        id: z.string(),
+        code: z.enum(['101', '201', '301', 'branch']),
+        title: localizedText,
+        modules: z.array(
+          z.object({
+            id: z.string(),
+            title: localizedText,
+            summary: localizedText,
+            notes: z.array(z.string()).default([]),
+            requires: z.array(z.string()).default([]),
+            project: z
+              .object({
+                title: localizedText,
+                summary: localizedText,
+              })
+              .optional(),
+            branchTag: localizedText.optional(),
+          }),
+        ),
+      }),
+    ),
+    branches: z
+      .array(
+        z.object({
+          fromTier: z.string(),
+          toTrack: z.string(),
+          label: localizedText,
+          description: localizedText,
+        }),
+      )
+      .default([]),
+    relatedCerts: z.array(z.string()).default([]),
+  }),
+});
+
+const certifications = defineCollection({
+  loader: glob({ pattern: '**/*.yaml', base: './src/content/certifications' }),
+  schema: z.object({
+    id: z.string(),
+    provider: z.enum(['gcp', 'aws', 'azure']),
+    code: z.string(),
+    title: localizedText,
+    summary: localizedText,
+    officialGuideUrl: z.string().url(),
+    status: z.enum(['active', 'planned']).default('active'),
+    domains: z.array(
+      z.object({
+        id: z.string(),
+        weight: z.string().optional(),
+        title: localizedText,
+        objectives: z.array(localizedText).default([]),
+        notes: z.array(z.string()).default([]),
+        officialDocs: z
+          .array(
+            z.object({
+              title: z.string(),
+              url: z.string().url(),
+            }),
+          )
+          .default([]),
+      }),
+    ),
+  }),
+});
+
+const study = defineCollection({
+  loader: glob({ pattern: '**/*.yaml', base: './src/content/study' }),
+  schema: z.object({
+    noteId: z.string().optional(),
+    certId: z.string().optional(),
+    flashcards: z
+      .array(
+        z.object({
+          id: z.string(),
+          front: localizedText,
+          back: localizedText,
+          difficulty: z.enum(['easy', 'medium', 'hard']).optional(),
+        }),
+      )
+      .default([]),
+    quiz: z
+      .array(
+        z.object({
+          id: z.string(),
+          question: localizedText,
+          options: z
+            .array(
+              z.object({
+                id: z.string(),
+                text: localizedText,
+              }),
+            )
+            .min(2),
+          answer: z.string(),
+          explanation: localizedText,
+        }),
+      )
+      .default([]),
+  }),
+});
+
+export const collections = { notes, tracks, certifications, study };
