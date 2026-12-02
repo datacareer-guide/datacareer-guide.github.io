@@ -5,6 +5,7 @@
    * writes the next one. Four explicit choices — never a silent system flip.
    */
   import { Check, Coffee, Moon, Snowflake, Sun } from '@lucide/svelte';
+  import { untrack } from 'svelte';
 
   import { t, type Locale, type TranslationKey } from '@/lib/i18n';
   import { cn } from '@/lib/utils';
@@ -26,10 +27,10 @@
     { value: 'nord', labelKey: 'theme.nord', icon: Snowflake },
   ];
 
-  let { locale }: { locale: Locale } = $props();
+  let { locale, initialExpanded = false }: { locale: Locale; /** Storybook/tests: open the mobile palette list on mount. */ initialExpanded?: boolean } = $props();
 
   let current = $state<ThemeName>('light');
-  let expanded = $state(false);
+  let expanded = $state(untrack(() => initialExpanded));
   let panelEl: HTMLDivElement | undefined = $state();
   let triggerEl: HTMLButtonElement | undefined = $state();
 

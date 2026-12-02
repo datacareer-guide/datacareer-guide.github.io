@@ -24,6 +24,7 @@
     flashcards = [],
     quiz = null,
     showNote = true,
+    initialTab = null,
     children,
   }: {
     locale: Locale;
@@ -31,6 +32,8 @@
     quiz?: StudyQuiz | null;
     /** A certification page has no note panel; the syllabus replaces it. */
     showNote?: boolean;
+    /** Storybook/tests: pick the tab that starts active. Defaults to the note (or flashcards when there is no note). */
+    initialTab?: TabValue | null;
     children?: Snippet;
   } = $props();
 
@@ -42,7 +45,9 @@
 
   const groupLabel = $derived(locale === 'en' ? 'Study material' : 'Material de estudo');
 
-  let active = $state<TabValue>(untrack(() => showNote) ? 'note' : 'flashcards');
+  let active = $state<TabValue>(
+    untrack(() => initialTab) ?? (untrack(() => showNote) ? 'note' : 'flashcards'),
+  );
   let tabEls: HTMLButtonElement[] = [];
 
   function onTabKeydown(event: KeyboardEvent, index: number): void {

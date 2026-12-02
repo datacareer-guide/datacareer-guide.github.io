@@ -6,6 +6,7 @@
    */
   import Button from '@/components/ui/Button.svelte';
   import Dialog from '@/components/ui/Dialog.svelte';
+  import { untrack } from 'svelte';
   import {
     applyConsent,
     loadGtmOnce,
@@ -15,10 +16,10 @@
   } from '@/lib/analytics';
   import { getLocalizedPath, t, type Locale } from '@/lib/i18n';
 
-  let { locale }: { locale: Locale } = $props();
+  let { locale, initialUndecided = null }: { locale: Locale; /** Storybook/tests: force the banner's first-appearance state, skipping the stored choice. */ initialUndecided?: boolean | null } = $props();
 
   /** Server renders the banner hidden; the stored choice decides after mount. */
-  let undecided = $state(false);
+  let undecided = $state(untrack(() => initialUndecided) ?? false);
   let settingsOpen = $state(false);
   let analytics = $state(false);
   let targeting = $state(false);
@@ -43,6 +44,12 @@
   }
 
   $effect(() => {
+    if (initialUndecided !== null) {
+      analytics = false;
+      targeting = false;
+      undecided = initialUndecided;
+      return;
+    }
     const stored = readStoredConsent();
     if (stored === null) {
       analytics = false;

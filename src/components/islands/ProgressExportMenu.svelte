@@ -5,15 +5,16 @@
    * rather than implying a sync that does not exist.
    */
   import { Copy, Download, ListChecks, RotateCcw, Upload } from '@lucide/svelte';
+  import { untrack } from 'svelte';
 
   import Button from '@/components/ui/Button.svelte';
   import Dialog from '@/components/ui/Dialog.svelte';
   import { t, type Locale } from '@/lib/i18n';
   import { studyState } from '@/lib/study-state.svelte';
 
-  let { locale }: { locale: Locale } = $props();
+  let { locale, initialOpen = false }: { locale: Locale; /** Storybook/tests: open the panel on mount instead of waiting for a click. */ initialOpen?: boolean } = $props();
 
-  let open = $state(false);
+  let open = $state(untrack(() => initialOpen));
   let importText = $state('');
   let confirmingReset = $state(false);
   let feedback = $state<{ kind: 'ok' | 'error'; message: string } | null>(null);

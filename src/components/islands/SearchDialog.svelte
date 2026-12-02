@@ -6,6 +6,7 @@
    */
   import SearchTrigger from '@/components/ds/SearchTrigger.svelte';
   import Dialog from '@/components/ui/Dialog.svelte';
+  import { untrack } from 'svelte';
   import { t, type Locale } from '@/lib/i18n';
 
   interface PagefindRecord {
@@ -35,9 +36,9 @@
   const MAX_CANDIDATES = 40;
   const DEBOUNCE_MS = 160;
 
-  let { locale }: { locale: Locale } = $props();
+  let { locale, initialOpen = false }: { locale: Locale; /** Storybook/tests: open the dialog on mount instead of waiting for the shortcut. */ initialOpen?: boolean } = $props();
 
-  let open = $state(false);
+  let open = $state(untrack(() => initialOpen));
   let query = $state('');
   let hits = $state<SearchHit[]>([]);
   let searching = $state(false);
