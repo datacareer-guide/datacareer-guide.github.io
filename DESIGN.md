@@ -14,6 +14,54 @@ and what they must never look like. Product scope and file layout live elsewhere
 
 ---
 
+## 0. Brand
+
+Decided on 2026-12-02, from four prototyped directions (`src/pages/prototype/brand.astro`,
+`?variant=A…E`). The name, the mark and the descriptor are settled; the ground is still the paper in
+§1.1 and the rebrand lands as one change.
+
+### 0.1 Name and descriptor
+
+| Piece | Form | Rule |
+| --- | --- | --- |
+| Name | **Linhagem** | Never translated, never plural, never with an article. |
+| Descriptor | `carreira em dados` | Sentence case, set beside the name in supporting text. Never inside the mark or the favicon. |
+| Signature | `Linhagem, carreira em dados` | A comma, never a hyphen or a bar. Footer, social card, README. |
+| Page title (PT) | `Trilhas · Linhagem, carreira em dados` | Page first, brand second: what the reader searched comes first. The home uses the long form, `Linhagem — guia de carreira em dados`. |
+| Signature (EN) | `Linhagem, data careers` | The descriptor is translated, the name is not. |
+| Domain | undecided | It is text in the manual, not part of the mark. |
+
+### 0.2 The mark
+
+Two tributaries enter from the left, bend 45° inward and meet at a stem that ends in one filled wine
+node. It is the prerequisite graph at its smallest: two paths converging on one verified stop. No
+letters, no enclosure, no second shape.
+
+- Drawn on a 32 × 32 grid. Strokes `2.75u`, origin nodes `r 1.75`, terminal node `r 3.4`.
+- Below 20 px the stroke thickens to `3.5u` and the terminal node to `r 3.7`, otherwise the two
+tributaries fuse into a single arrow in a browser tab.
+- Clearspace: 8u (25% of the side) on every side. Minimum size 16 px; below that use nothing.
+- Square corners, always. The mark is never rounded, never in a circle, never in a pill.
+- Polarity: ink `#17150f` with the wine `#a51c30` node on light grounds; bone `#ebe9e5` with
+  `#c8465a` on the ink ground. One colour mono, one reversed mono.
+
+### 0.3 Lockup
+
+Mark at the left, `1.35em` tall, wordmark in the display serif on the baseline, `0.6em` apart. The
+descriptor, when it appears, sits under the wordmark in Jost at `small`. The wordmark is always set
+in the serif, in sentence case, with tracking `-0.02em`.
+
+### 0.4 Never
+
+- Never set the name in the mark's place, and never add a letter, a dot or a second colour to it.
+- Never rotate, stretch, outline, gradient-fill or shadow the mark; never place it on a photograph
+  without the ink plate behind it.
+- Never reintroduce the retired `DC` monogram in navy, in a rounded square, or in a tab.
+- Never write `Linhagem Guide`, `Linhagem.guide` in running text, or `guia de dados` as if it were
+  the brand.
+
+---
+
 ## 1. Foundations
 
 ### 1.1 Colour
@@ -36,10 +84,14 @@ A dark variant is deferred until the components exist. The PoC `poc/manual` inve
 
 Two faces, decided once:
 
-- **Display and figures:** `'Iowan Old Style', 'Palatino Linotype', Georgia, serif`. Headlines,
-  module titles, figure captions (italic), the footer mark.
+- **Display and figures:** `'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif`
+  (self-hosted via `@fontsource/newsreader`, weights 400/400-italic/600). Headlines, module titles,
+  figure captions (italic), the wordmark. The system serif stays in the stack only as a fallback: the
+  face is shipped, not assumed, because a display serif that resolves differently per operating
+  system is not a brand.
 - **Interface and body:** `Jost` (self-hosted via `@fontsource/jost`). Navigation, labels, running
   text, buttons, numbers.
+- **Code only:** `IBM Plex Mono`, inside `<pre>` / `<code>` and nowhere else.
 
 Scale (five steps, no more):
 
@@ -149,6 +201,11 @@ One component serves a lesson and a note's study material.
 ## 7. Current status
 
 - Chosen direction: **B · Manual** (2026-12-02), in production on every page.
+- Brand recorded in §0 (2026-12-02): name **Linhagem**, descriptor `carreira em dados`, the
+  confluence mark, Newsreader as the shipped display serif.
+- Rebrand not yet applied to the site: the name in titles and body copy, `public/favicon.svg`, the
+  social card, and the ground moving from paper to bone. The prototype measures 0 FAIL at 1440, 768
+  and 390 (`src/pages/prototype/brand.astro?variant=E`).
 - Course model recorded in `docs/adr/0001-course-and-lesson.md`: a module is a course, the lesson is
   the unit of study, a note is a reference entry.
 - Components with states in Storybook: `Plate`, `SearchTrigger`, `LessonSidebar`.
