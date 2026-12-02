@@ -4,6 +4,9 @@
 @import '@fontsource/jost/500.css';
 @import '@fontsource/jost/600.css';
 @import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/newsreader/400.css';
+@import '@fontsource/newsreader/400-italic.css';
+@import '@fontsource/newsreader/600.css';
 
 @import './themes.css';
 
@@ -53,7 +56,7 @@
 
   /* Two faces, decided once: serif for display and figures, Jost for the rest. */
   --font-sans: 'Jost', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  --font-serif: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Square corners; the plate and the stop are the only round things. */
