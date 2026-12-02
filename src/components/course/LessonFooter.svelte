@@ -13,6 +13,8 @@
     quizHref: string | null;
     nextHref: string | null;
     nextTitle: string | null;
+    /** Where the last lesson sends the reader: the course page. */
+    endHref?: string | null;
     previousHref: string | null;
     /** The site footer's links ride in the same bar, so nothing is missing. */
     links: { label: string; href: string; external?: boolean }[];
@@ -28,6 +30,7 @@
     quizHref,
     nextHref,
     nextTitle,
+    endHref = null,
     previousHref,
     links,
     locale,
@@ -46,7 +49,7 @@
           takeQuiz: 'Take the quiz',
           review: 'Retake the quiz',
           next: 'Next lesson',
-          finish: 'End of the course',
+          finish: 'Go to the course',
           cookies: 'Cookies',
           answering: 'Answer every question to finish',
           backToLesson: 'Back to the lesson',
@@ -56,7 +59,7 @@
           takeQuiz: 'Responder o quiz',
           review: 'Refazer o quiz',
           next: 'Próxima lição',
-          finish: 'Fim do curso',
+          finish: 'Ir para o curso',
           cookies: 'Cookies',
           answering: 'Responda todas para concluir',
           backToLesson: 'Voltar para a lição',
@@ -99,8 +102,8 @@
             {copy.next}
             <span class="next-title">{nextTitle}</span>
           </a>
-        {:else}
-          <a class="primary" href="#dcg-course-end">{copy.finish}</a>
+        {:else if endHref}
+          <a class="primary" href={endHref}>{copy.finish}</a>
         {/if}
       {:else if quizHref}
         <a class="primary" href={quizHref}>{copy.takeQuiz}</a>

@@ -18,7 +18,7 @@ import {
   listLessonsByCourse,
   loadSiteData,
 } from '@/lib/content-loader';
-import { certHref, trackHref } from '@/lib/graph';
+import { certHref, courseHref as coursePageHref, trackHref } from '@/lib/graph';
 import { getLocalizedPath, pickLocalized, t, type Locale } from '@/lib/i18n';
 
 interface Props {
@@ -308,6 +308,7 @@ const pageDescription = entry.data.goal;
       quizHref={step === 'content' && entry.data.quiz ? quizUrl : null}
       nextHref={step === 'quiz' || !entry.data.quiz ? (next ? lessonHref(next.slug) : null) : null}
       nextTitle={next ? next.entry.data.title : null}
+      endHref={courseId ? coursePageHref(locale, courseId) : null}
       previousHref={step === 'quiz' ? lessonHref(slug) : previous ? lessonHref(previous.slug) : null}
       variant={step}
       links={footerLinks}

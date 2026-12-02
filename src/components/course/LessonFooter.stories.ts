@@ -10,6 +10,7 @@ const meta = {
     nextHref: '/lessons/demo-module-2',
     nextTitle: 'Chave de negócio e MERGE',
     previousHref: null,
+    endHref: '/courses/demo-module',
     links: [
       { label: 'MIT License', href: 'https://github.com/datacareer-guide/datacareer-guide.github.io/blob/main/LICENSE', external: true },
       { label: 'Contribuir', href: '/contributing' },
