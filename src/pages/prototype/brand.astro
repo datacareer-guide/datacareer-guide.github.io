@@ -1,0 +1,39 @@
+---
+// Four structurally distinct brand guide & logo variants (2 Direction B Manual + 2 open territories), switchable via ?variant= on /prototype/brand.
+import '@/styles/global.css';
+
+import BrandPrototypeHost from '@/components/prototype/brand/BrandPrototypeHost.svelte';
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Protótipo de Guia de Marca e Logo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Stack+Sans+Headline:wght@300;500;600&family=Stack+Sans+Text:wght@400;500;600&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap"
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      (() => {
+        const v = new URLSearchParams(location.search).get('variant')?.trim().toUpperCase();
+        const bg = v === 'C' ? '#dedad3' : v === 'D' ? '#eeecea' : v === 'E' ? '#ebe9e5' : '#f6f1e7';
+        document.documentElement.style.backgroundColor = bg;
+      })();
+    </script>
+    <style is:global>
+      html,
+      body {
+        background-color: transparent;
+      }
+    </style>
+  </head>
+  <body data-pagefind-ignore>
+    <BrandPrototypeHost client:load />
+  </body>
+</html>
