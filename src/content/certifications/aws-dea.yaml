@@ -2,95 +2,119 @@ id: aws-dea
 provider: aws
 code: DEA-C01
 title:
-  pt: AWS Certified Data Engineer – Associate
-  en: AWS Certified Data Engineer – Associate
+  pt: AWS Certified Data Engineer — Associate
+  en: AWS Certified Data Engineer — Associate
 summary:
   pt: >-
-    A certificação de dados da AWS no nível associate: Glue, EMR, Kinesis, Redshift e Lake
-    Formation aparecem sempre amarrados a uma decisão de ingestão, armazenamento ou segurança.
-    Catálogo planejado — o material de estudo já está mapeado nas notas compartilhadas.
+    Prova de implementação: ingerir e transformar dados, escolher o armazenamento, operar e monitorar
+    pipelines e aplicar autenticação, autorização e governança. É engenharia aplicada em serviços AWS,
+    não desenho de arquitetura no vácuo.
   en: >-
-    AWS's data certification at associate level: Glue, EMR, Kinesis, Redshift and Lake Formation
-    always appear tied to an ingestion, storage or security decision. Catalogue entry is planned —
-    the study material is already mapped onto the shared notes.
-officialGuideUrl: https://aws.amazon.com/certification/certified-data-engineer-associate/
-status: planned
+    An implementation exam: ingest and transform data, choose the store, operate and monitor
+    pipelines, and apply authentication, authorization and governance. It is applied engineering on
+    AWS services, not architecture on a whiteboard.
+officialGuideUrl: https://d1.awsstatic.com/training-and-certification/docs-data-engineer-associate/AWS-Certified-Data-Engineer-Associate_Exam-Guide.pdf
+certificationUrl: https://aws.amazon.com/certification/certified-data-engineer-associate/
+registrationUrl: https://www.aws.training/certification
+sampleQuestionsUrl: https://skillbuilder.aws/category/exam-prep/data-engineer-associate-DEA-C01
+status: active
+exam:
+  length: 130 min
+  price: USD 150
+  format: 65 questions, multiple choice and multiple response
+  validity: 3 years
+  languages: English, Japanese, Korean, Simplified Chinese
 domains:
+  # Domains, weights and task statements transcribed from the official exam guide
+  # (19 pages, fetched 2026-12-02): AWS-Certified-Data-Engineer-Associate_Exam-Guide.pdf
   - id: dea-ingestion
-    weight: '~34%'
+    weight: '34%'
     title:
       pt: Ingestão e transformação de dados
-      en: Data ingestion and transformation
+      en: Data Ingestion and Transformation
     objectives:
-      - pt: Escolher entre Glue, EMR e Kinesis para uma carga batch ou streaming.
-        en: Choose between Glue, EMR and Kinesis for a batch or streaming load.
-      - pt: Implementar transformações idempotentes e reprocessáveis.
-        en: Implement idempotent, replayable transformations.
-      - pt: Tratar dados semiestruturados com formatos colunares e catálogo.
-        en: Handle semi-structured data with columnar formats and a catalog.
-    notes:
-      - etl-vs-elt
-      - incremental-load
+      - pt: Executar a ingestão de dados.
+        en: Perform data ingestion.
+      - pt: Transformar e processar dados.
+        en: Transform and process data.
+      - pt: Orquestrar pipelines de dados.
+        en: Orchestrate data pipelines.
+      - pt: Aplicar conceitos de programação.
+        en: Apply programming concepts.
+    notes: []
     officialDocs:
       - title: AWS Glue documentation
         url: https://docs.aws.amazon.com/glue/
-      - title: Amazon Kinesis Data Streams documentation
-        url: https://docs.aws.amazon.com/streams/latest/dev/introduction.html
+      - title: Amazon EMR documentation
+        url: https://docs.aws.amazon.com/emr/
+      - title: Amazon MWAA documentation
+        url: https://docs.aws.amazon.com/mwaa/
+
   - id: dea-store
-    weight: '~26%'
+    weight: '26%'
     title:
-      pt: Gerenciamento de armazenamento de dados
-      en: Data store management
+      pt: Gestão do armazenamento de dados
+      en: Data Store Management
     objectives:
-      - pt: Modelar em Redshift com chaves de distribuição e ordenação adequadas.
-        en: Model in Redshift with appropriate distribution and sort keys.
-      - pt: Organizar o data lake em camadas brutas, refinadas e de consumo.
-        en: Organize the data lake into raw, refined and consumption layers.
-      - pt: Aplicar ciclo de vida e compactação de arquivos no S3.
-        en: Apply lifecycle policies and file compaction on S3.
-    notes:
-      - databases-oltp-olap
-      - dimensional-modeling
+      - pt: Escolher um armazenamento de dados.
+        en: Choose a data store.
+      - pt: Entender sistemas de catálogo de dados.
+        en: Understand data cataloging systems.
+      - pt: Gerenciar o ciclo de vida dos dados.
+        en: Manage the lifecycle of data.
+      - pt: Desenhar modelos de dados e evolução de schema.
+        en: Design data models and schema evolution.
+    notes: []
     officialDocs:
-      - title: Amazon Redshift documentation
-        url: https://docs.aws.amazon.com/redshift/
       - title: Amazon S3 documentation
         url: https://docs.aws.amazon.com/s3/
+      - title: Amazon Redshift documentation
+        url: https://docs.aws.amazon.com/redshift/
+      - title: AWS Glue Data Catalog
+        url: https://docs.aws.amazon.com/glue/
+
   - id: dea-operations
-    weight: '~22%'
+    weight: '22%'
     title:
       pt: Operações e suporte de dados
-      en: Data operations and support
+      en: Data Operations and Support
     objectives:
-      - pt: Orquestrar com Step Functions e agendar com EventBridge.
-        en: Orchestrate with Step Functions and schedule with EventBridge.
-      - pt: Monitorar pipelines e responder a falhas com retry e alarmes.
-        en: Monitor pipelines and respond to failures with retries and alarms.
-      - pt: Automatizar a infraestrutura com IaC.
-        en: Automate infrastructure with IaC.
-    notes:
-      - incremental-load
+      - pt: Automatizar o processamento com serviços AWS.
+        en: Automate data processing by using AWS services.
+      - pt: Analisar dados com serviços AWS.
+        en: Analyze data by using AWS services.
+      - pt: Manter e monitorar pipelines.
+        en: Maintain and monitor data pipelines.
+      - pt: Garantir a qualidade dos dados.
+        en: Ensure data quality.
+    notes: []
     officialDocs:
-      - title: AWS Step Functions documentation
-        url: https://docs.aws.amazon.com/step-functions/
       - title: Amazon CloudWatch documentation
         url: https://docs.aws.amazon.com/cloudwatch/
+      - title: AWS Step Functions documentation
+        url: https://docs.aws.amazon.com/step-functions/
+
   - id: dea-security
-    weight: '~18%'
+    weight: '18%'
     title:
       pt: Segurança e governança de dados
-      en: Data security and governance
+      en: Data Security and Governance
     objectives:
-      - pt: Aplicar controle de acesso no nível de tabela e coluna com Lake Formation.
-        en: Apply table- and column-level access control with Lake Formation.
-      - pt: Criptografar dados em repouso e em trânsito com KMS.
-        en: Encrypt data at rest and in transit with KMS.
-      - pt: Classificar PII e definir retenção e auditoria.
-        en: Classify PII and define retention and auditing.
-    notes:
-      - dimensional-modeling
+      - pt: Aplicar mecanismos de autenticação.
+        en: Apply authentication mechanisms.
+      - pt: Aplicar mecanismos de autorização.
+        en: Apply authorization mechanisms.
+      - pt: Garantir criptografia e mascaramento de dados.
+        en: Ensure data encryption and masking.
+      - pt: Preparar logs para auditoria.
+        en: Prepare logs for audit.
+      - pt: Entender privacidade e governança de dados.
+        en: Understand data privacy and governance.
+    notes: []
     officialDocs:
-      - title: AWS Lake Formation documentation
-        url: https://docs.aws.amazon.com/lake-formation/
+      - title: AWS Identity and Access Management documentation
+        url: https://docs.aws.amazon.com/iam/
       - title: AWS Key Management Service documentation
         url: https://docs.aws.amazon.com/kms/
+      - title: AWS CloudTrail documentation
+        url: https://docs.aws.amazon.com/cloudtrail/
