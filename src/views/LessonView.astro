@@ -10,6 +10,7 @@ import { render } from 'astro:content';
 import LessonSidebar from '@/components/islands/LessonSidebar.svelte';
 import CourseEnd from '@/components/course/CourseEnd.svelte';
 import LessonFooter from '@/components/course/LessonFooter.svelte';
+import Quiz from '@/components/quiz/Quiz.svelte';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import {
   getCourse,
@@ -23,9 +24,11 @@ import { getLocalizedPath, pickLocalized, t, type Locale } from '@/lib/i18n';
 interface Props {
   locale: Locale;
   slug: string;
+  /** Which step of the lesson the shell holds: the teaching text or its quiz. */
+  step?: 'content' | 'quiz';
 }
 
-const { locale, slug } = Astro.props;
+const { locale, slug, step = 'content' } = Astro.props;
 const isEn = locale === 'en';
 
 const lessonHref = (targetSlug: string): string =>
@@ -160,6 +163,8 @@ const copy = isEn
       certifications: 'Certifications',
       minutes: 'min',
       sources: 'Sources',
+      quiz: 'Quiz',
+      noQuiz: 'This lesson has no quiz.',
       prevNext: 'Lessons in this course',
       previous: 'Previous',
       next: 'Next',
@@ -170,6 +175,8 @@ const copy = isEn
       certifications: 'Certificações',
       minutes: 'min',
       sources: 'Fontes',
+      quiz: 'Quiz',
+      noQuiz: 'Esta lição não tem quiz.',
       prevNext: 'Lições deste curso',
       previous: 'Anterior',
       next: 'Próxima',
@@ -245,12 +252,20 @@ const pageDescription = entry.data.goal;
           </p>
         </header>
 
-        <section class="lesson-body note-prose" aria-label={entry.data.title}>
-          <Content />
-        </section>
+        {step === 'quiz' ? (
+          entry.data.quiz ? (
+            <Quiz client:load locale={locale} title={copy.quiz} quiz={entry.data.quiz} completionKey={slug} autostart />
+          ) : (
+            <p class="t-small">{copy.noQuiz}</p>
+          )
+        ) : (
+          <section class="lesson-body note-prose" aria-label={entry.data.title}>
+            <Content />
+          </section>
+        )}
 
         {
-          entry.data.refs.length > 0 && (
+          step === 'content' && entry.data.refs.length > 0 && (
             <section class="lesson-sources" aria-labelledby="dcg-lesson-sources">
               <h2 id="dcg-lesson-sources" class="t-head">{copy.sources}</h2>
               <ul>
@@ -267,7 +282,7 @@ const pageDescription = entry.data.goal;
           )
         }
 
-        {next === undefined && (
+        {step === 'content' && next === undefined && (
           <CourseEnd client:visible data={courseEndData} locale={locale} />
         )}
       </article>
@@ -290,10 +305,11 @@ const pageDescription = entry.data.goal;
     <LessonFooter
       client:load
       lessonKey={slug}
-      quizHref={entry.data.quiz ? quizUrl : null}
-      nextHref={next ? lessonHref(next.slug) : null}
+      quizHref={step === 'content' && entry.data.quiz ? quizUrl : null}
+      nextHref={step === 'quiz' || !entry.data.quiz ? (next ? lessonHref(next.slug) : null) : null}
       nextTitle={next ? next.entry.data.title : null}
-      previousHref={previous ? lessonHref(previous.slug) : null}
+      previousHref={step === 'quiz' ? lessonHref(slug) : previous ? lessonHref(previous.slug) : null}
+      variant={step}
       links={footerLinks}
       locale={locale}
     />

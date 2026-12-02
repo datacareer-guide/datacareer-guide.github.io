@@ -3,7 +3,7 @@
 import type { GetStaticPaths } from 'astro';
 
 import { listLessons } from '@/lib/content-loader';
-import LessonQuizView from '@/views/LessonQuizView.astro';
+import LessonView from "@/views/LessonView.astro";
 
 export const getStaticPaths = (async () => {
   const lessons = await listLessons('pt');
@@ -15,4 +15,4 @@ export const getStaticPaths = (async () => {
 const slug = Astro.params.lesson ?? '';
 ---
 
-<LessonQuizView locale="pt" slug={slug} />
+<LessonView locale="pt" slug={slug} step="quiz" />
