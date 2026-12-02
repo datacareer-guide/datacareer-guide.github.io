@@ -109,9 +109,6 @@
         },
   );
 
-  function toggleLesson(slug: string, done: boolean): void {
-    studyState.setStatus(slug, done ? 'done' : 'todo');
-  }
 </script>
 
 <aside class="sidebar" aria-labelledby="dcg-sidebar-title">
@@ -151,14 +148,8 @@
       {#each lessons as lesson, index (lesson.slug)}
         {@const done = isDone(lesson.slug)}
         <li class="lesson" class:done class:current={lesson.slug === currentSlug}>
-          <input
-            id={`lesson-${lesson.slug}`}
-            type="checkbox"
-            checked={done}
-            disabled={lesson.ready === false}
-            onchange={(event) => toggleLesson(lesson.slug, event.currentTarget.checked)}
-          />
-          <label for={`lesson-${lesson.slug}`}>
+          <span class="check" class:on={done} aria-hidden="true">{done ? '✓' : ''}</span>
+          <span class="lesson-label">
             <span class="lesson-index t-small tabular-nums">{index + 1}</span>
             <span class="lesson-body" class:not-ready={lesson.ready === false}>
               {#if lesson.ready === false}
@@ -174,7 +165,7 @@
                 <span class="lesson-minutes t-small tabular-nums">{lesson.minutes} {copy.min}</span>
               {/if}
             </span>
-          </label>
+          </span>
         </li>
       {/each}
     </ol>
@@ -296,14 +287,26 @@
     padding-block: 0.3rem;
   }
 
-  .lesson input {
+  .lesson .check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     inline-size: 1rem;
     block-size: 1rem;
-    margin-block-start: 0.18rem;
-    accent-color: var(--accent);
+    margin-block-start: 0.2rem;
+    border: 1.5px solid var(--ink-muted);
+    border-radius: 50%;
+    font-size: 0.65rem;
+    line-height: 1;
+    color: var(--bg);
   }
 
-  .lesson label {
+  .lesson .check.on {
+    background-color: var(--status-done);
+    border-color: var(--status-done);
+  }
+
+  .lesson .lesson-label {
     display: grid;
     grid-template-columns: 1.35rem minmax(0, 1fr);
     gap: 0.35rem;

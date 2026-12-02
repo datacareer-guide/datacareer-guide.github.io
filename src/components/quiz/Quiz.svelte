@@ -10,6 +10,8 @@
    */
   import { untrack } from 'svelte';
 
+  import { studyState } from '@/lib/study-state.svelte';
+
   import { pickLocalized, type Locale } from '@/lib/i18n';
 
   export type QuizQuestionType = 'single' | 'multiple';
@@ -57,6 +59,12 @@
     timeLimitMinutes?: number | null;
     /** Start answering straight away, for a dedicated run route. */
     autostart?: boolean;
+    /**
+     * Store key to mark done once every question is answered. The quiz is the
+     * only thing that can complete a lesson, so this is not a callback a page
+     * supplies by hand.
+     */
+    completionKey?: string | null;
   }
 
   let {
@@ -68,6 +76,7 @@
     initialIndex = 0,
     timeLimitMinutes = null,
     autostart = false,
+    completionKey = null,
   }: Props = $props();
 
   type Phase = 'intro' | 'answering' | 'result' | 'review';
@@ -76,7 +85,7 @@
     locale === 'en'
       ? {
           title: title ?? 'Quiz',
-          intro: (n: number) => `${n} questions. You see the answers at the end.`,
+          intro: (n: number) => (n === 1 ? '1 question.' : `${n} questions.`),
           start: 'Start',
           question: (n: number, m: number) => `Question ${n} of ${m}`,
           hintSingle: 'One answer.',
@@ -97,7 +106,7 @@
         }
       : {
           title: title ?? 'Quiz',
-          intro: (n: number) => `${n} perguntas. As respostas aparecem no fim.`,
+          intro: (n: number) => (n === 1 ? '1 pergunta.' : `${n} perguntas.`),
           start: 'Começar',
           question: (n: number, m: number) => `Pergunta ${n} de ${m}`,
           hintSingle: 'Uma resposta.',
@@ -174,7 +183,7 @@
   $effect(() => {
     if (phase !== 'answering' || remaining === null) return;
     if (remaining <= 0) {
-      phase = 'result';
+      finish();
       return;
     }
     const timer = setTimeout(() => {
@@ -207,7 +216,15 @@
       index += 1;
       return;
     }
+    finish();
+  }
+
+  /** The run is only complete when every question has an answer. */
+  function finish(): void {
     phase = 'result';
+    if (completionKey && questions.every((item) => (picked[item.id] ?? []).length > 0)) {
+      studyState.setStatus(completionKey, 'done');
+    }
   }
 
   function optionState(item: QuizQuestion, optionId: string): 'idle' | 'chosen' | 'right' | 'wrong' {

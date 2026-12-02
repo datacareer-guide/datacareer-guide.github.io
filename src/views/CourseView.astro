@@ -57,6 +57,12 @@ const lessons = courseLessons.map((item, index) => ({
 
 const readyLessons = lessons.filter((lesson) => lesson.ready);
 
+const totalMinutes = courseLessons.reduce((sum, item) => sum + item.entry.data.minutes, 0);
+const totalTime =
+  totalMinutes >= 60
+    ? `${Math.floor(totalMinutes / 60)} h${totalMinutes % 60 ? ` ${totalMinutes % 60} min` : ''}`
+    : `${totalMinutes} min`;
+
 const requires = (module.requires ?? []).map((id) => {
   for (const tierEntry of track.tiers) {
     const found = tierEntry.modules.find((candidate) => candidate.id === id);
@@ -119,13 +125,14 @@ const copy = isEn
       tracks: 'Tracks',
       course: 'Course',
       lessons: 'Lessons',
+      time: 'Estimated time',
       minutes: 'min',
       quiz: 'quiz',
       noQuiz: 'No quiz',
       lessonLabel: 'Lesson',
       openLesson: 'Open lesson',
       start: 'Start the first lesson',
-      outcome: 'What you can do at the end',
+      outcome: 'By the end',
       outcomeLabel: 'Outcome',
       requires: 'Needs first',
       none: 'None',
@@ -142,13 +149,14 @@ const copy = isEn
       tracks: 'Trilhas',
       course: 'Curso',
       lessons: 'Lições',
+      time: 'Tempo estimado',
       minutes: 'min',
       quiz: 'quiz',
       noQuiz: 'Sem quiz',
       lessonLabel: 'Lição',
       openLesson: 'Abrir a lição',
       start: 'Começar pela primeira lição',
-      outcome: 'O que você sabe fazer no fim',
+      outcome: 'Ao terminar',
       outcomeLabel: 'Resultado',
       requires: 'Exige antes',
       none: 'Nenhum',
@@ -187,7 +195,11 @@ const courseUrl = courseHref(locale, courseId);
           </div>
           <div>
             <dt>{copy.lessons}</dt>
-            <dd class="tabular-nums">{readyLessons.length} / {lessons.length}</dd>
+            <dd class="tabular-nums">{lessons.length}</dd>
+          </div>
+          <div>
+            <dt>{copy.time}</dt>
+            <dd class="tabular-nums">{totalTime}</dd>
           </div>
         </dl>
       </div>

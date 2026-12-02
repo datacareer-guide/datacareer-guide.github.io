@@ -9,6 +9,7 @@ import { render } from 'astro:content';
 
 import LessonSidebar from '@/components/islands/LessonSidebar.svelte';
 import CourseEnd from '@/components/course/CourseEnd.svelte';
+import NextLessonLink from '@/components/course/NextLessonLink.svelte';
 import Quiz from '@/components/quiz/Quiz.svelte';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import {
@@ -237,7 +238,12 @@ const pageDescription = entry.data.goal;
           <Content />
         </section>
 
-        <Quiz client:visible quiz={entry.data.quiz} locale={locale} />
+        <Quiz
+          client:visible
+          quiz={entry.data.quiz}
+          locale={locale}
+          completionKey={slug}
+        />
 
         {
           entry.data.refs.length > 0 && (
@@ -271,11 +277,14 @@ const pageDescription = entry.data.goal;
               )}
 
               {next !== undefined ? (
-                <a class="lesson-nav-link lesson-nav-next" href={lessonHref(next.slug)}>
-                  <span class="lesson-nav-label">{copy.next}</span>
-                  <span class="lesson-nav-title">{next.entry.data.title}</span>
-                  <span aria-hidden="true">→</span>
-                </a>
+                <NextLessonLink
+                  client:load
+                  href={lessonHref(next.slug)}
+                  title={next.entry.data.title}
+                  lessonKey={slug}
+                  gated={entry.data.quiz !== undefined && entry.data.quiz !== null}
+                  locale={locale}
+                />
               ) : (
                 <span aria-hidden="true"></span>
               )}

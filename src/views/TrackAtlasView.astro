@@ -111,6 +111,8 @@ const entryIndex = track.tiers.findIndex((tier) =>
 const entryStop = plateRails[Math.max(entryIndex, 0)]?.stops.at(-1);
 const entryModule = allModules.find((module) => (module.notes ?? []).length > 0) ?? allModules[0];
 
+const plateStopCount = plateRails.reduce((count, rail) => count + rail.stops.length, 0);
+
 const plateFocus = entryStop
   ? { x: entryStop.x, y: entryStop.y, label: pickLocalized(entryModule.title, locale) }
   : null;
@@ -135,6 +137,8 @@ const copy = isEn
       tracks: 'Tracks',
       plate: 'The tiers of this track. Each stop is a module. The filled stop is where a note already exists.',
       modules: 'modules',
+      moduleSingular: 'module',
+      noteSingular: 'note',
       notes: 'notes',
       documented: 'with a written outcome',
       requires: 'Prerequisites',
@@ -142,8 +146,9 @@ const copy = isEn
       note: 'Study note',
       noNote: 'None yet',
       lessons: 'Lessons',
+      noneWritten: 'None yet',
       pending: 'Outcome',
-      deliverable: 'What you produce',
+      deliverable: 'Deliverable',
       effort: 'Time budget',
       branch: 'Branch',
       certs: 'Related certifications',
@@ -154,6 +159,8 @@ const copy = isEn
       tracks: 'Trilhas',
       plate: 'Os níveis desta trilha. Cada parada é um módulo. A parada preenchida é onde já existe nota.',
       modules: 'módulos',
+      moduleSingular: 'módulo',
+      noteSingular: 'nota',
       notes: 'notas',
       documented: 'com resultado escrito',
       requires: 'Pré-requisitos',
@@ -161,8 +168,9 @@ const copy = isEn
       note: 'Nota de estudo',
       noNote: 'Nenhuma ainda',
       lessons: 'Lições',
+      noneWritten: 'Nenhuma ainda',
       pending: 'Resultado',
-      deliverable: 'O que você entrega',
+      deliverable: 'Entrega',
       effort: 'Tempo estimado',
       branch: 'Ramo',
       certs: 'Certificações ligadas',
@@ -193,10 +201,12 @@ const otherTracks = [...data.trackRecords.values()].filter(
         <h1 class="t-display">{trackTitle}</h1>
         {subtitle && <p class="track-subtitle">{subtitle}</p>}
         <p class="t-small track-counts tabular-nums">
-          {allModules.length} {copy.modules} · {noteCount} {copy.notes} · {documented} {copy.documented}
+          {allModules.length} {allModules.length === 1 ? copy.moduleSingular : copy.modules} ·{' '}
+          {noteCount} {noteCount === 1 ? copy.noteSingular : copy.notes} · {documented} {copy.documented}
         </p>
       </div>
 
+      {plateStopCount > 1 ? (
       <Plate
         rails={plateRails}
         focus={plateFocus}
@@ -204,6 +214,9 @@ const otherTracks = [...data.trackRecords.values()].filter(
         label={trackTitle}
         viewBox={`0 0 ${PLATE_WIDTH + 170} ${PLATE_PAD * 2 + (plateRails.length - 1) * RAIL_GAP}`}
       />
+      ) : (
+        <div />
+      )}
     </header>
 
     {description && <p class="t-body track-description">{description}</p>}
@@ -275,6 +288,13 @@ const otherTracks = [...data.trackRecords.values()].filter(
                       <dd>{module.branch}</dd>
                     </div>
                   )}
+
+                  <div>
+                    <dt>{copy.lessons}</dt>
+                    <dd class="tabular-nums">
+                      {module.lessons.length > 0 ? module.lessons.length : copy.noneWritten}
+                    </dd>
+                  </div>
 
                   <div>
                     <dt>{copy.note}</dt>
