@@ -26,6 +26,7 @@ export type NoteEntry = CollectionEntry<'notes'>;
 export type TrackEntry = CollectionEntry<'tracks'>;
 export type CertEntry = CollectionEntry<'certifications'>;
 export type StudyEntry = CollectionEntry<'study'>;
+export type LessonEntry = CollectionEntry<'lessons'>;
 
 /** A note entry paired with its graph identity and node, for page rendering. */
 export interface NoteRecord {
@@ -48,6 +49,13 @@ export interface TrackRecord {
 export interface CertRecord {
   entry: CertEntry;
   cert: CertData;
+}
+
+/** A lesson entry paired with its route identity, for page rendering. */
+export interface LessonRecord {
+  entry: LessonEntry;
+  slug: string;
+  locale: Locale;
 }
 
 /** What a note page needs to show its flashcards/quiz counters. */
@@ -73,8 +81,12 @@ export interface SiteData {
   tracks: TrackEntry[];
   certifications: CertEntry[];
   study: StudyEntry[];
+  /** Published lessons, ordered by module then lesson `order`. */
+  lessons: LessonEntry[];
   /** `${locale}/${slug}` -> note record. */
   noteRecords: Map<string, NoteRecord>;
+  /** `${locale}/${slug}` -> lesson record. */
+  lessonRecords: Map<string, LessonRecord>;
   /** Track id -> track record. */
   trackRecords: Map<string, TrackRecord>;
   /** Certification id -> certification record. */
@@ -121,6 +133,13 @@ function noteKey(locale: Locale, slug: string): string {
   return `${locale}/${slug}`;
 }
 
+/** Lesson ids come from the file path, so the locale is part of the id. */
+function parseLessonEntryId(id: string): { locale: Locale; slug: string } {
+  const match = /^(pt|en)\/(.+)$/i.exec(id.trim());
+  if (match) return { locale: match[1].toLowerCase() as Locale, slug: match[2] };
+  return { locale: DEFAULT_LOCALE, slug: id.trim() };
+}
+
 function byOrder<T extends { order?: number }>(
   a: { id: string; data: T },
   b: { id: string; data: T },
@@ -131,11 +150,12 @@ function byOrder<T extends { order?: number }>(
 }
 
 async function loadCollections(): Promise<SiteData> {
-  const [entries, trackEntries, certEntries, studyEntries] = await Promise.all([
+  const [entries, trackEntries, certEntries, studyEntries, lessonEntries] = await Promise.all([
     getCollection('notes'),
     getCollection('tracks'),
     getCollection('certifications'),
     getCollection('study'),
+    getCollection('lessons'),
   ]);
 
   const notes = entries
@@ -144,6 +164,12 @@ async function loadCollections(): Promise<SiteData> {
   const tracks = trackEntries.sort((a, b) => byOrder(a, b));
   const certifications = certEntries.sort((a, b) => a.id.localeCompare(b.id));
   const study = studyEntries.sort((a, b) => a.id.localeCompare(b.id));
+  const lessons = lessonEntries
+    .filter((entry) => entry.data.status === 'published')
+    .sort(
+      (a, b) =>
+        a.data.moduleId.localeCompare(b.data.moduleId) || a.data.order - b.data.order,
+    );
 
   const trackRecords = new Map<string, TrackRecord>();
   for (const entry of tracks) {
@@ -174,12 +200,20 @@ async function loadCollections(): Promise<SiteData> {
     });
   }
 
+  const lessonRecords = new Map<string, LessonRecord>();
+  for (const entry of lessons) {
+    const { locale, slug } = parseLessonEntryId(entry.id);
+    lessonRecords.set(noteKey(locale, slug), { entry, slug, locale });
+  }
+
   return {
     notes,
     tracks,
     certifications,
     study,
+    lessons,
     noteRecords,
+    lessonRecords,
     trackRecords,
     certRecords,
     graph,
@@ -267,4 +301,51 @@ export async function getStudyCountsByNote(
   }
 
   return counts;
+}
+
+/** Lesson lookup by route slug, scoped to one locale. */
+export async function getLessonBySlug(
+  slug: string,
+  locale: Locale,
+): Promise<LessonRecord | undefined> {
+  const data = await loadSiteData();
+  return data.lessonRecords.get(noteKey(locale, slug));
+}
+
+/** Every published lesson of one locale, ordered by module then `order`. */
+export async function listLessons(locale: Locale): Promise<LessonRecord[]> {
+  const data = await loadSiteData();
+  return data.lessons
+    .filter((entry) => parseLessonEntryId(entry.id).locale === locale)
+    .map((entry) => data.lessonRecords.get(entry.id))
+    .filter((record): record is LessonRecord => record !== undefined);
+}
+
+/** Published lessons of one locale grouped by module id, order preserved. */
+export async function listLessonsByModule(
+  locale: Locale,
+): Promise<Map<string, LessonRecord[]>> {
+  const lessons = await listLessons(locale);
+  const byModule = new Map<string, LessonRecord[]>();
+  for (const lesson of lessons) {
+    const moduleId = lesson.entry.data.moduleId;
+    const bucket = byModule.get(moduleId) ?? [];
+    bucket.push(lesson);
+    byModule.set(moduleId, bucket);
+  }
+  return byModule;
+}
+
+/** The track whose tiers contain the given module, if any. */
+export async function getTrackByModuleId(
+  moduleId: string,
+): Promise<TrackRecord | undefined> {
+  const data = await loadSiteData();
+  for (const record of data.trackRecords.values()) {
+    const found = record.track.tiers.some((tier) =>
+      tier.modules.some((module) => module.id === moduleId),
+    );
+    if (found) return record;
+  }
+  return undefined;
 }

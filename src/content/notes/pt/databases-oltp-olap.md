@@ -8,13 +8,16 @@ tags:
   - fundamentos
 updatedAt: 2026-12-01
 refs:
-  - title: PostgreSQL — Transactions
-    url: https://www.postgresql.org/docs/current/tutorial-transactions.html
+  - title: A Relational Model of Data for Large Shared Data Banks (Codd, 1970)
+    url: https://www.seas.upenn.edu/~zives/03f/cis550/codd.pdf
+    kind: article
+  - title: PostgreSQL 19 Documentation — Concurrency Control
+    url: https://www.postgresql.org/docs/current/mvcc.html
     kind: official-docs
-  - title: BigQuery — Introduction to tables
-    url: https://cloud.google.com/bigquery/docs/tables
+  - title: BigQuery — Overview of BigQuery storage
+    url: https://cloud.google.com/bigquery/docs/storage_overview
     kind: official-docs
-  - title: Designing Data-Intensive Applications
+  - title: Designing Data-Intensive Applications (Martin Kleppmann, O'Reilly)
     url: https://dataintensive.net/
     kind: book
 ---

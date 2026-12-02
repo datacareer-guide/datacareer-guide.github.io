@@ -20,6 +20,22 @@ const reference = z.object({
   kind: z.enum(['official-docs', 'book', 'article', 'video', 'repo']).default('official-docs'),
 });
 
+const lessons = defineCollection({
+  loader: glob({ pattern: '{pt,en}/*.md', base: './src/content/lessons' }),
+  schema: z.object({
+    moduleId: z.string(),
+    order: z.number().int(),
+    title: z.string(),
+    /** One line: what the reader can do when the lesson is done. */
+    goal: z.string(),
+    minutes: z.number().int().positive(),
+    /** The artefact or task that proves the lesson. */
+    exercise: z.string(),
+    refs: z.array(reference).default([]),
+    status: z.enum(['published', 'draft']).default('published'),
+  }),
+});
+
 const notes = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/notes' }),
   schema: z.object({
@@ -52,6 +68,23 @@ const tracks = defineCollection({
             id: z.string(),
             title: localizedText,
             summary: localizedText,
+            /**
+             * The module contract. `summary` describes the subject; these three
+             * describe what the reader gets, so a track page can say what the
+             * next node is worth before they commit to it. Optional while the
+             * owner fills them in: `scripts/content-gaps.mjs` lists what is empty.
+             */
+            outcome: z
+              .object({
+                /** What the reader can do when the module is done, one line. */
+                can: localizedText,
+                /** The artefact or project that proves it. */
+                deliverable: localizedText.optional(),
+                /** Rough time budget, e.g. "4-6 h". */
+                effort: z.string().optional(),
+              })
+              .partial()
+              .optional(),
             notes: z.array(z.string()).default([]),
             requires: z.array(z.string()).default([]),
             project: z
@@ -145,4 +178,4 @@ const study = defineCollection({
   }),
 });
 
-export const collections = { notes, tracks, certifications, study };
+export const collections = { notes, tracks, certifications, study, lessons };

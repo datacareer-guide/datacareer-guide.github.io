@@ -90,7 +90,7 @@ const pt = {
   'progress.exported': 'Snapshot do progresso copiado.',
   'progress.importError': 'Arquivo inválido: não foi possível importar o progresso.',
   'progress.githubSyncNotice':
-    'Sincronização com o GitHub chega na M3. Por enquanto o progresso fica só neste navegador.',
+    'O progresso fica neste navegador. Nada é enviado.',
 
   'workspace.title': 'Explorar',
   'workspace.viewMap': 'Ver mapa',
@@ -187,7 +187,7 @@ const en: Record<TranslationKey, string> = {
   'progress.exported': 'Progress snapshot copied.',
   'progress.importError': 'Invalid file: progress could not be imported.',
   'progress.githubSyncNotice':
-    'GitHub sync arrives in M3. For now progress only lives in this browser.',
+    'Progress lives in this browser. Nothing is sent.',
 
   'workspace.title': 'Explore',
   'workspace.viewMap': 'View Map',

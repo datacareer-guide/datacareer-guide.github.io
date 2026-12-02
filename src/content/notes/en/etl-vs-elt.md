@@ -12,8 +12,8 @@ refs:
   - title: dbt — What is ELT?
     url: https://docs.getdbt.com/terms/elt
     kind: official-docs
-  - title: Google Cloud — Extract, load, transform
-    url: https://cloud.google.com/architecture/building-a-bigquery-elt-pipeline
+  - title: dbt — What is dbt?
+    url: https://docs.getdbt.com/docs/introduction
     kind: official-docs
 ---
 

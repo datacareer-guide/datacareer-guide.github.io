@@ -47,10 +47,21 @@ export interface TrackProject {
   summary: LocalizedText;
 }
 
+/** The module contract the owner writes: what the reader gets, not the subject. */
+export interface ModuleOutcome {
+  /** What the reader can do when the module is done, one line. */
+  can?: LocalizedText;
+  /** The artefact or project that proves it. */
+  deliverable?: LocalizedText;
+  /** Rough time budget, e.g. "4-6 h". */
+  effort?: string;
+}
+
 export interface TrackModule {
   id: string;
   title: LocalizedText;
   summary: LocalizedText;
+  outcome?: ModuleOutcome;
   notes?: string[];
   requires?: string[];
   project?: TrackProject;
