@@ -1,93 +1,59 @@
-# O que espera decisão sua
+# O que ainda falta
 
-Escrito enquanto você estava fora. Tudo abaixo está no ar em
-`https://fleet-a1.tail2f4647.ts.net:8446/` e o Storybook em `:8448/`; nada aqui
-depende de conteúdo que só você pode escrever, exceto onde está dito.
+> Substitui a versão anterior deste arquivo, cujas cinco perguntas foram respondidas. As decisões
+> estão registradas em `docs/adr/0001-course-and-lesson.md`, `0002-hierarchy.md` e `DESIGN.md`.
 
-## 1. Como um curso termina — **decidido: C, projeto com critério**
+Estado em 2026-12-02, branch `feat/astro-v1`, 35 commits à frente de `main`, CI verde.
 
-Escolhido em 2026-12-02 depois de conferir Learn to Cloud (fecha o tópico em entrega
-verificada, "progress means more than checking off lessons") e DataTalksClub Zoomcamp (projeto
-final com peer review, certificado só com projeto entregue). O selo `3/3` foi descartado: nenhuma
-das duas premia marcar lição.
+## Decidido (não é mais pergunta)
 
-O que existe agora: o fim do curso mostra **cenário, o que você entrega, e "está certo quando"** —
-uma lista curta que o leitor confere no próprio trabalho — mais a prova que cobre o curso e o
-próximo curso. Módulo sem projeto diz isso em vez de inventar um.
+| decisão | resultado |
+|---|---|
+| direção visual | B · Manual: papel, serifa, acento vinho, prancha esquemática |
+| fim do curso | projeto com cenário, entrega e critério (trilha); simulado (certificação) |
+| avaliação | só quiz. Sem exercício aberto |
+| fluxo do quiz | responder, avançar sem feedback, placar no fim, revisão separada |
+| tipos de questão | uma resposta ou várias; o autor decide se pode refazer |
+| hierarquia | Trilha › Curso (módulo ou certificação) › Lição › Quiz, e Nota como referência |
+| certificações | ementa transcrita dos guias oficiais, com links de inscrição, questões e trilha |
+| progresso | existe em cada nível: lição, quiz e curso; lição é o que se marca |
 
-## 1.1 O protótipo antigo (histórico)
+## O que só você pode escrever
 
-Abra `https://fleet-a1.tail2f4647.ts.net:8446/lessons/de-101-databases-3/?variant=A`
-e troque o `A` por `B` e `C`. A barra preta no rodapé também alterna (setas do
-teclado funcionam). São três desfechos estruturalmente diferentes:
+1. **Corpo das lições.** Três lições do módulo `de-101-databases` existem com o corpo
+   pendente. São 30 módulos, 3 a 6 lições cada.
+2. **Contrato do módulo.** 0 de 30 módulos têm `outcome` (`can`, `deliverable`, `effort`).
+   Sem isso a página da trilha mostra "resultado a definir" em tudo.
+3. **Questões de quiz.** Nenhuma lição tem `quiz:`. O componente e o schema estão prontos.
+4. **Projetos com critério.** Três módulos têm projeto, nenhum tem `criteria`.
+5. **Lições dos cursos de certificação.** As três ementas estão transcritas; nenhuma tem
+   lição ainda.
 
-| variante | desfecho | herda de |
-| --- | --- | --- |
-| **A** | folha de fechamento: o que você sabe fazer, projeto, prova, próximo curso | manual impresso |
-| **B** | selo `3/3` com o nome do curso, depois prova e próximo curso | LDEFF |
-| **C** | o projeto ocupa a página; a prova vira nota de pé | DataTalksClub |
+## O que eu ainda posso fazer sem você
 
-Recomendo **A**, com uma coisa de **B**: o número `3/3` é o único jeito de dizer
-"você terminou" sem inventar badge. A pergunta que só você responde: **um curso
-termina num projeto obrigatório ou a prova é suficiente?**
+1. **Página do curso de trilha.** Hoje o curso é uma linha dentro da página da trilha. Uma
+   página `/tracks/<trilha>/<curso>` com ementa, lições, projeto e progresso deixaria o curso
+   de trilha igual ao de certificação, que já é uma página.
+2. **Simulado.** A casca dá para construir com questões de exemplo: banco por domínio, tempo,
+   nota de corte do fornecedor, resultado reaproveitando a tela do quiz com quebra por domínio.
+   O conteúdo é seu.
+3. **Estado do projeto no progresso.** Hoje o projeto é um link no sidebar. Falta um estado
+   ("a fazer", "entregue") e uma forma honesta de o leitor registrar que entregou.
+4. **Storybook incompleto.** Têm história: `Plate`, `SearchTrigger`, `LessonSidebar`, `Quiz`,
+   `CourseEnd`. Faltam nav, footer, atlas da trilha, baralho de flashcards.
+5. **Modo de estudo de flashcards.** Hoje os baralhos só aparecem dentro da aba da nota.
+6. **Tema escuro.** Adiado por decisão no `DESIGN.md`; a paleta é uma só.
 
-## 2. O contrato do módulo precisa da sua redação
+## Publicação
 
-`src/content.config.ts` aceita, por módulo:
+- Sem PR aberto. O workflow de deploy roda em `main` e nunca rodou.
+- Decidir: abrir PR, merge na `main`, ou continuar na branch.
 
-```yaml
-outcome:
-  can: "o que a pessoa sabe fazer ao final, uma linha"
-  deliverable: "o artefato ou projeto que prova"
-  effort: "4-6 h"
-```
+## Armadilhas conhecidas
 
-Vazios hoje em 30 de 30 módulos; `bun run content:gaps` escreve
-`docs/content-todo.md` com a lista. A decisão que é sua: **esse é o formato
-certo?** Se sim, escreva um módulo e eu ajusto a página; se não, o schema muda
-antes de você escrever 30.
-
-## 3. O papel da nota
-
-Você disse que ainda não entendeu o objetivo delas. Minha leitura, aplicada ao
-site: a nota é verbete de referência, citado pela lição, não aula. Se a leitura
-estiver errada, as notas viram outra coisa e a lição também.
-
-## 4. Granularidade da lição
-
-Hoje: 3 lições de 20-25 min por módulo, cada uma com um exercício. As referências
-que você mandou variam de 15 min (LDEFF) a 728 aulas (Gabriel Greco). **20-25
-min por lição, 3 a 6 por módulo** é a minha aposta; diga se é a sua.
-
-## 5. Branch e publicação
-
-`feat/astro-v1` tem 8 commits e CI verde. O deploy do GitHub Pages está
-configurado para `main` e nunca rodou. Falta você decidir: **merge na main agora,
-abrir PR, ou continuar na branch?**
-
-## O que eu não posso fazer sem você
-
-- Escrever qualquer texto de currículo (lição, resultado de módulo, exercício).
-- Confirmar se as fontes das outras 4 notas estão certas; só as duas do 101 de
-  Engenharia de Dados passaram pela verificação de URL e título.
-- Reescrever as frases legais de Privacidade e Contribuir que a passagem de
-  unslop deixou intactas por serem fato, não estilo.
-
-## Resolvido enquanto você estava fora
-
-- `LocalGraph` deixou de desenhar caixinhas e rótulo cortado: ponto, curva, rótulo
-  ao lado, e a área é a caixa dos nós reais.
-- A prancha não encolhe mais no celular: ela rola na horizontal e mantém 34rem.
-- O bloco de prosa duplicado de `Privacy` e `Contributing` virou `.longform` no
-  `global.css`.
-- Modelo do curso registrado em `docs/adr/0001-course-and-lesson.md`.
-- `--ink-muted` estava em 4.14:1 sobre a superfície do sidebar e foi escurecido
-  para 5.4:1; três blocos `<pre>` roláveis ganharam `tabindex="0"`.
-- Verificação de acessibilidade virou comando: `bun run a11y` roda axe-core em 11
-  páginas do build e falha se houver violação WCAG A/AA. Hoje: zero.
-
-## Pendências técnicas registradas
-
-- Tema escuro está adiado por decisão registrada no `DESIGN.md`; o site tem uma
-  paleta só.
-- As lições existem em dois idiomas apenas para o módulo semeado.
+- `bun run check` completo estoura 400 s nesta máquina; rodar `bunx astro check` e
+  `bunx svelte-check` separados.
+- `tailwindcss` precisa estar no `viteFinal` do Storybook, senão as utilities não existem
+  dentro das stories.
+- `src/content/study/*.yaml` agora exige `quiz: { retake, questions }`; os testes cobrem
+  `answers` como array.
