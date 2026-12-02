@@ -7,7 +7,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { loadSiteData } from '@/lib/content-loader';
 import { noteHref, trackHref } from '@/lib/graph';
-import { getLocalizedPath, type Locale } from '@/lib/i18n';
+import { documentTitle, getLocalizedPath, type Locale } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -103,7 +103,7 @@ const copy = isEn
 ---
 
 <BaseLayout
-  title={`${copy.title} · Data Career Guide`}
+  title={documentTitle(copy.title, locale)}
   description={copy.description}
   locale={locale}
   currentPath={getLocalizedPath('/notes', locale)}

@@ -11,7 +11,7 @@ import NoteStudyTabs from '@/components/islands/NoteStudyTabs.svelte';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getNoteBySlug, loadSiteData } from '@/lib/content-loader';
 import { getLocalGraph, getStudyForNote, noteHref, trackHref } from '@/lib/graph';
-import { getLocalizedPath, t, type Locale } from '@/lib/i18n';
+import { documentTitle, getLocalizedPath, t, type Locale } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -96,7 +96,7 @@ const copy = isEn
 ---
 
 <BaseLayout
-  title={`${noteTitle} · Data Career Guide`}
+  title={documentTitle(noteTitle, locale)}
   description={entry.data.summary}
   locale={locale}
   currentPath={noteHref(locale, note.slug)}

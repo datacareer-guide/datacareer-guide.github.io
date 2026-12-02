@@ -7,7 +7,7 @@
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { CONSENT_STORAGE_KEY } from '@/lib/analytics';
-import { getLocalizedPath, type Locale } from '@/lib/i18n';
+import { documentTitle, getLocalizedPath, type Locale } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -24,18 +24,18 @@ const copy = isEn
   ? {
       title: 'Privacy and cookies',
       description:
-        'How Data Career Guide handles data: no accounts, no server-side storage, consent-gated Google Tag Manager GTM-M5J5H4R, and three local storage keys you can clear at any time.',
+        'How Linhagem handles data: no accounts, no server-side storage, consent-gated Google Tag Manager GTM-M5J5H4R, and three local storage keys you can clear at any time.',
       updatedLabel: 'Last updated',
       updated: '2 December 2026',
       intro:
-        'Data Career Guide is a static site. Reading it does not create an account, does not store anything on a server we control, and does not require a cookie to display content. This page states what is measured, on which lawful basis, and how to withdraw a choice.',
+        'Linhagem is a static site. Reading it does not create an account, does not store anything on a server we control, and does not require a cookie to display content. This page states what is measured, on which lawful basis, and how to withdraw a choice.',
       sections: [
         {
           id: 'controller',
           kind: 'controller',
           title: 'Who is responsible',
           paragraphs: [
-            'Data Career Guide is an open-source project maintained by its contributors. There is no company behind it and no commercial data product is built on your reading behaviour.',
+            'Linhagem is an open-source project maintained by its contributors. There is no company behind it and no commercial data product is built on your reading behaviour.',
             'The project repository is the single point of contact for privacy requests, including access, correction and deletion: open an issue at github.com/datacareer-guide/datacareer-guide.github.io. Requests are answered in the repository, in public, unless the request itself contains personal data. In that case, say so and it will be handled privately.',
           ],
         },
@@ -126,18 +126,18 @@ const copy = isEn
   : {
       title: 'Privacidade e cookies',
       description:
-        'Como o Data Career Guide trata dados: sem contas, sem armazenamento em servidor, Google Tag Manager GTM-M5J5H4R condicionado a consentimento e três chaves de armazenamento local que você pode limpar quando quiser.',
+        'Como o Linhagem trata dados: sem contas, sem armazenamento em servidor, Google Tag Manager GTM-M5J5H4R condicionado a consentimento e três chaves de armazenamento local que você pode limpar quando quiser.',
       updatedLabel: 'Última atualização',
       updated: '2 de dezembro de 2026',
       intro:
-        'O Data Career Guide é um site estático. Ler não cria conta, não guarda nada em servidor nosso e não exige cookie para exibir conteúdo. Esta página diz o que é medido, com qual base legal, e como revogar uma escolha.',
+        'A Linhagem é um site estático. Ler não cria conta, não guarda nada em servidor nosso e não exige cookie para exibir conteúdo. Esta página diz o que é medido, com qual base legal, e como revogar uma escolha.',
       sections: [
         {
           id: 'controlador',
           kind: 'controller',
           title: 'Quem é o responsável',
           paragraphs: [
-            'O Data Career Guide é um projeto de código aberto mantido por seus colaboradores. Não há empresa por trás dele nem produto comercial construído sobre o seu comportamento de leitura.',
+            'A Linhagem é um projeto de código aberto mantido por seus colaboradores. Não há empresa por trás dele nem produto comercial construído sobre o seu comportamento de leitura.',
             'O repositório do projeto é o ponto único de contato para pedidos de privacidade, incluindo acesso, correção e exclusão: abra uma issue em github.com/datacareer-guide/datacareer-guide.github.io. Os pedidos são respondidos no repositório, em público, a menos que o próprio pedido contenha dado pessoal. Nesse caso, diga isso e o tratamento será privado.',
           ],
         },
@@ -228,7 +228,7 @@ const copy = isEn
 ---
 
 <BaseLayout
-  title={`${copy.title} · Data Career Guide`}
+  title={documentTitle(copy.title, locale)}
   description={copy.description}
   locale={locale}
   currentPath={getLocalizedPath('/privacy', locale)}

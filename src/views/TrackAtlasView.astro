@@ -9,7 +9,7 @@ import Plate from '@/components/ds/Plate.svelte';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { loadSiteData, listLessonsByCourse } from '@/lib/content-loader';
 import { certHref, noteHref } from '@/lib/graph';
-import { getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
+import { documentTitle, getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -184,7 +184,7 @@ const otherTracks = [...data.trackRecords.values()].filter(
 ---
 
 <BaseLayout
-  title={`${trackTitle} · Data Career Guide`}
+  title={documentTitle(trackTitle, locale)}
   description={subtitle || description}
   locale={locale}
   currentPath={trackHrefHere}

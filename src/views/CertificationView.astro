@@ -9,7 +9,7 @@ import ComingSoon from '@/components/ds/ComingSoon.svelte';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { loadSiteData, listLessonsByCourse } from '@/lib/content-loader';
 import { certHref, getStudyForCert, noteHref, trackHref } from '@/lib/graph';
-import { getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
+import { documentTitle, getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -187,7 +187,7 @@ const noteTotal = relatedNotes.length;
 ---
 
 <BaseLayout
-  title={`${certTitle} · Data Career Guide`}
+  title={documentTitle(certTitle, locale)}
   description={certSummary !== '' ? certSummary : certTitle}
   locale={locale}
   currentPath={certHref(locale, cert.id)}

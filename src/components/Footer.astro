@@ -5,7 +5,7 @@
  * the banner is gone. The button dispatches a window event the consent island
  * listens for, so no shared state is needed.
  */
-import { getLocalizedPath, t, type Locale } from '@/lib/i18n';
+import { brandSignature, getLocalizedPath, t, type Locale } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -28,8 +28,8 @@ const links = [
 
 <footer data-pagefind-ignore class="mt-[clamp(3rem,7vw,6rem)]">
   <div class="wrap flex flex-col gap-5 pb-10 pt-8 md:flex-row md:items-center md:justify-between">
-    <a href={getLocalizedPath('/', locale)} class="font-serif text-2xl text-ink">
-      Data Career Guide
+    <a href={getLocalizedPath('/', locale)} class="font-serif text-2xl tracking-[-0.02em] text-ink">
+      {brandSignature(locale)}
     </a>
 
     <nav aria-label={t(locale, 'footer.links')}>

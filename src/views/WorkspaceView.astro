@@ -19,7 +19,7 @@ import {
   trackHref,
   type TrackModule,
 } from '@/lib/graph';
-import { getLocalizedPath, pickLocalized, t, type Locale } from '@/lib/i18n';
+import { documentTitle, getLocalizedPath, pickLocalized, t, type Locale } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -141,7 +141,7 @@ const pageTitle =
 ---
 
 <BaseLayout
-  title={`${pageTitle} · Data Career Guide`}
+  title={documentTitle(pageTitle, locale)}
   description={noteSummary}
   locale={locale}
   currentPath={`${trackHref(locale, trackId)}/${note.slug}`}

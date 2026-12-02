@@ -6,7 +6,7 @@
  * validated at build time and a mismatch fails the build rather than the reader.
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getLocalizedPath, type Locale } from '@/lib/i18n';
+import { documentTitle, getLocalizedPath, type Locale } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -92,7 +92,7 @@ const copy = isEn
   ? {
       title: 'Contributing',
       description:
-        'How to contribute atomic notes with [[wikilinks]], tracks, certifications and flashcard/quiz decks to Data Career Guide through a GitHub pull request. Includes the exact YAML shapes the build validates.',
+        'How to contribute atomic notes with [[wikilinks]], tracks, certifications and flashcard/quiz decks to Linhagem through a GitHub pull request. Includes the exact YAML shapes the build validates.',
       lead: 'Every page on this site is generated from files in the repository. A contribution is a pull request that adds or fixes one of four kinds of file: an atomic note, a track, a certification, or a study deck. If the shape is wrong, the build fails before anything is published.',
       rulesTitle: 'What makes a note atomic',
       rules: [
@@ -147,7 +147,7 @@ const copy = isEn
   : {
       title: 'Como contribuir',
       description:
-        'Como contribuir com notas atômicas usando [[wikilinks]], trilhas, certificações e baralhos de flashcards e quiz para o Data Career Guide em um pull request no GitHub. Inclui os formatos YAML exatos que o build valida.',
+        'Como contribuir com notas atômicas usando [[wikilinks]], trilhas, certificações e baralhos de flashcards e quiz para o Linhagem em um pull request no GitHub. Inclui os formatos YAML exatos que o build valida.',
       lead: 'Toda página deste site é gerada a partir de arquivos no repositório. Uma contribuição é um pull request que adiciona ou corrige um dos quatro tipos de arquivo: uma nota atômica, uma trilha, uma certificação ou um baralho de estudo. Se o formato estiver errado, o build falha antes de qualquer publicação.',
       rulesTitle: 'O que torna uma nota atômica',
       rules: [
@@ -209,7 +209,7 @@ const blocks = [
 ---
 
 <BaseLayout
-  title={`${copy.title} · Data Career Guide`}
+  title={documentTitle(copy.title, locale)}
   description={copy.description}
   locale={locale}
   currentPath={getLocalizedPath('/contributing', locale)}

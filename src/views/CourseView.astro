@@ -10,7 +10,7 @@ import Plate from '@/components/ds/Plate.svelte';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getCourse, listLessonsByCourse, loadSiteData } from '@/lib/content-loader';
 import { certHref, courseHref, trackHref } from '@/lib/graph';
-import { getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
+import { documentTitle, getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -172,7 +172,7 @@ const copy = isEn
 const courseUrl = courseHref(locale, courseId);
 ---
 
-<BaseLayout title={`${title} · Data Career Guide`} description={summary} locale={locale} currentPath={courseUrl}>
+<BaseLayout title={documentTitle(title, locale)} description={summary} locale={locale} currentPath={courseUrl}>
   <div class="wrap">
     <nav class="crumbs t-small" aria-label={copy.tracks}>
       <a href={getLocalizedPath('/', locale)}>{copy.home}</a>

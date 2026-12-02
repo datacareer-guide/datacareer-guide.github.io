@@ -257,3 +257,25 @@ export function t(locale: Locale, key: TranslationKey): string {
 export function isTranslationKey(key: string): key is TranslationKey {
   return key in dictionaries[DEFAULT_LOCALE];
 }
+
+/* ------------------------------------------------------------------- brand
+ * Name, descriptor and the two title patterns from DESIGN.md §0. The name is
+ * never translated, pluralised or given an article; only the descriptor changes
+ * language. Home uses the long form, every other page uses page-first, brand-
+ * second.
+ */
+
+/** `Linhagem, carreira em dados` / `Linhagem, data careers` — the signature. */
+export function brandSignature(locale: Locale): string {
+  return locale === 'en' ? 'Linhagem, data careers' : 'Linhagem, carreira em dados';
+}
+
+/** `<Page> · Linhagem, carreira em dados` — page first, brand second. */
+export function documentTitle(page: string, locale: Locale): string {
+  return `${page} · ${brandSignature(locale)}`;
+}
+
+/** Home long form: `Linhagem — guia de carreira em dados` (descriptor translated in EN). */
+export function homeTitle(locale: Locale): string {
+  return locale === 'en' ? 'Linhagem — data careers guide' : 'Linhagem — guia de carreira em dados';
+}

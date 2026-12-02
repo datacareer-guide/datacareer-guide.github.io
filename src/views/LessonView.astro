@@ -19,7 +19,7 @@ import {
   loadSiteData,
 } from '@/lib/content-loader';
 import { certHref, courseHref as coursePageHref, trackHref } from '@/lib/graph';
-import { getLocalizedPath, pickLocalized, t, type Locale } from '@/lib/i18n';
+import { documentTitle, getLocalizedPath, pickLocalized, t, type Locale } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -198,7 +198,7 @@ const pageDescription = entry.data.goal;
 ---
 
 <BaseLayout
-  title={`${entry.data.title} · Data Career Guide`}
+  title={documentTitle(entry.data.title, locale)}
   description={pageDescription}
   locale={locale}
   currentPath={lessonHref(slug)}

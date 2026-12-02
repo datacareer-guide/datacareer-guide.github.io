@@ -8,7 +8,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Plate from '@/components/ds/Plate.svelte';
 import { loadSiteData } from '@/lib/content-loader';
 import { certHref, noteHref, trackHref } from '@/lib/graph';
-import { getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
+import { getLocalizedPath, homeTitle, pickLocalized, type Locale } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -146,7 +146,7 @@ const homeHref = getLocalizedPath('/', locale);
 ---
 
 <BaseLayout
-  title={`${copy.title} · Data Career Guide`}
+  title={homeTitle(locale)}
   description={copy.description}
   locale={locale}
   currentPath={homeHref}
