@@ -3,3 +3,9 @@ dist/
 .astro/
 .DS_Store
 .env*
+
+# storybook static build
+storybook-static/
+
+# design working files (screenshots, drafts)
+.taste-skill/
