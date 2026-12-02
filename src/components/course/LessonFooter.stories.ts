@@ -6,7 +6,7 @@ const meta = {
   component: LessonFooter,
   args: {
     lessonKey: 'demo-module-1',
-    quizAnchor: '#dcg-quiz-title',
+    quizHref: '/lessons/demo-module-1/quiz',
     nextHref: '/lessons/demo-module-2',
     nextTitle: 'Chave de negócio e MERGE',
     previousHref: null,
@@ -39,7 +39,17 @@ export const BeforeQuiz: Story = { args: { initialDone: false } };
 export const AfterQuiz: Story = { args: { initialDone: true } };
 
 /** A lesson with no quiz has nothing to finish. */
-export const NoQuiz: Story = { args: { quizAnchor: null, initialDone: false } };
+export const NoQuiz: Story = { args: { quizHref: null, initialDone: false } };
+
+/** The quiz step itself: no forward action until every question is answered. */
+export const QuizStep: Story = {
+  args: { variant: 'quiz', quizHref: null, initialDone: false, previousHref: '/lessons/demo-module-1' },
+};
+
+/** The quiz step after finishing it. */
+export const QuizStepDone: Story = {
+  args: { variant: 'quiz', quizHref: null, initialDone: true, previousHref: '/lessons/demo-module-1' },
+};
 
 /** The last lesson of a course: the way out is the end of the course. */
 export const LastLesson: Story = {

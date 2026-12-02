@@ -10,7 +10,6 @@ import { render } from 'astro:content';
 import LessonSidebar from '@/components/islands/LessonSidebar.svelte';
 import CourseEnd from '@/components/course/CourseEnd.svelte';
 import LessonFooter from '@/components/course/LessonFooter.svelte';
-import Quiz from '@/components/quiz/Quiz.svelte';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import {
   getCourse,
@@ -186,6 +185,8 @@ const footerLinks = [
   },
 ];
 
+const quizUrl = isEn ? `/en/lessons/${slug}/quiz` : `/lessons/${slug}/quiz`;
+
 const pageDescription = entry.data.goal;
 ---
 
@@ -248,13 +249,6 @@ const pageDescription = entry.data.goal;
           <Content />
         </section>
 
-        <Quiz
-          client:visible
-          quiz={entry.data.quiz}
-          locale={locale}
-          completionKey={slug}
-        />
-
         {
           entry.data.refs.length > 0 && (
             <section class="lesson-sources" aria-labelledby="dcg-lesson-sources">
@@ -296,7 +290,7 @@ const pageDescription = entry.data.goal;
     <LessonFooter
       client:load
       lessonKey={slug}
-      quizAnchor={entry.data.quiz ? '#dcg-quiz-title' : null}
+      quizHref={entry.data.quiz ? quizUrl : null}
       nextHref={next ? lessonHref(next.slug) : null}
       nextTitle={next ? next.entry.data.title : null}
       previousHref={previous ? lessonHref(previous.slug) : null}

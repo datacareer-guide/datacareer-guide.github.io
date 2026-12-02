@@ -9,8 +9,8 @@
 
   interface Props {
     lessonKey: string;
-    /** Anchor of the quiz on this page, or null when the lesson has none. */
-    quizAnchor: string | null;
+    /** The quiz step, or null when the lesson has no quiz. */
+    quizHref: string | null;
     nextHref: string | null;
     nextTitle: string | null;
     previousHref: string | null;
@@ -19,17 +19,20 @@
     locale: Locale;
     /** Storybook and tests: pretend the quiz is done without touching storage. */
     initialDone?: boolean | null;
+    /** On the quiz step the only forward action is the next lesson. */
+    variant?: 'lesson' | 'quiz';
   }
 
   let {
     lessonKey,
-    quizAnchor,
+    quizHref,
     nextHref,
     nextTitle,
     previousHref,
     links,
     locale,
     initialDone = null,
+    variant = 'lesson',
   }: Props = $props();
 
   const done = $derived(
@@ -41,18 +44,22 @@
       ? {
           previous: 'Previous',
           takeQuiz: 'Take the quiz',
-          review: 'See the result',
+          review: 'Retake the quiz',
           next: 'Next lesson',
           finish: 'End of the course',
           cookies: 'Cookies',
+          answering: 'Answer every question to finish',
+          backToLesson: 'Back to the lesson',
         }
       : {
           previous: 'Anterior',
           takeQuiz: 'Responder o quiz',
-          review: 'Ver resultado',
+          review: 'Refazer o quiz',
           next: 'Próxima lição',
           finish: 'Fim do curso',
           cookies: 'Cookies',
+          answering: 'Responda todas para concluir',
+          backToLesson: 'Voltar para a lição',
         },
   );
 </script>
@@ -61,7 +68,9 @@
   <div class="inner">
     <div class="side">
       {#if previousHref}
-        <a class="previous" href={previousHref}>← {copy.previous}</a>
+        <a class="previous" href={previousHref}>
+          ← {variant === 'quiz' ? copy.backToLesson : copy.previous}
+        </a>
       {:else}
         <ul class="links">
           {#each links as link (link.href)}
@@ -80,8 +89,8 @@
     </div>
 
     <div class="actions">
-      {#if done && quizAnchor}
-        <a class="secondary" href={quizAnchor}>{copy.review}</a>
+      {#if done && quizHref}
+        <a class="secondary" href={quizHref}>{copy.review}</a>
       {/if}
 
       {#if done}
@@ -93,8 +102,10 @@
         {:else}
           <a class="primary" href="#dcg-course-end">{copy.finish}</a>
         {/if}
-      {:else if quizAnchor}
-        <a class="primary" href={quizAnchor}>{copy.takeQuiz}</a>
+      {:else if quizHref}
+        <a class="primary" href={quizHref}>{copy.takeQuiz}</a>
+      {:else if variant === 'quiz'}
+        <span class="waiting">{copy.answering}</span>
       {:else if nextHref}
         <a class="primary" href={nextHref}>
           {copy.next}
@@ -187,6 +198,11 @@
     opacity: 0.92;
   }
 
+  .waiting {
+    font-size: var(--step-small);
+    color: var(--ink-muted);
+  }
+
   .next-title {
     max-inline-size: 18rem;
     overflow: hidden;
@@ -209,7 +225,12 @@
   }
 
   @media (max-width: 48rem) {
-    .next-title {
+    .waiting {
+    font-size: var(--step-small);
+    color: var(--ink-muted);
+  }
+
+  .next-title {
       display: none;
     }
 
