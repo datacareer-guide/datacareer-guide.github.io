@@ -255,7 +255,7 @@
                     <button
                       type="button"
                       onclick={() => cycleModule(module.id)}
-                      aria-label={`${pickLocalized(module.title, locale)} — ${statusLabel(status)}`}
+                      aria-label={`${pickLocalized(module.title, locale)}: ${statusLabel(status)}`}
                       class={cn(
                         'inline-flex min-h-10 items-center gap-1.5 rounded-control border px-2 text-xs font-medium coarse:min-h-11',
                         meta.variant === 'done'

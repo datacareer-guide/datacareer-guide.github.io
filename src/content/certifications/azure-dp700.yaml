@@ -2,17 +2,15 @@ id: azure-dp700
 provider: azure
 code: DP-700
 title:
-  pt: Microsoft Certified — Fabric Data Engineer Associate
-  en: Microsoft Certified — Fabric Data Engineer Associate
+  pt: 'Microsoft Certified: Fabric Data Engineer Associate'
+  en: 'Microsoft Certified: Fabric Data Engineer Associate'
 summary:
   pt: >-
-    Prova de plataforma: implementar e operar a solução analítica no Microsoft Fabric, ingerir e
-    transformar com SQL, PySpark e KQL, e monitorar desempenho. A ementa é de engenharia dentro de um
-    produto, não de conceitos soltos.
+    A prova cobre a solução analítica no Microsoft Fabric: implementar e operar, ingerir e
+    transformar com SQL, PySpark e KQL, e monitorar o desempenho.
   en: >-
-    A platform exam: implement and operate the analytics solution in Microsoft Fabric, ingest and
-    transform with SQL, PySpark and KQL, and monitor performance. The syllabus is engineering inside a
-    product, not loose concepts.
+    The exam covers the analytics solution in Microsoft Fabric: implement and operate it, ingest and
+    transform with SQL, PySpark and KQL, and monitor performance.
 officialGuideUrl: https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-700
 certificationUrl: https://learn.microsoft.com/en-us/credentials/certifications/fabric-data-engineer-associate/
 registrationUrl: https://learn.microsoft.com/en-us/credentials/certifications/register-schedule-exam

@@ -6,13 +6,11 @@ title:
   en: Google Cloud Professional Data Engineer
 summary:
   pt: >-
-    Certificação de nível profissional que cobra decisões de arquitetura: escolher entre BigQuery,
-    Dataflow e Pub/Sub com justificativa de custo, latência e governança. Não é prova de sintaxe,
-    é prova de projeto.
+    A prova cobra decisões de arquitetura: escolher entre BigQuery, Dataflow e Pub/Sub com
+    justificativa de custo, latência e governança.
   en: >-
-    A professional-level certification that tests architecture decisions: choosing between
-    BigQuery, Dataflow and Pub/Sub with cost, latency and governance justification. It is not a
-    syntax exam, it is a design exam.
+    The exam tests architecture decisions: choosing between BigQuery, Dataflow and Pub/Sub with
+    cost, latency and governance justification.
 officialGuideUrl: https://services.google.com/fh/files/misc/professional_data_engineer_exam_guide_english.pdf
 status: active
 certificationUrl: https://cloud.google.com/learn/certification/data-engineer

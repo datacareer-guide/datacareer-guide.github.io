@@ -6,13 +6,11 @@ title:
   en: AWS Certified Data Engineer — Associate
 summary:
   pt: >-
-    Prova de implementação: ingerir e transformar dados, escolher o armazenamento, operar e monitorar
-    pipelines e aplicar autenticação, autorização e governança. É engenharia aplicada em serviços AWS,
-    não desenho de arquitetura no vácuo.
+    A prova cobra implementação em serviços AWS: ingerir e transformar dados, escolher o
+    armazenamento, operar e monitorar pipelines e aplicar autenticação, autorização e governança.
   en: >-
-    An implementation exam: ingest and transform data, choose the store, operate and monitor
-    pipelines, and apply authentication, authorization and governance. It is applied engineering on
-    AWS services, not architecture on a whiteboard.
+    The exam tests implementation on AWS services: ingest and transform data, choose the store,
+    operate and monitor pipelines, and apply authentication, authorization and governance.
 officialGuideUrl: https://d1.awsstatic.com/training-and-certification/docs-data-engineer-associate/AWS-Certified-Data-Engineer-Associate_Exam-Guide.pdf
 certificationUrl: https://aws.amazon.com/certification/certified-data-engineer-associate/
 registrationUrl: https://www.aws.training/certification
@@ -85,8 +83,8 @@ domains:
         en: Analyze data by using AWS services.
       - pt: Manter e monitorar pipelines.
         en: Maintain and monitor data pipelines.
-      - pt: Garantir a qualidade dos dados.
-        en: Ensure data quality.
+      - pt: Verificar a qualidade dos dados.
+        en: Check data quality.
     notes: []
     officialDocs:
       - title: Amazon CloudWatch documentation
@@ -104,8 +102,8 @@ domains:
         en: Apply authentication mechanisms.
       - pt: Aplicar mecanismos de autorização.
         en: Apply authorization mechanisms.
-      - pt: Garantir criptografia e mascaramento de dados.
-        en: Ensure data encryption and masking.
+      - pt: Aplicar criptografia e mascaramento de dados.
+        en: Apply data encryption and masking.
       - pt: Preparar logs para auditoria.
         en: Prepare logs for audit.
       - pt: Entender privacidade e governança de dados.
