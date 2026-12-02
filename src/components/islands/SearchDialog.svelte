@@ -4,11 +4,9 @@
    * is imported lazily on first open and the failure path says so plainly
    * instead of pretending there are no results.
    */
-  import { Search } from '@lucide/svelte';
-
+  import SearchTrigger from '@/components/ds/SearchTrigger.svelte';
   import Dialog from '@/components/ui/Dialog.svelte';
   import { t, type Locale } from '@/lib/i18n';
-  import { cn } from '@/lib/utils';
 
   interface PagefindRecord {
     url: string;
@@ -148,21 +146,11 @@
 
 <svelte:window onkeydown={handleShortcut} />
 
-<button
-  type="button"
+<SearchTrigger
+  label={t(locale, 'search.open')}
+  shortcut={t(locale, 'search.shortcut')}
   onclick={openDialog}
-  aria-label={t(locale, 'search.open')}
-  aria-haspopup="dialog"
-  class="inline-flex size-10 items-center justify-center gap-2 rounded-control border border-border bg-bg text-ink-secondary coarse:size-11 hover:border-border-strong hover:text-ink xl:h-10 xl:w-auto xl:justify-start xl:px-2.5"
->
-  <Search class="size-4 shrink-0" aria-hidden="true" focusable="false" />
-  <span class="hidden text-sm xl:inline">{t(locale, 'search.open')}…</span>
-  <kbd
-    class="hidden items-center rounded-chip border border-border bg-surface-muted px-1.5 py-0.5 font-mono text-[0.6875rem] leading-4 text-ink-muted xl:inline-flex"
-  >
-    {t(locale, 'search.shortcut')}
-  </kbd>
-</button>
+/>
 
 <Dialog
   bind:open
@@ -180,10 +168,10 @@
       autocomplete="off"
       spellcheck="false"
       {placeholder}
-      class="min-h-10 w-full rounded-control border border-border-strong bg-bg px-3 text-sm text-ink placeholder:text-ink-muted coarse:min-h-11"
+      class="min-h-11 w-full border-b-2 border-ink bg-transparent px-0 text-[1.0625rem] text-ink placeholder:text-ink-muted focus-visible:outline-none"
     />
 
-    <p class="text-xs text-ink-muted" role="status" aria-live="polite">
+    <p class="t-small text-ink-muted" role="status" aria-live="polite">
       {#if devHint}
         {t(locale, 'search.devHint')}
       {:else if loadState === 'loading'}
@@ -205,13 +193,10 @@
           <li>
             <a
               href={hit.url}
-              class={cn(
-                'block rounded-card border border-transparent px-2 py-1.5',
-                'hover:border-border-strong hover:bg-surface-muted',
-              )}
+              class="block px-0 py-2 hover:text-accent"
             >
-              <span class="block text-sm font-medium text-ink">{hit.title}</span>
-              <span class="mt-0.5 block text-xs leading-5 text-ink-secondary">{hit.excerpt}</span>
+              <span class="font-serif block text-[1.0625rem] text-ink">{hit.title}</span>
+              <span class="t-small mt-0.5 block text-ink-secondary">{hit.excerpt}</span>
             </a>
           </li>
         {/each}

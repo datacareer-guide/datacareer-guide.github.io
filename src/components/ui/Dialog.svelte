@@ -41,29 +41,29 @@
 
   <DialogPrimitive.Portal>
     <DialogPrimitive.Overlay
-      class="fixed inset-0 z-50 bg-[color-mix(in_oklab,var(--ink)_55%,transparent)] backdrop-blur-[1px]"
+      class="fixed inset-0 z-50 bg-[color-mix(in_oklab,var(--ink)_45%,transparent)]"
     />
 
     <DialogPrimitive.Content
       class={cn(
         'fixed left-1/2 top-1/2 z-50 w-[min(calc(100vw-2rem),32rem)] -translate-x-1/2 -translate-y-1/2',
-        'rounded-panel border border-border-strong bg-surface p-6',
-        'shadow-[0_1px_2px_rgba(15,23,42,0.08)]',
+        'bg-bg p-8',
+        'shadow-[0_30px_80px_-40px_rgba(23,19,15,0.55)]',
         'focus-visible:outline-none',
         className,
       )}
     >
-      <DialogPrimitive.Title class="text-base font-semibold tracking-[-0.01em] text-ink">
+      <DialogPrimitive.Title class="font-serif text-xl text-ink">
         {title}
       </DialogPrimitive.Title>
 
       {#if description}
-        <DialogPrimitive.Description class="mt-1.5 text-sm leading-6 text-ink-secondary">
+        <DialogPrimitive.Description class="t-small mt-1.5 text-ink-secondary">
           {description}
         </DialogPrimitive.Description>
       {/if}
 
-      <div class="mt-4 text-sm leading-6 text-ink-secondary">
+      <div class="mt-6 text-ink-secondary">
         {@render children()}
       </div>
 

@@ -83,9 +83,10 @@
   onclick={openDialog}
   aria-label={t(locale, 'progress.title')}
   aria-haspopup="dialog"
-  class="inline-flex size-10 items-center justify-center rounded-control border border-border bg-bg text-ink-secondary coarse:size-11 hover:border-border-strong hover:text-ink"
+  class="inline-flex min-h-10 items-center gap-1.5 text-[0.9375rem] text-ink-muted hover:text-ink"
 >
-  <ListChecks class="size-4" aria-hidden="true" focusable="false" />
+  <ListChecks class="size-4 shrink-0" aria-hidden="true" focusable="false" />
+  <span class="hidden sm:inline">{t(locale, 'progress.title')}</span>
 </button>
 
 <Dialog
@@ -94,18 +95,18 @@
   description={t(locale, 'progress.githubSyncNotice')}
 >
   <div class="flex flex-col gap-4">
-    <dl class="grid grid-cols-3 gap-2 text-center">
-      <div class="rounded-card border border-border bg-surface p-2">
-        <dt class="text-xs text-ink-muted">{t(locale, 'progress.done')}</dt>
-        <dd class="tabular-nums font-mono text-base text-done">{summary.done}</dd>
+    <dl class="grid grid-cols-3 gap-6">
+      <div>
+        <dt class="t-small text-ink-muted">{t(locale, 'progress.done')}</dt>
+        <dd class="tabular-nums font-serif text-2xl text-done">{summary.done}</dd>
       </div>
-      <div class="rounded-card border border-border bg-surface p-2">
-        <dt class="text-xs text-ink-muted">{t(locale, 'progress.inProgress')}</dt>
-        <dd class="tabular-nums font-mono text-base text-progress">{summary.inProgress}</dd>
+      <div>
+        <dt class="t-small text-ink-muted">{t(locale, 'progress.inProgress')}</dt>
+        <dd class="tabular-nums font-serif text-2xl text-progress">{summary.inProgress}</dd>
       </div>
-      <div class="rounded-card border border-border bg-surface p-2">
-        <dt class="text-xs text-ink-muted">{t(locale, 'progress.label')}</dt>
-        <dd class="tabular-nums font-mono text-base text-ink">{summary.percent}%</dd>
+      <div>
+        <dt class="t-small text-ink-muted">{t(locale, 'progress.label')}</dt>
+        <dd class="tabular-nums font-serif text-2xl text-ink">{summary.percent}%</dd>
       </div>
     </dl>
 
@@ -116,7 +117,7 @@
         rows="5"
         aria-label={t(locale, 'progress.export')}
         value={studyState.exportSnapshot()}
-        class="w-full rounded-control border border-border bg-surface-muted p-2 font-mono text-xs leading-5 text-ink-secondary"
+        class="w-full border-b border-border bg-transparent p-1 font-mono text-xs leading-5 text-ink-secondary"
       ></textarea>
       <div class="flex flex-wrap gap-2">
         <Button variant="outline" size="sm" onclick={download}>

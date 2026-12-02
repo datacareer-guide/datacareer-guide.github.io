@@ -10,7 +10,7 @@
   export const buttonVariants = tv({
     base: [
       'inline-flex select-none items-center justify-center gap-2 whitespace-nowrap',
-      'rounded-control border text-sm font-medium',
+      'rounded-control border border-transparent text-sm font-medium',
       'transition-[background-color,border-color,color,box-shadow] duration-150',
       'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
       'disabled:pointer-events-none disabled:opacity-55',
@@ -18,10 +18,10 @@
     ],
     variants: {
       variant: {
-        primary: 'border-transparent bg-accent text-accent-fg hover:opacity-90 active:opacity-80',
-        secondary: 'border-border bg-surface-muted text-ink hover:border-border-strong',
-        outline: 'border-border-strong bg-bg text-ink hover:bg-surface-muted',
-        ghost: 'border-transparent bg-transparent text-ink-secondary hover:bg-surface-muted hover:text-ink',
+        primary: 'bg-accent text-accent-fg hover:opacity-90 active:opacity-80',
+        secondary: 'text-ink underline decoration-accent decoration-2 underline-offset-4 hover:text-accent',
+        outline: 'text-ink hover:text-accent',
+        ghost: 'text-ink-secondary hover:text-ink',
       },
       size: {
         sm: 'px-2.5 py-1 text-[0.8125rem] leading-5',

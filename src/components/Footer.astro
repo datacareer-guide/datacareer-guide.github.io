@@ -1,7 +1,7 @@
 ---
 /**
- * Compact footer: license, contributors, contributing guide, privacy, and the
- * one control that has to live here — reopening the consent preferences after
+ * Footer as a designed close: the serif mark, one row of links, copyright, and
+ * the one control that has to live here — reopening consent preferences after
  * the banner is gone. The button dispatches a window event the consent island
  * listens for, so no shared state is needed.
  */
@@ -26,17 +26,17 @@ const links = [
 ];
 ---
 
-<footer data-pagefind-ignore class="mt-16 border-t border-border bg-surface">
-  <div
-    class="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 py-8 text-sm text-ink-secondary sm:px-6 md:flex-row md:items-center md:justify-between"
-  >
-    <div class="flex flex-col gap-1">
-      <p class="font-medium text-ink">Data Career Guide</p>
-      <p class="text-xs text-ink-muted">{t(locale, 'footer.note')}</p>
+<footer data-pagefind-ignore class="mt-[clamp(3rem,7vw,6rem)]">
+  <div class="wrap flex flex-col gap-6 pb-12 pt-8 md:flex-row md:items-baseline md:justify-between">
+    <div>
+      <a href={getLocalizedPath('/', locale)} class="font-serif text-2xl text-ink">
+        Data Career Guide
+      </a>
+      <p class="t-small mt-2 text-ink-muted">{t(locale, 'footer.note')}</p>
     </div>
 
     <nav aria-label={t(locale, 'footer.links')}>
-      <ul class="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <ul class="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:gap-x-7">
         {
           links.map((link) => (
             <li>
@@ -44,7 +44,7 @@ const links = [
                 href={link.href}
                 rel={link.external ? 'noreferrer noopener' : undefined}
                 target={link.external ? '_blank' : undefined}
-                class="inline-flex min-h-10 items-center text-sm text-ink-secondary underline decoration-border-strong decoration-1 underline-offset-4 hover:text-ink"
+                class="inline-flex min-h-10 items-center text-[0.9375rem] text-ink-secondary hover:text-accent"
               >
                 {link.label}
               </a>
@@ -55,12 +55,21 @@ const links = [
           <button
             type="button"
             data-dcg-consent-settings
-            class="inline-flex min-h-10 items-center text-sm text-ink-secondary underline decoration-border-strong decoration-1 underline-offset-4 hover:text-ink"
+            class="inline-flex min-h-10 items-center text-[0.9375rem] text-ink-secondary hover:text-accent"
           >
-            {locale === 'en' ? 'Cookie Preferences' : 'Preferências de cookies'}
+            {locale === 'en' ? 'Cookie preferences' : 'Preferências de cookies'}
           </button>
         </li>
       </ul>
+
+      <a
+        href={repo}
+        rel="noreferrer noopener"
+        target="_blank"
+        class="t-small mt-2 inline-block text-ink-muted hover:text-accent"
+      >
+        github.com/datacareer-guide
+      </a>
     </nav>
   </div>
 </footer>

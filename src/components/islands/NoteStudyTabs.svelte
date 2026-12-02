@@ -9,7 +9,6 @@
   import { ArrowLeft, ArrowRight, Check, CircleX, RotateCcw } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
 
-  import Badge from '@/components/ui/Badge.svelte';
   import Button from '@/components/ui/Button.svelte';
   import type { StudyFlashcard, StudyQuizQuestion } from '@/lib/graph';
   import { pickLocalized, t, type Locale } from '@/lib/i18n';
@@ -78,10 +77,6 @@
           : 'Médio',
   );
 
-  const difficultyVariant = $derived(
-    card?.difficulty === 'easy' ? 'done' : card?.difficulty === 'hard' ? 'branch' : 'progress',
-  );
-
   let questionIndex = $state(0);
   let answers = $state<Record<string, string>>({});
   let revealed = $state<Record<string, boolean>>({});
@@ -122,7 +117,7 @@
   <div
     role="tablist"
     aria-label={groupLabel}
-    class="flex min-w-0 flex-wrap items-center gap-1 border-b border-border"
+    class="flex min-w-0 flex-wrap items-center gap-4"
   >
     {#each tabs as tab, index (tab.value)}
       <button
@@ -136,8 +131,8 @@
         onclick={() => (active = tab.value)}
         onkeydown={(event) => onTabKeydown(event, index)}
         class={cn(
-          '-mb-px inline-flex min-h-10 items-center gap-2 rounded-t-control border-b-2 px-3',
-          'text-sm font-medium coarse:min-h-11',
+          'inline-flex min-h-10 items-center gap-2 border-b-2 pb-1',
+          'text-[0.9375rem] font-medium coarse:min-h-11',
           active === tab.value
             ? 'border-accent text-ink'
             : 'border-transparent text-ink-secondary hover:text-ink',
@@ -179,22 +174,22 @@
     {:else}
       <div class="flex flex-col gap-3">
         <div class="flex items-center justify-between gap-3">
-          <span class="tabular-nums font-mono text-xs text-ink-muted">
+          <span class="tabular-nums t-small text-ink-muted">
             {cardIndex + 1} {t(locale, 'study.cardOf')} {flashcards.length}
           </span>
-          <Badge variant={difficultyVariant}>{difficultyLabel}</Badge>
+          <span class="t-small text-ink-muted">{difficultyLabel}</span>
         </div>
 
         <button
           type="button"
           onclick={() => (flipped = !flipped)}
           aria-label={t(locale, 'study.flipCard')}
-          class="min-h-32 w-full rounded-card border border-border-strong bg-surface p-4 text-left hover:border-accent-border"
+          class="min-h-32 w-full bg-surface p-5 text-left hover:text-accent"
         >
-          <span class="block text-xs uppercase tracking-[0.08em] text-ink-muted">
+          <span class="t-small block text-ink-muted">
             {flipped ? t(locale, 'study.showAnswer') : t(locale, 'study.flipCard')}
           </span>
-          <span class="mt-2 block text-sm leading-6 text-ink">
+          <span class="mt-2 block text-[1.0625rem] leading-6 text-ink">
             {flipped ? pickLocalized(card.back, locale) : pickLocalized(card.front, locale)}
           </span>
         </button>
@@ -229,10 +224,10 @@
     {:else}
       <div class="flex flex-col gap-3">
         <div class="flex items-center justify-between gap-3">
-          <span class="tabular-nums font-mono text-xs text-ink-muted">
+          <span class="tabular-nums t-small text-ink-muted">
             {questionIndex + 1} {t(locale, 'study.cardOf')} {quiz.length}
           </span>
-          <span class="tabular-nums font-mono text-xs text-ink-muted">
+          <span class="tabular-nums t-small text-ink-muted">
             {t(locale, 'study.score')} {score}/{quiz.length}
           </span>
         </div>
@@ -248,12 +243,12 @@
             <li>
               <label
                 class={cn(
-                  'flex min-h-10 cursor-pointer items-start gap-2 rounded-card border px-3 py-2 text-sm leading-6 coarse:min-h-11',
+                  'flex min-h-10 cursor-pointer items-start gap-2 px-3 py-2 text-[0.9375rem] leading-6 coarse:min-h-11',
                   checked && isAnswer
-                    ? 'border-done-border bg-done-soft text-done'
+                    ? 'bg-done-soft text-done'
                     : checked && isChosen
-                      ? 'border-progress-border bg-progress-soft text-progress'
-                      : 'border-border bg-surface text-ink-secondary hover:border-border-strong',
+                      ? 'bg-progress-soft text-progress'
+                      : 'bg-surface text-ink-secondary hover:text-ink',
                 )}
               >
                 <input
@@ -285,8 +280,8 @@
         </ul>
 
         {#if checked}
-          <div class="rounded-card border border-border bg-surface-muted p-3">
-            <p class="text-xs font-medium text-ink">{t(locale, 'study.showAnswer')}</p>
+          <div class="bg-surface-muted p-4">
+            <p class="t-small font-medium text-ink">{t(locale, 'study.showAnswer')}</p>
             <p class="mt-1 text-sm leading-6 text-ink-secondary">
               {pickLocalized(question.explanation, locale)}
             </p>

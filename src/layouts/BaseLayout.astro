@@ -35,24 +35,13 @@ const canonical = new URL(currentPath, site).href;
 const ptHref = new URL(getLocalizedPath(currentPath, 'pt'), site).href;
 const enHref = new URL(getLocalizedPath(currentPath, 'en'), site).href;
 const htmlLang = locale === 'en' ? 'en' : 'pt-BR';
-
-/**
- * Runs before the stylesheet paints: an explicit choice always wins, and the
- * fallback is the light theme, so no visitor ever sees a flash of the wrong
- * palette. Kept inline and dependency-free on purpose.
- */
-const themeInitScript = `(function(){var key='dcg:theme';var allowed=['light','dark','sepia','nord'];var next='light';try{var stored=window.localStorage.getItem(key);if(stored&&allowed.indexOf(stored)!==-1){next=stored;}}catch(e){}document.documentElement.dataset.theme=next;})();`;
 ---
 
-<!doctype html>
 <html lang={htmlLang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
-
-    <!-- Theme first: the palette must be decided before the first paint. -->
-    <script is:inline set:html={themeInitScript}></script>
 
     <!-- Consent Mode v2: every storage category starts denied. -->
     <script is:inline set:html={buildConsentInitScript()}></script>
