@@ -46,3 +46,24 @@ jobs:
           path: dist
           retention-days: 7
           if-no-files-found: error
+
+  a11y:
+    name: accessibility (axe-core, WCAG A/AA)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # The script serves dist and drives the Chrome that ships with the runner.
+      - name: Run the axe check
+        run: bun run a11y
