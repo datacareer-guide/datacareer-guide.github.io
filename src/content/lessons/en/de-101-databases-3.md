@@ -1,5 +1,5 @@
 ---
-moduleId: de-101-databases
+courseId: de-101-databases
 order: 3
 title: Columnar, compression, and why pipelines exist
 goal: Explain why columnar storage and compression make the analytical load separate — and therefore why pipelines exist.

@@ -6,7 +6,7 @@
  */
 import Plate from '@/components/ds/Plate.svelte';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { loadSiteData, listLessonsByModule } from '@/lib/content-loader';
+import { loadSiteData, listLessonsByCourse } from '@/lib/content-loader';
 import { certHref, noteHref } from '@/lib/graph';
 import { getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
 
@@ -33,7 +33,7 @@ const description = track.description ? pickLocalized(track.description, locale)
 const lessonHref = (slug: string): string =>
   isEn ? `/en/lessons/${slug}` : `/lessons/${slug}`;
 
-const lessonsByModule = await listLessonsByModule(locale);
+const lessonsByModule = await listLessonsByCourse(locale);
 
 const moduleTitle = (id: string): string => {
   for (const tier of track.tiers) {

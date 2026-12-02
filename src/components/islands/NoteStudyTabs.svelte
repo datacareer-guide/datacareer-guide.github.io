@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
+
   import Quiz from '@/components/quiz/Quiz.svelte';
   /**
    * Note / Flashcards / Quiz tabs.
@@ -21,23 +23,26 @@
     locale,
     flashcards = [],
     quiz = null,
+    showNote = true,
     children,
   }: {
     locale: Locale;
     flashcards?: StudyFlashcard[];
     quiz?: StudyQuiz | null;
+    /** A certification page has no note panel; the syllabus replaces it. */
+    showNote?: boolean;
     children?: Snippet;
   } = $props();
 
   const tabs: { value: TabValue; label: string; count?: number }[] = $derived([
-    { value: 'note', label: t(locale, 'study.note') },
-    { value: 'flashcards', label: t(locale, 'study.flashcards'), count: flashcards.length },
-    { value: 'quiz', label: t(locale, 'study.quiz'), count: quiz?.questions.length ?? 0 },
+    ...(showNote ? [{ value: 'note' as const, label: t(locale, 'study.note') }] : []),
+    { value: 'flashcards' as const, label: t(locale, 'study.flashcards'), count: flashcards.length },
+    { value: 'quiz' as const, label: t(locale, 'study.quiz'), count: quiz?.questions.length ?? 0 },
   ]);
 
   const groupLabel = $derived(locale === 'en' ? 'Study material' : 'Material de estudo');
 
-  let active = $state<TabValue>('note');
+  let active = $state<TabValue>(untrack(() => showNote) ? 'note' : 'flashcards');
   let tabEls: HTMLButtonElement[] = [];
 
   function onTabKeydown(event: KeyboardEvent, index: number): void {

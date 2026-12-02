@@ -1,5 +1,5 @@
 ---
-moduleId: de-101-databases
+courseId: de-101-databases
 order: 2
 title: Normalizar ou desnormalizar
 goal: Decidir entre 3NF e modelo estrela a partir do padrão de acesso da tabela.

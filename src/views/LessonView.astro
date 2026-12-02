@@ -12,9 +12,9 @@ import CourseEnd from '@/components/course/CourseEnd.svelte';
 import Quiz from '@/components/quiz/Quiz.svelte';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import {
+  getCourse,
   getLessonBySlug,
-  getTrackByModuleId,
-  listLessonsByModule,
+  listLessonsByCourse,
   loadSiteData,
 } from '@/lib/content-loader';
 import { certHref, trackHref } from '@/lib/graph';
@@ -38,70 +38,67 @@ if (lesson === undefined) {
 }
 
 const { entry } = lesson;
-const moduleId = entry.data.moduleId;
+const courseId = entry.data.courseId;
 const { Content } = await render(entry);
 
-const track = await getTrackByModuleId(moduleId);
-if (track === undefined) {
-  throw new Error(`LessonView: lesson "${slug}" points at unknown module "${moduleId}".`);
+const course = await getCourse(courseId, locale);
+if (course === undefined) {
+  throw new Error(`LessonView: lesson "${slug}" points at unknown course "${courseId}".`);
 }
 
-const moduleTitle = (() => {
-  for (const tier of track.track.tiers) {
-    const found = tier.modules.find((module) => module.id === moduleId);
-    if (found) return pickLocalized(found.title, locale);
-  }
-  return moduleId;
-})();
-
-const lessonsByModule = await listLessonsByModule(locale);
-const moduleLessons = lessonsByModule.get(moduleId) ?? [];
-const lessonIndex = moduleLessons.findIndex((candidate) => candidate.slug === slug);
-const previous = lessonIndex > 0 ? moduleLessons[lessonIndex - 1] : undefined;
+const siteData = await loadSiteData();
+const lessonsByCourse = await listLessonsByCourse(locale);
+const courseLessons = lessonsByCourse.get(courseId) ?? [];
+const lessonIndex = courseLessons.findIndex((candidate) => candidate.slug === slug);
+const previous = lessonIndex > 0 ? courseLessons[lessonIndex - 1] : undefined;
 const next =
-  lessonIndex >= 0 && lessonIndex < moduleLessons.length - 1
-    ? moduleLessons[lessonIndex + 1]
+  lessonIndex >= 0 && lessonIndex < courseLessons.length - 1
+    ? courseLessons[lessonIndex + 1]
     : undefined;
 
-/* Sidebar: one course at a time — this module, its lessons, the way out. */
-const trackModules = track.track.tiers.flatMap((tier) =>
-  tier.modules.map((module) => ({ tier, module })),
-);
-const currentCourse = trackModules.find((candidate) => candidate.module.id === moduleId);
-const courseCode = currentCourse ? currentCourse.tier.code : '';
-
-const sidebarLessons = moduleLessons.map((item) => ({
+const sidebarLessons = courseLessons.map((item) => ({
   slug: item.slug,
   title: item.entry.data.title,
   href: lessonHref(item.slug),
   minutes: item.entry.data.minutes,
 }));
 
+/* A track course also knows its track, its tier and its neighbours. */
+const trackRecord = course.kind === 'track' ? siteData.trackRecords.get(course.trackId) : undefined;
+const trackModules =
+  trackRecord?.track.tiers.flatMap((tier) => tier.modules.map((module) => ({ tier, module }))) ?? [];
+const currentModule = trackModules.find((candidate) => candidate.module.id === courseId);
+
 const coursesWithLessons = trackModules.filter(
-  (candidate) => (lessonsByModule.get(candidate.module.id) ?? []).length > 0,
+  (candidate) => (lessonsByCourse.get(candidate.module.id) ?? []).length > 0,
 );
 const coursePosition = coursesWithLessons.findIndex(
-  (candidate) => candidate.module.id === moduleId,
+  (candidate) => candidate.module.id === courseId,
 );
 const toCourseLink = (candidate: (typeof coursesWithLessons)[number] | undefined) => {
   if (!candidate) return null;
-  const first = (lessonsByModule.get(candidate.module.id) ?? [])[0];
+  const first = (lessonsByCourse.get(candidate.module.id) ?? [])[0];
   if (!first) return null;
   return { title: pickLocalized(candidate.module.title, locale), href: lessonHref(first.slug) };
 };
-const previousCourse = coursePosition > 0 ? toCourseLink(coursesWithLessons[coursePosition - 1]) : null;
+const previousCourse =
+  coursePosition > 0 ? toCourseLink(coursesWithLessons[coursePosition - 1]) : null;
 const nextCourse =
   coursePosition >= 0 && coursePosition < coursesWithLessons.length - 1
     ? toCourseLink(coursesWithLessons[coursePosition + 1])
     : null;
 
-/* PROTOTYPE data: what the end of this course could show. */
-const courseNotes = currentCourse ? (currentCourse.module.notes ?? []) : [];
-const siteData = await loadSiteData();
-const courseCerts = [...siteData.certRecords.values()]
+const courseHref =
+  course.kind === 'track'
+    ? trackHref(locale, course.trackId)
+    : certHref(locale, course.id);
+
+/* What closes this course: a project for a track course, the exam for a certification. */
+const courseNotes = currentModule ? (currentModule.module.notes ?? []) : [];
+const coveringCerts = [...siteData.certRecords.values()]
   .filter(({ cert }) =>
     (cert.domains ?? []).some((domain) =>
-      (domain.notes ?? []).some((slug) => courseNotes.includes(slug)),
+      (domain.notes ?? []).some((noteSlug) => courseNotes.includes(noteSlug)),
     ),
   )
   .map(({ cert }) => ({
@@ -110,42 +107,26 @@ const courseCerts = [...siteData.certRecords.values()]
     href: certHref(locale, cert.id),
   }));
 
-
-const refKindLabel = (kind: string): string =>
-  isEn
-    ? ({ 'official-docs': 'official docs', book: 'book', article: 'article', video: 'video', repo: 'repository' } as Record<string, string>)[kind] ?? kind
-    : ({ 'official-docs': 'documentação oficial', book: 'livro', article: 'artigo', video: 'vídeo', repo: 'repositório' } as Record<string, string>)[kind] ?? kind;
-
-const copy = isEn
+const certification = course.kind === 'certification' ? siteData.certRecords.get(course.id) : undefined;
+const examEnding = certification
   ? {
-      home: 'Home',
-      tracks: 'Tracks',
-      minutes: 'min',
-      sources: 'Sources',
-      prevNext: 'Lessons in this module',
-      previous: 'Previous',
-      next: 'Next',
+      title: pickLocalized(certification.cert.title, locale),
+      guideLabel: isEn ? 'Official guide' : 'Guia oficial',
+      guideUrl: certification.cert.officialGuideUrl,
+      domains: (certification.cert.domains ?? []).map((domain) => ({
+        title: pickLocalized(domain.title, locale),
+        weight: domain.weight ?? '',
+      })),
     }
-  : {
-      home: 'Início',
-      tracks: 'Trilhas',
-      minutes: 'min',
-      sources: 'Fontes',
-      prevNext: 'Lições deste módulo',
-      previous: 'Anterior',
-      next: 'Próxima',
-    };
-
-const trackHrefHere = trackHref(locale, track.track.id);
-
-const courseProject = currentCourse?.module.project;
-const lastLesson = moduleLessons[moduleLessons.length - 1];
-const lastLessonHref = lastLesson
-  ? `${lessonHref(lastLesson.slug)}#dcg-course-end`
   : null;
+
+const courseProject = currentModule?.module.project;
+const lastLesson = courseLessons[courseLessons.length - 1];
+const lastLessonHref = lastLesson ? `${lessonHref(lastLesson.slug)}#dcg-course-end` : null;
+
 const courseEndData = {
-  courseTitle: moduleTitle,
-  lessonCount: moduleLessons.length,
+  courseTitle: course.title,
+  lessonCount: courseLessons.length,
   project: courseProject
     ? {
         title: pickLocalized(courseProject.title, locale),
@@ -156,11 +137,43 @@ const courseEndData = {
         criteria: (courseProject.criteria ?? []).map((item) => pickLocalized(item, locale)),
       }
     : null,
-  certs: courseCerts,
+  exam: examEnding,
+  certs: coveringCerts,
   nextCourse,
-  trackHref: trackHrefHere,
-  trackTitle: pickLocalized(track.track.title, locale),
+  trackHref: courseHref,
+  trackTitle: course.kind === 'track' ? course.trackTitle : course.title,
 };
+
+const trackHrefHere = courseHref;
+
+/** Reference kinds in the page's language; `kind` is schema vocabulary, not UI. */
+const refKindLabel = (kind: string): string =>
+  isEn
+    ? ({ 'official-docs': 'official docs', book: 'book', article: 'article', video: 'video', repo: 'repository' } as Record<string, string>)[kind] ?? kind
+    : ({ 'official-docs': 'documentação oficial', book: 'livro', article: 'artigo', video: 'vídeo', repo: 'repositório' } as Record<string, string>)[kind] ?? kind;
+
+const copy = isEn
+  ? {
+      home: 'Home',
+      tracks: 'Tracks',
+      certifications: 'Certifications',
+      minutes: 'min',
+      sources: 'Sources',
+      prevNext: 'Lessons in this course',
+      previous: 'Previous',
+      next: 'Next',
+    }
+  : {
+      home: 'Início',
+      tracks: 'Trilhas',
+      certifications: 'Certificações',
+      minutes: 'min',
+      sources: 'Fontes',
+      prevNext: 'Lições deste curso',
+      previous: 'Anterior',
+      next: 'Próxima',
+    };
+
 const pageDescription = entry.data.goal;
 ---
 
@@ -182,7 +195,7 @@ const pageDescription = entry.data.goal;
         </li>
         <li aria-hidden="true">/</li>
         <li>
-          <a href={trackHrefHere}>{pickLocalized(track.track.title, locale)}</a>
+          <a href={trackHrefHere}>{(course.kind === 'track' ? course.trackTitle : course.title)}</a>
         </li>
         <li aria-hidden="true">/</li>
         <li aria-current="page" class="crumbs-current">{entry.data.title}</li>
@@ -194,10 +207,10 @@ const pageDescription = entry.data.goal;
         <LessonSidebar
           client:load
           locale={locale}
-          trackTitle={pickLocalized(track.track.title, locale)}
+          trackTitle={course.kind === 'track' ? course.trackTitle : course.title}
           trackHref={trackHrefHere}
-          courseTitle={moduleTitle}
-          courseCode={courseCode}
+          courseTitle={course.title}
+          courseCode={course.code}
           lessons={sidebarLessons}
           currentSlug={slug}
           previousCourse={previousCourse}
@@ -212,7 +225,7 @@ const pageDescription = entry.data.goal;
           <h1 class="t-head lesson-title">{entry.data.title}</h1>
           <p class="t-lead lesson-goal">{entry.data.goal}</p>
           <p class="t-small lesson-meta">
-            {moduleTitle}
+            {course.title}
             <span aria-hidden="true"> · </span>
             <span class="tabular-nums">{entry.data.minutes} {copy.minutes}</span>
           </p>

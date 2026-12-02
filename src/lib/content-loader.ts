@@ -18,8 +18,8 @@ import type {
   StudyData,
   TrackData,
 } from '@/lib/graph';
-import { buildKnowledgeGraph } from '@/lib/graph';
-import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n';
+import { buildKnowledgeGraph, certHref, trackHref } from '@/lib/graph';
+import { DEFAULT_LOCALE, pickLocalized, type Locale } from '@/lib/i18n';
 import { parseNoteEntryId } from '@/lib/wikilinks';
 
 export type NoteEntry = CollectionEntry<'notes'>;
@@ -168,7 +168,7 @@ async function loadCollections(): Promise<SiteData> {
     .filter((entry) => entry.data.status === 'published')
     .sort(
       (a, b) =>
-        a.data.moduleId.localeCompare(b.data.moduleId) || a.data.order - b.data.order,
+        a.data.courseId.localeCompare(b.data.courseId) || a.data.order - b.data.order,
     );
 
   const trackRecords = new Map<string, TrackRecord>();
@@ -321,19 +321,83 @@ export async function listLessons(locale: Locale): Promise<LessonRecord[]> {
     .filter((record): record is LessonRecord => record !== undefined);
 }
 
-/** Published lessons of one locale grouped by module id, order preserved. */
-export async function listLessonsByModule(
+/** Published lessons of one locale grouped by course id, order preserved. */
+export async function listLessonsByCourse(
   locale: Locale,
 ): Promise<Map<string, LessonRecord[]>> {
   const lessons = await listLessons(locale);
-  const byModule = new Map<string, LessonRecord[]>();
+  const byCourse = new Map<string, LessonRecord[]>();
   for (const lesson of lessons) {
-    const moduleId = lesson.entry.data.moduleId;
-    const bucket = byModule.get(moduleId) ?? [];
+    const courseId = lesson.entry.data.courseId;
+    const bucket = byCourse.get(courseId) ?? [];
     bucket.push(lesson);
-    byModule.set(moduleId, bucket);
+    byCourse.set(courseId, bucket);
   }
-  return byModule;
+  return byCourse;
+}
+
+/** What a course is: a module of a track, or a certification. */
+export type CourseInfo =
+  | {
+      kind: 'track';
+      id: string;
+      title: string;
+      code: string;
+      href: string;
+      trackId: string;
+      trackTitle: string;
+    }
+  | {
+      kind: 'certification';
+      id: string;
+      title: string;
+      code: string;
+      href: string;
+      provider: string;
+      domains: number;
+    };
+
+/**
+ * Resolve a course id against the tracks first, then the certifications, so a
+ * lesson does not need to know which kind of course it hangs from.
+ */
+export async function getCourse(
+  courseId: string,
+  locale: Locale,
+): Promise<CourseInfo | undefined> {
+  const data = await loadSiteData();
+
+  for (const record of data.trackRecords.values()) {
+    for (const tier of record.track.tiers) {
+      const found = tier.modules.find((module) => module.id === courseId);
+      if (found) {
+        return {
+          kind: 'track',
+          id: courseId,
+          title: pickLocalized(found.title, locale),
+          code: tier.code,
+          href: trackHref(locale, record.track.id),
+          trackId: record.track.id,
+          trackTitle: pickLocalized(record.track.title, locale),
+        };
+      }
+    }
+  }
+
+  const cert = data.certRecords.get(courseId);
+  if (cert) {
+    return {
+      kind: 'certification',
+      id: courseId,
+      title: pickLocalized(cert.cert.title, locale),
+      code: cert.cert.code,
+      href: certHref(locale, courseId),
+      provider: cert.cert.provider,
+      domains: cert.cert.domains?.length ?? 0,
+    };
+  }
+
+  return undefined;
 }
 
 /** The track whose tiers contain the given module, if any. */

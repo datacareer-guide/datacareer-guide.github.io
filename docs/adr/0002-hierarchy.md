@@ -81,6 +81,18 @@ All mirrored under `/en/`.
   checkbox in the sidebar) or per course. Both readings are compatible with this graph; the sidebar
   is the only place that changes.
 
+## What is built
+
+- `lessons.courseId` names a track module or a certification; `getCourse` resolves either and the
+  lesson page works for both.
+- A lesson may carry `domainId` when its course is a certification, so the certification page can
+  group lessons by exam domain.
+- The certification page is a course page: header, syllabus from the official guide (domains,
+  weights, objectives, notes, docs), lessons per domain when they exist, then the study material.
+  Today it says plainly that there are no lessons yet.
+- A certification course ends on the exam: the lesson page shows the exam ending (guide, domains,
+  weights) instead of a project.
+
 ## Next feature: simulados
 
 A simulado is a course-ending assessment, not a lesson quiz. It needs what the lesson quiz

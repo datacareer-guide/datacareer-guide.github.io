@@ -1,5 +1,5 @@
 ---
-moduleId: de-101-databases
+courseId: de-101-databases
 order: 1
 title: OLTP versus OLAP
 goal: Distinguir os dois regimes de acesso e escolher o banco pelo padrão de acesso, não pela popularidade.

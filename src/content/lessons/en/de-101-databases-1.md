@@ -1,5 +1,5 @@
 ---
-moduleId: de-101-databases
+courseId: de-101-databases
 order: 1
 title: OLTP versus OLAP
 goal: Tell the two access regimes apart and pick a database by its access pattern, not by popularity.

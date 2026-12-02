@@ -6,7 +6,7 @@
  */
 import NoteStudyTabs from '@/components/islands/NoteStudyTabs.svelte';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { loadSiteData } from '@/lib/content-loader';
+import { loadSiteData, listLessonsByCourse } from '@/lib/content-loader';
 import { certHref, getStudyForCert, noteHref, trackHref } from '@/lib/graph';
 import { getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
 
@@ -20,6 +20,11 @@ const isEn = locale === 'en';
 const other: Locale = isEn ? 'pt' : 'en';
 
 const data = await loadSiteData();
+const lessonsByCourse = await listLessonsByCourse(locale);
+const courseLessons = lessonsByCourse.get(certId) ?? [];
+const lessonHref = (slug: string): string => (isEn ? `/en/lessons/${slug}` : `/lessons/${slug}`);
+const domainLessons = (domainId: string) =>
+  courseLessons.filter((item) => item.entry.data.domainId === domainId);
 const record = data.certRecords.get(certId);
 
 if (record === undefined) {
@@ -91,7 +96,11 @@ const copy = isEn
       uncovered: 'no note yet',
       statusLabel: 'Status',
       notesEmpty: 'No note covers this domain yet.',
-      studyNote: 'This is the aggregated study material of every note listed above.',
+      syllabusNote: 'The domains come from the official guide. Each one lists its objectives and the notes that cover them.',
+      studyNote: 'Flashcards and quizzes built from the notes of this certification.',
+      minutesLabel: 'min',
+      noLessons:
+        'This course has no lessons yet. The syllabus below is the official guide, so the course can be built on it.',
     }
   : {
       home: 'Início',
@@ -109,7 +118,11 @@ const copy = isEn
       uncovered: 'sem nota ainda',
       statusLabel: 'Situação',
       notesEmpty: 'Nenhuma nota cobre este domínio ainda.',
-      studyNote: 'Este é o material de estudo agregado de todas as notas listadas acima.',
+      syllabusNote: 'Os domínios vêm do guia oficial. Cada um lista os objetivos e as notas que os cobrem.',
+      studyNote: 'Flashcards e quiz montados a partir das notas desta certificação.',
+      minutesLabel: 'min',
+      noLessons:
+        'Este curso ainda não tem lições. A ementa abaixo é a do guia oficial, então o curso pode ser construído em cima dela.',
     };
 
 const objectiveTotal = domains.reduce((sum, domain) => sum + domain.objectives.length, 0);
@@ -159,6 +172,79 @@ const noteTotal = new Set(domains.flatMap((domain) => domain.notes.map((note) =>
       )}
     </header>
 
+    <section class="syllabus" aria-labelledby="dcg-cert-domains">
+      <h2 id="dcg-cert-domains" class="t-head">{copy.domainsTitle}</h2>
+      <p class="t-small study-note">{copy.syllabusNote}</p>
+      {courseLessons.length === 0 && <p class="t-small no-lessons">{copy.noLessons}</p>}
+
+      <ul class="domains" role="list">
+        {domains.map((domain) => (
+          <li class="domain" id={`domain-${domain.id}`}>
+            <h3 class="domain-title">{domain.title}</h3>
+            <p class="t-small domain-meta tabular-nums">
+              {domain.weight !== undefined && (
+                <span>
+                  {domain.weight}
+                  <span aria-hidden="true"> · </span>
+                </span>
+              )}
+              {domain.objectives.length} {copy.objectivesLabel.toLowerCase()}
+              <span aria-hidden="true"> · </span>
+              {domain.notes.length > 0 ? `${domain.notes.length} ${copy.covered}` : copy.uncovered}
+            </p>
+
+            {domainLessons(domain.id).length > 0 && (
+              <ul class="domain-lessons">
+                {domainLessons(domain.id).map((item) => (
+                  <li>
+                    <a class="link-prose" href={lessonHref(item.slug)}>{item.entry.data.title}</a>
+                    <span class="t-small domain-lesson-time tabular-nums">
+                      {item.entry.data.minutes} {copy.minutesLabel}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {domain.objectives.length > 0 && (
+              <ul class="objectives">
+                {domain.objectives.map((objective) => (
+                  <li>{objective}</li>
+                ))}
+              </ul>
+            )}
+
+            {domain.notes.length === 0 ? (
+              <p class="t-small domain-empty">{copy.notesEmpty}</p>
+            ) : (
+              <ul class="domain-notes" aria-label={copy.notesLabel}>
+                {domain.notes.map((note) => (
+                  <li>
+                    <a class="link-prose" href={note.href}>
+                      {note.title}
+                    </a>
+                    <span class="t-small note-level tabular-nums">{note.level}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {domain.officialDocs.length > 0 && (
+              <ul class="domain-docs" aria-label={copy.docsLabel}>
+                {domain.officialDocs.map((doc) => (
+                  <li>
+                    <a class="t-small doc-link" href={doc.url} rel="noreferrer noopener" target="_blank">
+                      {doc.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+
     <section class="study" aria-labelledby="dcg-cert-study">
       <h2 id="dcg-cert-study" class="t-head">{copy.studyTitle}</h2>
       <p class="t-small study-note">{copy.studyNote}</p>
@@ -166,75 +252,10 @@ const noteTotal = new Set(domains.flatMap((domain) => domain.notes.map((note) =>
       <NoteStudyTabs
         client:load
         locale={locale}
+        showNote={false}
         flashcards={studyCollection.flashcards}
         quiz={studyCollection.quiz}
-      >
-        <section aria-labelledby="dcg-cert-domains">
-          <h2 id="dcg-cert-domains" class="t-head">{copy.domainsTitle}</h2>
-
-          <ul class="domains" role="list">
-            {domains.map((domain) => (
-              <li class="domain" id={`domain-${domain.id}`}>
-                <h3 class="domain-title">{domain.title}</h3>
-
-                <p class="t-small domain-meta tabular-nums">
-                  {domain.weight !== undefined && (
-                    <span>
-                      {domain.weight}
-                      <span aria-hidden="true"> · </span>
-                    </span>
-                  )}
-                  {domain.objectives.length} {copy.objectivesLabel.toLowerCase()}
-                  <span aria-hidden="true"> · </span>
-                  {domain.notes.length > 0
-                    ? `${domain.notes.length} ${copy.covered}`
-                    : copy.uncovered}
-                </p>
-
-                {domain.objectives.length > 0 && (
-                  <ul class="objectives">
-                    {domain.objectives.map((objective) => (
-                      <li>{objective}</li>
-                    ))}
-                  </ul>
-                )}
-
-                {domain.notes.length === 0 ? (
-                  <p class="t-small domain-empty">{copy.notesEmpty}</p>
-                ) : (
-                  <ul class="domain-notes" aria-label={copy.notesLabel}>
-                    {domain.notes.map((note) => (
-                      <li>
-                        <a class="link-prose" href={note.href}>
-                          {note.title}
-                        </a>
-                        <span class="t-small note-level tabular-nums">{note.level}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-
-                {domain.officialDocs.length > 0 && (
-                  <ul class="domain-docs" aria-label={copy.docsLabel}>
-                    {domain.officialDocs.map((doc) => (
-                      <li>
-                        <a
-                          class="t-small doc-link"
-                          href={doc.url}
-                          rel="noreferrer noopener"
-                          target="_blank"
-                        >
-                          {doc.title}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      </NoteStudyTabs>
+      />
     </section>
 
     {

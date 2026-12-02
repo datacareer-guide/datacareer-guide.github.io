@@ -48,7 +48,10 @@ const reference = z.object({
 const lessons = defineCollection({
   loader: glob({ pattern: '{pt,en}/*.md', base: './src/content/lessons' }),
   schema: z.object({
-    moduleId: z.string(),
+    /** The course this lesson belongs to: a track module id or a certification id. */
+    courseId: z.string(),
+    /** For a certification course, which exam domain the lesson covers. */
+    domainId: z.string().optional(),
     order: z.number().int(),
     title: z.string(),
     /** One line: what the reader can do when the lesson is done. */

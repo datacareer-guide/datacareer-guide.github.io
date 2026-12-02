@@ -14,6 +14,13 @@
       deliverable: string;
       criteria: string[];
     } | null;
+    /** A certification course ends on the exam, not on a project. */
+    exam?: {
+      title: string;
+      guideLabel: string;
+      guideUrl: string;
+      domains: { title: string; weight: string }[];
+    } | null;
     certs: { code: string; title: string; href: string }[];
     nextCourse: { title: string; href: string } | null;
     trackHref: string;
@@ -37,6 +44,10 @@
           deliverable: 'What you hand in',
           criteria: 'It is right when',
           exam: 'Exam',
+          examLead:
+            'This course prepares you for the certification exam. The exam itself belongs to the vendor: the syllabus below is theirs, taken from the official guide.',
+          domains: 'Domains',
+          guide: 'Official guide',
           noCert: 'No certification covers this course yet.',
           next: 'Next course',
           track: 'Back to the track',
@@ -49,6 +60,10 @@
           deliverable: 'O que você entrega',
           criteria: 'Está certo quando',
           exam: 'Prova',
+          examLead:
+            'Este curso prepara para a prova de certificação. A prova é do fornecedor: a ementa abaixo é dele, tirada do guia oficial.',
+          domains: 'Domínios',
+          guide: 'Guia oficial',
           noCert: 'Nenhuma certificação cobre este curso ainda.',
           next: 'Próximo curso',
           track: 'Voltar para a trilha',
@@ -80,6 +95,27 @@
         </ul>
       </div>
     {/if}
+  {:else if data.exam}
+    <h2 id="dcg-course-end" class="t-head">{copy.exam}: {data.exam.title}</h2>
+    <p class="t-lead scenario">{copy.examLead}</p>
+
+    <div class="block">
+      <p class="t-small label">{copy.domains}</p>
+      <ul class="domains">
+        {#each data.exam.domains as domain, index (index)}
+          <li>
+            <span>{domain.title}</span>
+            {#if domain.weight}<span class="weight tabular-nums">{domain.weight}</span>{/if}
+          </li>
+        {/each}
+      </ul>
+    </div>
+
+    <p class="next">
+      <a class="link-prose" href={data.exam.guideUrl} rel="noreferrer noopener" target="_blank">
+        {copy.guide}
+      </a>
+    </p>
   {:else}
     <h2 id="dcg-course-end" class="t-head">{copy.title}</h2>
     <p class="t-lead scenario muted-line">{copy.noProject}</p>
@@ -137,6 +173,29 @@
   .block p + p,
   .block .criteria {
     margin-block-start: 0.4rem;
+  }
+
+  .domains {
+    list-style: none;
+    margin: 0.4rem 0 0;
+    padding: 0;
+    max-inline-size: 40rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: var(--step-body);
+  }
+
+  .domains li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--ink-secondary);
+  }
+
+  .domains .weight {
+    color: var(--ink-muted);
+    font-size: var(--step-small);
   }
 
   .criteria {
