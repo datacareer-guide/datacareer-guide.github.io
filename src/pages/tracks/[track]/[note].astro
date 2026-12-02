@@ -1,0 +1,20 @@
+---
+/** Thin route: the study workspace for every (track, note) pair the track references. */
+import type { GetStaticPaths } from 'astro';
+
+import { loadSiteData } from '@/lib/content-loader';
+import WorkspaceView from '@/views/WorkspaceView.astro';
+
+export const getStaticPaths = (async () => {
+  const data = await loadSiteData();
+  return [...data.trackRecords.values()].flatMap(({ track }) => {
+    const slugs = [...new Set(track.tiers.flatMap((tier) => tier.modules.flatMap((module) => module.notes ?? [])))];
+    return slugs.map((slug) => ({ params: { track: track.id, note: slug } }));
+  });
+}) satisfies GetStaticPaths;
+
+const trackId = Astro.params.track ?? '';
+const slug = Astro.params.note ?? '';
+---
+
+<WorkspaceView locale="pt" trackId={trackId} slug={slug} />

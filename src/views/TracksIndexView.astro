@@ -1,0 +1,226 @@
+---
+/**
+ * Tracks index: one card per track, with its tiers and module list. The card
+ * is the table of contents for the atlas; the atlas itself lives on the track
+ * page (Zoom 1) and the study workspace (Zoom 2).
+ */
+import Badge from '@/components/ui/Badge.svelte';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { loadSiteData } from '@/lib/content-loader';
+import { certHref, noteHref, trackHref } from '@/lib/graph';
+import { getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEn = locale === 'en';
+
+const data = await loadSiteData();
+
+const tracks = [...data.trackRecords.values()].map(({ track }) => {
+  const modules = track.tiers.flatMap((tier) => tier.modules);
+  const noteSlugs = new Set(modules.flatMap((module) => module.notes ?? []));
+
+  return {
+    id: track.id,
+    href: trackHref(locale, track.id),
+    title: pickLocalized(track.title, locale),
+    subtitle: track.subtitle ? pickLocalized(track.subtitle, locale) : '',
+    description: track.description ? pickLocalized(track.description, locale) : '',
+    moduleCount: modules.length,
+    noteCount: noteSlugs.size,
+    tiers: track.tiers.map((tier) => ({
+      id: tier.id,
+      code: tier.code,
+      title: pickLocalized(tier.title, locale),
+      modules: tier.modules.map((module) => ({
+        id: module.id,
+        title: pickLocalized(module.title, locale),
+        summary: pickLocalized(module.summary, locale),
+        note: module.notes?.[0],
+        requires: module.requires ?? [],
+      })),
+    })),
+    branches: (track.branches ?? []).map((branch) => ({
+      id: branch.toTrack,
+      href: trackHref(locale, branch.toTrack),
+      label: pickLocalized(branch.label, locale),
+    })),
+    certs: (track.relatedCerts ?? []).flatMap((id) => {
+      const record = data.certRecords.get(id);
+      return record
+        ? [{ id, code: record.cert.code, title: pickLocalized(record.cert.title, locale) }]
+        : [];
+    }),
+  };
+});
+
+const copy = isEn
+  ? {
+      title: 'Tracks',
+      description:
+        'Three data-career tracks in explicit tiers. Every module points at atomic notes and declares its prerequisites, so study behaves like a graph instead of a page sequence.',
+      eyebrow: 'Zoom 1 · Track atlas',
+      lead: 'Each track is a set of tiers whose modules point at atomic notes and declare dependencies. Read a module summary here, then open the atlas to see prerequisites and branches drawn as a graph.',
+      modulesLabel: 'modules',
+      notesLabel: 'notes',
+      openAtlas: 'Open the atlas',
+      branchesLabel: 'Branches',
+      certsLabel: 'Related certifications',
+      requiresLabel: 'Requires',
+      moduleNotesLabel: 'Notes',
+    }
+  : {
+      title: 'Trilhas',
+      description:
+        'Três trilhas de carreira em dados, em níveis explícitos. Todo módulo aponta para notas atômicas e declara pré-requisitos, então o estudo se comporta como um grafo, não como uma sequência de páginas.',
+      eyebrow: 'Zoom 1 · Atlas de trilhas',
+      lead: 'Cada trilha é um conjunto de níveis com módulos que apontam para notas atômicas e declaram dependências. Leia o resumo de um módulo aqui e abra o atlas para ver pré-requisitos e ramos desenhados como grafo.',
+      modulesLabel: 'módulos',
+      notesLabel: 'notas',
+      openAtlas: 'Abrir o atlas',
+      branchesLabel: 'Ramos',
+      certsLabel: 'Certificações relacionadas',
+      requiresLabel: 'Requer',
+      moduleNotesLabel: 'Notas',
+    };
+---
+
+<BaseLayout
+  title={`${copy.title} · Data Career Guide`}
+  description={copy.description}
+  locale={locale}
+  currentPath={getLocalizedPath('/tracks', locale)}
+>
+  <div class="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6">
+    <header class="flex flex-col gap-2">
+      <p class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">{copy.eyebrow}</p>
+      <h1 class="text-[2rem] font-bold leading-tight tracking-[-0.01em] text-ink">{copy.title}</h1>
+      <p class="max-w-[68ch] text-base leading-7 text-ink-secondary">{copy.lead}</p>
+    </header>
+
+    <ul class="mt-8 flex flex-col gap-6">
+      {
+        tracks.map((track) => (
+          <li class="min-w-0 rounded-panel border border-border bg-surface p-4 sm:p-6">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="min-w-0">
+                <h2 class="text-xl font-semibold tracking-[-0.01em] text-ink">
+                  <a
+                    href={track.href}
+                    class="underline decoration-border-strong decoration-1 underline-offset-4 hover:text-accent"
+                  >
+                    {track.title}
+                  </a>
+                </h2>
+                <p class="mt-1 text-sm font-medium text-ink-secondary">{track.subtitle}</p>
+              </div>
+              <p class="flex items-baseline gap-4">
+                <span class="flex items-baseline gap-1">
+                  <span class="tabular-nums font-mono text-sm font-semibold text-ink">
+                    {track.moduleCount}
+                  </span>
+                  <span class="text-xs text-ink-muted">{copy.modulesLabel}</span>
+                </span>
+                <span class="flex items-baseline gap-1">
+                  <span class="tabular-nums font-mono text-sm font-semibold text-ink">
+                    {track.noteCount}
+                  </span>
+                  <span class="text-xs text-ink-muted">{copy.notesLabel}</span>
+                </span>
+              </p>
+            </div>
+
+            {track.description !== '' && (
+              <p class="mt-3 max-w-[68ch] text-sm leading-6 text-ink-secondary">
+                {track.description}
+              </p>
+            )}
+
+            <div class="mt-4 grid gap-4 lg:grid-cols-3">
+              {track.tiers.map((tier) => (
+                <section class="min-w-0">
+                  <div class="flex items-center gap-2 border-b border-border pb-2">
+                    <span class="tabular-nums inline-flex items-center rounded-chip border border-branch-border bg-branch-soft px-1.5 py-0.5 font-mono text-xs text-branch">
+                      {tier.code}
+                    </span>
+                    <h3 class="truncate text-sm font-semibold text-ink">{tier.title}</h3>
+                  </div>
+                  <ul class="mt-2 flex flex-col gap-2">
+                    {tier.modules.map((module) => (
+                      <li class="min-w-0">
+                        <p class="text-sm font-medium leading-5 text-ink">
+                          {module.note ? (
+                            <a
+                              href={noteHref(locale, module.note)}
+                              class="underline decoration-border-strong decoration-1 underline-offset-4 hover:text-accent"
+                            >
+                              {module.title}
+                            </a>
+                          ) : (
+                            module.title
+                          )}
+                        </p>
+                        <p class="mt-0.5 text-xs leading-5 text-ink-secondary">{module.summary}</p>
+                        {module.requires.length > 0 && (
+                          <p class="mt-1 font-mono text-[0.6875rem] text-ink-muted">
+                            {copy.requiresLabel} {module.requires.length}
+                          </p>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+
+            {(track.branches.length > 0 || track.certs.length > 0) && (
+              <div class="mt-4 flex flex-col gap-3 border-t border-border pt-3">
+                {track.branches.length > 0 && (
+                  <div>
+                    <p class="text-xs font-medium text-ink-muted">{copy.branchesLabel}</p>
+                    <ul class="mt-1 flex flex-wrap gap-1">
+                      {track.branches.map((branch) => (
+                        <li>
+                          <Badge variant="branch" href={branch.href}>
+                            <span aria-hidden="true">⑂</span>
+                            {branch.label}
+                          </Badge>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {track.certs.length > 0 && (
+                  <div>
+                    <p class="text-xs font-medium text-ink-muted">{copy.certsLabel}</p>
+                    <ul class="mt-1 flex flex-wrap gap-1">
+                      {track.certs.map((cert) => (
+                        <li>
+                          <Badge variant="cert" href={certHref(locale, cert.id)}>
+                            <span aria-hidden="true">◆</span>
+                            <span class="font-mono">{cert.code}</span>
+                            <span class="truncate">{cert.title}</span>
+                          </Badge>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <a
+              href={track.href}
+              class="mt-4 inline-flex min-h-10 items-center text-sm font-medium text-accent underline decoration-1 underline-offset-4 hover:decoration-2"
+            >
+              {copy.openAtlas}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</BaseLayout>

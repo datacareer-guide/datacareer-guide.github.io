@@ -1,0 +1,327 @@
+---
+/**
+ * Standalone Zettelkasten note: the same note body as the workspace, without a
+ * track checklist beside it. Study tabs, local graph and backlinks travel with
+ * the note so a note read out of context still shows where it is used.
+ */
+import { render } from 'astro:content';
+
+import LocalGraph from '@/components/islands/LocalGraph.svelte';
+import NoteStudyTabs from '@/components/islands/NoteStudyTabs.svelte';
+import Badge from '@/components/ui/Badge.svelte';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getNoteBySlug, loadSiteData } from '@/lib/content-loader';
+import { getLocalGraph, getStudyForNote, noteHref, trackHref } from '@/lib/graph';
+import { getLocalizedPath, t, type Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+  slug: string;
+}
+
+const { locale, slug } = Astro.props;
+const isEn = locale === 'en';
+
+const data = await loadSiteData();
+const note = await getNoteBySlug(slug, locale);
+
+if (note === undefined) {
+  throw new Error(`NoteView: unknown note "${slug}". Check getStaticPaths.`);
+}
+
+const { entry } = note;
+const noteTitle = entry.data.title;
+const { Content } = await render(entry);
+
+const studyCollection = getStudyForNote(data.graph.study, { slug: note.slug, locale }, locale);
+const localGraph = getLocalGraph(data.graph, note.slug, locale);
+
+const editUrl = `https://github.com/datacareer-guide/datacareer-guide.github.io/blob/main/src/content/notes/${note.locale}/${note.slug}.md`;
+
+const levelVariant = (level: string): 'default' | 'accent' | 'branch' | 'cert' =>
+  level === '101' ? 'default' : level === '201' ? 'accent' : level === '301' ? 'branch' : 'cert';
+
+const updatedLabel = entry.data.updatedAt
+  ? new Intl.DateTimeFormat(isEn ? 'en-GB' : 'pt-BR', {
+      dateStyle: 'medium',
+      timeZone: 'UTC',
+    }).format(entry.data.updatedAt)
+  : undefined;
+
+const backlinks = note.node?.backlinks ?? [];
+const usedInTracks = note.node?.usedInTracks ?? [];
+const usedInCerts = note.node?.usedInCerts ?? [];
+
+const copy = isEn
+  ? {
+      home: 'Home',
+      notes: 'Notes',
+      updatedLabel: 'Updated',
+      tagsLabel: 'Tags',
+      refsLabel: 'Official docs',
+      studyTitle: 'Study material',
+      backlinksTitle: 'Backlinks',
+      usedInTitle: 'Used in',
+      inTracks: 'Tracks',
+      inCerts: 'Certifications',
+      emptyBacklinks: 'No note links here yet.',
+      emptyUsedIn: 'Not referenced by a track or certification yet.',
+      fallbackTitle: 'Translation pending',
+      fallbackNotice:
+        'This page has not been translated to English yet, so the Portuguese note is shown.',
+      fallbackCta: 'Help translate on GitHub',
+    }
+  : {
+      home: 'Início',
+      notes: 'Notas',
+      updatedLabel: 'Atualizada em',
+      tagsLabel: 'Tags',
+      refsLabel: 'Documentação oficial',
+      studyTitle: 'Material de estudo',
+      backlinksTitle: 'Backlinks',
+      usedInTitle: 'Usado em',
+      inTracks: 'Trilhas',
+      inCerts: 'Certificações',
+      emptyBacklinks: 'Nenhuma nota aponta para cá ainda.',
+      emptyUsedIn: 'Ainda não é referenciada por trilha ou certificação.',
+      fallbackTitle: 'Tradução pendente',
+      fallbackNotice:
+        'Esta nota ainda não foi traduzida para o inglês, então a versão em português é servida.',
+      fallbackCta: 'Ajude a traduzir no GitHub',
+    };
+---
+
+<BaseLayout
+  title={`${noteTitle} · Data Career Guide`}
+  description={entry.data.summary}
+  locale={locale}
+  currentPath={noteHref(locale, note.slug)}
+>
+  <div class="mx-auto w-full max-w-[1200px] px-4 pt-6 sm:px-6">
+    <nav aria-label={isEn ? 'Breadcrumb' : 'Trilha de navegação'} data-pagefind-ignore>
+      <ol class="flex flex-wrap items-center gap-1 font-mono text-xs text-ink-muted">
+        <li>
+          <a
+            href={getLocalizedPath('/', locale)}
+            class="inline-flex min-h-10 items-center underline decoration-1 underline-offset-4 hover:text-ink"
+          >
+            {copy.home}
+          </a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li>
+          <a
+            href={getLocalizedPath('/notes', locale)}
+            class="inline-flex min-h-10 items-center underline decoration-1 underline-offset-4 hover:text-ink"
+          >
+            {copy.notes}
+          </a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page" class="truncate text-ink-secondary">{noteTitle}</li>
+      </ol>
+    </nav>
+  </div>
+
+  <div class="mx-auto w-full max-w-[1200px] px-4 pb-8 sm:px-6">
+    <div class="flex flex-col gap-8 lg:flex-row lg:items-start">
+      <article class="min-w-0 flex-1">
+        {note.isFallback && (
+          <div class="mb-4 rounded-card border border-progress-border bg-progress-soft p-3">
+            <p class="text-sm font-medium text-progress">{copy.fallbackTitle}</p>
+            <p class="mt-1 text-sm leading-6 text-ink-secondary">{copy.fallbackNotice}</p>
+            <a
+              href={editUrl}
+              rel="noreferrer noopener"
+              target="_blank"
+              class="mt-1 inline-flex min-h-10 items-center text-sm font-medium text-accent underline decoration-1 underline-offset-4 hover:decoration-2"
+            >
+              {copy.fallbackCta}
+            </a>
+          </div>
+        )}
+
+        <header class="flex flex-col gap-2">
+          <Badge variant={levelVariant(entry.data.level)}>
+            <span class="tabular-nums font-mono">{entry.data.level}</span>
+          </Badge>
+          <h1 class="text-[2rem] font-bold leading-tight tracking-[-0.01em] text-ink">
+            {noteTitle}
+          </h1>
+          <p class="max-w-[68ch] text-base leading-7 text-ink-secondary">{entry.data.summary}</p>
+          {updatedLabel !== undefined && (
+            <p class="font-mono text-xs text-ink-muted">
+              {copy.updatedLabel} <span class="tabular-nums">{updatedLabel}</span>
+            </p>
+          )}
+        </header>
+
+        <section id="dcg-study" class="mt-6" aria-labelledby="dcg-study-title">
+          <h2 id="dcg-study-title" class="sr-only">{copy.studyTitle}</h2>
+          <NoteStudyTabs
+            client:load
+            locale={locale}
+            flashcards={studyCollection.flashcards}
+            quiz={studyCollection.quiz}
+          >
+            <div class="note-prose">
+              <Content />
+            </div>
+
+            {entry.data.tags.length > 0 && (
+              <div class="mt-6 border-t border-border pt-3">
+                <p class="text-xs font-medium text-ink-muted">{copy.tagsLabel}</p>
+                <ul class="mt-1 flex flex-wrap gap-1.5">
+                  {entry.data.tags.map((tag) => (
+                    <li>
+                      <span class="inline-flex items-center rounded-chip border border-border bg-surface-muted px-2 py-0.5 font-mono text-xs text-ink-secondary">
+                        #{tag}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {entry.data.refs.length > 0 && (
+              <section class="mt-6 border-t border-border pt-3" aria-labelledby="dcg-note-refs">
+                <h2 id="dcg-note-refs" class="text-xs font-medium text-ink-muted">
+                  {copy.refsLabel}
+                </h2>
+                <ul class="mt-1 flex flex-col gap-1">
+                  {entry.data.refs.map((ref) => (
+                    <li>
+                      <a
+                        href={ref.url}
+                        rel="noreferrer noopener"
+                        target="_blank"
+                        class="inline-flex min-h-10 items-center text-sm text-accent underline decoration-1 underline-offset-4 hover:decoration-2"
+                      >
+                        {ref.title}
+                        <span class="ml-1 font-mono text-[0.6875rem] text-ink-muted">{ref.kind}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            <p class="mt-6 border-t border-border pt-3">
+              <a
+                href={editUrl}
+                rel="noreferrer noopener"
+                target="_blank"
+                class="inline-flex min-h-10 items-center text-sm font-medium text-accent underline decoration-1 underline-offset-4 hover:decoration-2"
+              >
+                {t(locale, 'workspace.editOnGitHub')}
+              </a>
+            </p>
+          </NoteStudyTabs>
+        </section>
+      </article>
+
+      <aside
+        data-pagefind-ignore
+        class="flex w-full min-w-0 flex-col gap-6 lg:w-[260px] lg:shrink-0"
+        aria-label={copy.backlinksTitle}
+      >
+        <LocalGraph client:visible data={localGraph} locale={locale} />
+
+        <section aria-labelledby="dcg-note-backlinks">
+          <h2 id="dcg-note-backlinks" class="text-sm font-semibold text-ink">
+            {copy.backlinksTitle}
+          </h2>
+          {backlinks.length === 0 ? (
+            <p class="mt-1 text-xs text-ink-muted">{copy.emptyBacklinks}</p>
+          ) : (
+            <ul class="mt-2 divide-y divide-border rounded-card border border-border bg-surface">
+              {backlinks.map((link) => (
+                <li>
+                  <a
+                    href={noteHref(link.locale, link.slug)}
+                    class="flex min-h-10 items-center px-3 py-2 text-sm text-ink hover:bg-surface-muted"
+                  >
+                    {link.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section aria-labelledby="dcg-note-used-in">
+          <h2 id="dcg-note-used-in" class="text-sm font-semibold text-ink">{copy.usedInTitle}</h2>
+
+          {usedInTracks.length === 0 && usedInCerts.length === 0 ? (
+            <p class="mt-1 text-xs text-ink-muted">{copy.emptyUsedIn}</p>
+          ) : (
+            <div class="mt-2 flex flex-col gap-3">
+              {usedInTracks.length > 0 && (
+                <div>
+                  <p class="text-xs font-medium text-ink-muted">{copy.inTracks}</p>
+                  <ul class="mt-1 flex flex-col gap-1">
+                    {usedInTracks.map((usage) => (
+                      <li>
+                        <a
+                          href={trackHref(locale, usage.trackId)}
+                          class="flex items-baseline gap-2 text-sm text-ink hover:text-accent"
+                        >
+                          <span class="tabular-nums font-mono text-xs text-branch">
+                            {usage.tierCode}
+                          </span>
+                          <span class="min-w-0">{usage.moduleTitle}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {usedInCerts.length > 0 && (
+                <div>
+                  <p class="text-xs font-medium text-ink-muted">{copy.inCerts}</p>
+                  <ul class="mt-1 flex flex-col gap-1">
+                    {usedInCerts.map((usage) => (
+                      <li>
+                        <a
+                          href={getLocalizedPath(`/certifications/${usage.certId}`, locale)}
+                          class="flex items-baseline gap-2 text-sm text-ink hover:text-accent"
+                        >
+                          <span class="font-mono text-xs text-cert">{usage.code}</span>
+                          <span class="min-w-0">{usage.domainTitle}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  // `#flashcards` / `#quiz` open the matching study tab once hydrated.
+  (function () {
+    const hash = window.location.hash;
+    const targetId =
+      hash === '#flashcards' ? 'dcg-tab-flashcards' : hash === '#quiz' ? 'dcg-tab-quiz' : undefined;
+    if (targetId === undefined) return;
+
+    let attempts = 0;
+    const timer = window.setInterval(function () {
+      const trigger = document.getElementById(targetId);
+      if (trigger instanceof HTMLButtonElement) {
+        window.clearInterval(timer);
+        trigger.click();
+        trigger.focus({ preventScroll: true });
+        return;
+      }
+      attempts += 1;
+      if (attempts > 25) window.clearInterval(timer);
+    }, 120);
+  })();
+</script>

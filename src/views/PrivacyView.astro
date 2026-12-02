@@ -1,0 +1,334 @@
+---
+/**
+ * Privacy and cookie policy. Written against LGPD (Lei 13.709/2018) and the
+ * GDPR: lawful basis, categories, the exact storage keys this site writes, and
+ * retention. The button at the end reopens the same preferences panel the
+ * banner uses, through the `dcg:open-consent-settings` event.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { CONSENT_STORAGE_KEY } from '@/lib/analytics';
+import { getLocalizedPath, type Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEn = locale === 'en';
+
+const repo = 'https://github.com/datacareer-guide/datacareer-guide.github.io';
+const studyKey = 'dcg:study:v1';
+const themeKey = 'dcg:theme';
+
+const copy = isEn
+  ? {
+      title: 'Privacy and cookies',
+      description:
+        'How Data Career Guide handles data: no accounts, no server-side storage, consent-gated Google Tag Manager GTM-M5J5H4R, and three local storage keys you can clear at any time.',
+      eyebrow: 'Privacy',
+      updatedLabel: 'Last updated',
+      updated: '2 December 2026',
+      intro:
+        'Data Career Guide is a static site. Reading it does not create an account, does not store anything on a server we control, and does not require a cookie to display content. This page states what is measured, on which lawful basis, and how to withdraw a choice.',
+      sections: [
+        {
+          id: 'controller',
+          kind: 'controller',
+          title: 'Who is responsible',
+          paragraphs: [
+            'Data Career Guide is an open-source project maintained by its contributors. There is no company behind it and no commercial data product is built on your reading behaviour.',
+            'The project repository is the single point of contact for privacy requests, including access, correction and deletion: open an issue at github.com/datacareer-guide/datacareer-guide.github.io. Requests are answered in the repository, in public, unless the request itself contains personal data — in that case say so and it will be handled privately.',
+          ],
+        },
+        {
+          id: 'basis',
+          kind: 'basis',
+          title: 'Lawful basis',
+          paragraphs: [
+            'Analytics and personalisation storage run only after you consent, which makes consent the lawful basis (LGPD art. 7, I; GDPR art. 6(1)(a)). Refusing is a first-class option: the "Necessary only" button in the banner has the same weight as "Accept all".',
+            'Necessary storage is limited to remembering your own choices on your own device and needs no consent, because it does not transmit anything and exists only to honour the decision you made.',
+          ],
+        },
+        {
+          id: 'storage',
+          kind: 'storage',
+          title: 'What is stored in your browser',
+          paragraphs: [
+            'The site writes three keys to localStorage on your device. None of them is sent to a server, and clearing site data removes all of them.',
+          ],
+        },
+        {
+          id: 'analytics',
+          kind: 'analytics',
+          title: 'Analytics and Google Tag Manager',
+          paragraphs: [
+            'Measurement runs through Google Tag Manager container GTM-M5J5H4R with Consent Mode v2. Before you decide, every storage category is set to denied by an inline script that runs before the page paints, and the container is not injected at all until a category is granted.',
+            'What is measured after consent: page path, locale, content slug and the interaction with study material (a flashcard flipped, a quiz answered). What is never sent: names, e-mail addresses, free-text input, search terms typed into the local filter, or the contents of your study progress.',
+            'Withdrawing consent updates the Consent Mode signals immediately and stops future hits. It does not retroactively delete data already collected while consent was active; if you want that, open an issue and it will be addressed.',
+          ],
+        },
+        {
+          id: 'rights',
+          kind: 'rights',
+          title: 'Your rights',
+          paragraphs: [
+            'Under LGPD and the GDPR you can ask for confirmation that processing exists, access, correction, anonymisation, portability, deletion of data collected with consent, and information about sharing. You can also withdraw consent at any time through the button at the end of this page.',
+            'Because analytics identifiers live with the tag manager and not with this site, a deletion request is handled by removing the property data associated with the container and confirming the removal in the repository.',
+          ],
+        },
+        {
+          id: 'retention',
+          kind: 'retention',
+          title: 'Retention',
+          paragraphs: [
+            'Local storage stays on your device until you clear it, reset progress in the progress menu, or the browser evicts it. Analytics events are retained for the shortest period the tag manager configuration allows, aggregated and without cross-site identifiers.',
+          ],
+        },
+        {
+          id: 'changes',
+          kind: 'changes',
+          title: 'Changes to this policy',
+          paragraphs: [
+            'Any change to this page is a commit in the public repository, with the date at the top updated in the same commit. Because the site is versioned in Git, the complete history of this policy is auditable.',
+          ],
+        },
+      ],
+      storageTitle: 'Local storage keys',
+      storageColumns: ['Key', 'Purpose', 'Category'],
+      storageRows: [
+        [themeKey, 'Remembers the palette you picked (light, dark, sepia, nord).', 'Necessary'],
+        [
+          studyKey,
+          'Study progress: which module is done or in progress, plus the imported/exported JSON snapshot.',
+          'Necessary',
+        ],
+        [
+          CONSENT_STORAGE_KEY,
+          'Your analytics and personalisation choice, with the timestamp it was made.',
+          'Necessary',
+        ],
+      ],
+      cookiesTitle: 'Cookies',
+      cookiesBody:
+        'This site sets no first-party cookies. After consent, Google Tag Manager may set analytics and advertising identifiers for the container above; those are third-party cookies governed by Google’s own policies, and refusing consent prevents them from being set.',
+      searchTitle: 'Search',
+      searchBody:
+        'Search is a static Pagefind index shipped with the site. Queries are matched in your browser and never leave the device.',
+      contactTitle: 'Contact',
+      contactBody:
+        'Privacy requests, corrections and translation offers go through the project repository. Contributions are reviewed in public.',
+      manageTitle: 'Cookie preferences',
+      manageBody:
+        'The choice you made is stored on this device only. You can change it as many times as you want; the banner does not reappear on its own.',
+      manageButton: 'Reopen cookie preferences',
+      repoLabel: 'Open the repository',
+      contributingLabel: 'How to contribute',
+    }
+  : {
+      title: 'Privacidade e cookies',
+      description:
+        'Como o Data Career Guide trata dados: sem contas, sem armazenamento em servidor, Google Tag Manager GTM-M5J5H4R condicionado a consentimento e três chaves de armazenamento local que você pode limpar quando quiser.',
+      eyebrow: 'Privacidade',
+      updatedLabel: 'Última atualização',
+      updated: '2 de dezembro de 2026',
+      intro:
+        'O Data Career Guide é um site estático. Ler não cria conta, não guarda nada em servidor nosso e não exige cookie para exibir conteúdo. Esta página diz o que é medido, com qual base legal, e como revogar uma escolha.',
+      sections: [
+        {
+          id: 'controlador',
+          kind: 'controller',
+          title: 'Quem é o responsável',
+          paragraphs: [
+            'O Data Career Guide é um projeto de código aberto mantido por seus colaboradores. Não há empresa por trás dele nem produto comercial construído sobre o seu comportamento de leitura.',
+            'O repositório do projeto é o ponto único de contato para pedidos de privacidade, incluindo acesso, correção e exclusão: abra uma issue em github.com/datacareer-guide/datacareer-guide.github.io. Os pedidos são respondidos no repositório, em público, a menos que o próprio pedido contenha dado pessoal — nesse caso, diga isso e o tratamento será privado.',
+          ],
+        },
+        {
+          id: 'base-legal',
+          kind: 'basis',
+          title: 'Base legal',
+          paragraphs: [
+            'Armazenamento de analytics e de personalização só funciona depois do seu consentimento, o que faz do consentimento a base legal (LGPD art. 7, I; GDPR art. 6(1)(a)). Recusar é uma opção de primeira classe: o botão "Só o necessário" tem o mesmo peso de "Aceitar tudo".',
+            'O armazenamento necessário se limita a lembrar as suas próprias escolhas no seu próprio dispositivo e dispensa consentimento, porque não transmite nada e existe apenas para honrar a decisão que você tomou.',
+          ],
+        },
+        {
+          id: 'armazenamento',
+          kind: 'storage',
+          title: 'O que fica no seu navegador',
+          paragraphs: [
+            'O site grava três chaves em localStorage no seu dispositivo. Nenhuma delas é enviada a um servidor, e limpar os dados do site remove todas.',
+          ],
+        },
+        {
+          id: 'analytics',
+          kind: 'analytics',
+          title: 'Analytics e Google Tag Manager',
+          paragraphs: [
+            'A medição passa pelo contêiner GTM-M5J5H4R do Google Tag Manager com Consent Mode v2. Antes da sua decisão, toda categoria de armazenamento é definida como negada por um script inline que roda antes da primeira pintura, e o contêiner não é injetado enquanto nenhuma categoria for concedida.',
+            'O que é medido depois do consentimento: caminho da página, idioma, slug do conteúdo e a interação com material de estudo (um flashcard virado, um quiz respondido). O que nunca é enviado: nomes, e-mails, texto livre, termos digitados no filtro local ou o conteúdo do seu progresso de estudo.',
+            'Revogar o consentimento atualiza os sinais do Consent Mode na hora e interrompe novos envios. Isso não apaga retroativamente dados já coletados enquanto o consentimento estava ativo; se quiser isso, abra uma issue e o pedido será tratado.',
+          ],
+        },
+        {
+          id: 'direitos',
+          kind: 'rights',
+          title: 'Seus direitos',
+          paragraphs: [
+            'Pela LGPD e pelo GDPR, você pode pedir confirmação de tratamento, acesso, correção, anonimização, portabilidade, exclusão de dados coletados com consentimento e informação sobre compartilhamento. Também pode revogar o consentimento a qualquer momento pelo botão ao final desta página.',
+            'Como os identificadores de analytics ficam no gerenciador de tags e não neste site, um pedido de exclusão é atendido removendo os dados da propriedade associada ao contêiner e confirmando a remoção no repositório.',
+          ],
+        },
+        {
+          id: 'retencao',
+          kind: 'retention',
+          title: 'Retenção',
+          paragraphs: [
+            'O armazenamento local fica no seu dispositivo até você limpar, zerar o progresso no menu de progresso, ou o navegador descartá-lo. Os eventos de analytics são retidos pelo menor período que a configuração do gerenciador de tags permite, agregados e sem identificadores entre sites.',
+          ],
+        },
+        {
+          id: 'mudancas',
+          kind: 'changes',
+          title: 'Mudanças nesta política',
+          paragraphs: [
+            'Qualquer mudança nesta página é um commit no repositório público, com a data no topo atualizada no mesmo commit. Como o site é versionado em Git, o histórico completo desta política é auditável.',
+          ],
+        },
+      ],
+      storageTitle: 'Chaves de armazenamento local',
+      storageColumns: ['Chave', 'Finalidade', 'Categoria'],
+      storageRows: [
+        [themeKey, 'Lembra a paleta que você escolheu (claro, escuro, sépia, nord).', 'Necessário'],
+        [
+          studyKey,
+          'Progresso de estudo: qual módulo está concluído ou em andamento, além do snapshot JSON importado ou exportado.',
+          'Necessário',
+        ],
+        [
+          CONSENT_STORAGE_KEY,
+          'Sua escolha de analytics e personalização, com o registro de quando foi feita.',
+          'Necessário',
+        ],
+      ],
+      cookiesTitle: 'Cookies',
+      cookiesBody:
+        'Este site não define cookies próprios. Depois do consentimento, o Google Tag Manager pode definir identificadores de analytics e de publicidade para o contêiner acima; são cookies de terceiros regidos pelas políticas do próprio Google, e recusar o consentimento impede que sejam definidos.',
+      searchTitle: 'Busca',
+      searchBody:
+        'A busca é um índice estático do Pagefind publicado junto com o site. As consultas são comparadas no seu navegador e nunca saem do dispositivo.',
+      contactTitle: 'Contato',
+      contactBody:
+        'Pedidos de privacidade, correções e ofertas de tradução passam pelo repositório do projeto. As contribuições são revisadas em público.',
+      manageTitle: 'Preferências de cookies',
+      manageBody:
+        'A escolha que você fez fica só neste dispositivo. Você pode mudá-la quantas vezes quiser; o banner não reaparece sozinho.',
+      manageButton: 'Reabrir preferências de cookies',
+      repoLabel: 'Abrir o repositório',
+      contributingLabel: 'Como contribuir',
+    };
+---
+
+<BaseLayout
+  title={`${copy.title} · Data Career Guide`}
+  description={copy.description}
+  locale={locale}
+  currentPath={getLocalizedPath('/privacy', locale)}
+>
+  <div class="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6">
+    <header class="flex flex-col gap-2 border-b border-border pb-4">
+      <p class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">{copy.eyebrow}</p>
+      <h1 class="text-[2rem] font-bold leading-tight tracking-[-0.01em] text-ink">{copy.title}</h1>
+      <p class="font-mono text-xs text-ink-muted">
+        {copy.updatedLabel} <span class="tabular-nums">{copy.updated}</span>
+      </p>
+      <p class="max-w-[68ch] text-base leading-7 text-ink-secondary">{copy.intro}</p>
+    </header>
+
+    <div class="note-prose mt-6">
+      {
+        copy.sections.map((section) => (
+          <section aria-labelledby={`privacy-${section.id}`}>
+            <h2 id={`privacy-${section.id}`}>{section.title}</h2>
+            {section.paragraphs.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+
+            {section.kind === 'storage' && (
+              <div class="overflow-x-auto">
+                <table>
+                  <caption class="sr-only">{copy.storageTitle}</caption>
+                  <thead>
+                    <tr>
+                      {copy.storageColumns.map((column) => (
+                        <th scope="col">{column}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {copy.storageRows.map((row) => (
+                      <tr>
+                        <td>
+                          <code>{row[0]}</code>
+                        </td>
+                        <td>{row[1]}</td>
+                        <td>{row[2]}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {section.kind === 'analytics' && (
+              <p>
+                <strong>{copy.cookiesTitle}.</strong> {copy.cookiesBody}
+              </p>
+            )}
+
+            {section.kind === 'rights' && (
+              <p>
+                <strong>{copy.searchTitle}.</strong> {copy.searchBody}
+              </p>
+            )}
+
+            {section.kind === 'changes' && (
+              <p>
+                <strong>{copy.contactTitle}.</strong> {copy.contactBody}
+              </p>
+            )}
+          </section>
+        ))
+      }
+
+      <section aria-labelledby="privacy-manage">
+        <h2 id="privacy-manage">{copy.manageTitle}</h2>
+        <p>{copy.manageBody}</p>
+        <p>
+          <button
+            type="button"
+            data-dcg-privacy-consent
+            class="inline-flex min-h-10 items-center rounded-control border border-border-strong bg-bg px-3.5 py-1.5 text-sm font-medium text-ink hover:bg-surface-muted coarse:min-h-11"
+          >
+            {copy.manageButton}
+          </button>
+        </p>
+        <p>
+          <a href={repo} rel="noreferrer noopener" target="_blank">{copy.repoLabel}</a>
+          <span aria-hidden="true"> · </span>
+          <a href={getLocalizedPath('/contributing', locale)}>{copy.contributingLabel}</a>
+        </p>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  // The consent island owns the panel; this page only asks it to open.
+  document.addEventListener('click', function (event) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (target.closest('[data-dcg-privacy-consent]') === null) return;
+    window.dispatchEvent(new CustomEvent('dcg:open-consent-settings'));
+  });
+</script>

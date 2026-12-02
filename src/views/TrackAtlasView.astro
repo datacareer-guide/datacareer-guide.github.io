@@ -1,0 +1,223 @@
+---
+/**
+ * Zoom 1 — the track atlas. The interactive island renders the tier columns,
+ * module nodes, prerequisite curves and branch callouts, and owns the page's
+ * single h1. This view adds the breadcrumb and the non-linear reading guide.
+ */
+import TrackAtlasInteractive from '@/components/islands/TrackAtlasInteractive.svelte';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getRelatedCertsMeta, loadSiteData } from '@/lib/content-loader';
+import { noteHref, trackHref } from '@/lib/graph';
+import { getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+  trackId: string;
+}
+
+const { locale, trackId } = Astro.props;
+const isEn = locale === 'en';
+
+const data = await loadSiteData();
+const record = data.trackRecords.get(trackId);
+
+if (record === undefined) {
+  throw new Error(`TrackAtlasView: unknown track "${trackId}". Check getStaticPaths.`);
+}
+
+const { track } = record;
+const trackTitle = pickLocalized(track.title, locale);
+const trackDescription = track.description ? pickLocalized(track.description, locale) : '';
+
+const moduleNoteSlugs = track.tiers.flatMap((tier) =>
+  tier.modules.flatMap((module) => module.notes ?? []),
+);
+
+const noteTitles: Record<string, string> = {};
+for (const slug of moduleNoteSlugs) {
+  const exact = data.graph.nodes.get(`${locale}/${slug}`);
+  const fallback = exact ?? data.graph.nodes.get(`${locale === 'en' ? 'pt' : 'en'}/${slug}`);
+  if (fallback !== undefined) noteTitles[slug] = fallback.title;
+}
+
+const relatedCertsMeta = await getRelatedCertsMeta(trackId, locale);
+
+const tiers = track.tiers.map((tier) => {
+  const modules = tier.modules;
+  const noteSlugs = new Set(modules.flatMap((module) => module.notes ?? []));
+  const entryPoint = modules.find((module) => (module.notes ?? []).length > 0)?.notes?.[0];
+
+  return {
+    id: tier.id,
+    code: tier.code,
+    title: pickLocalized(tier.title, locale),
+    moduleCount: modules.length,
+    noteCount: noteSlugs.size,
+    entryPoint: entryPoint === undefined ? undefined : noteHref(locale, entryPoint),
+    requiresCount: modules.filter((module) => (module.requires ?? []).length > 0).length,
+  };
+});
+
+const firstEntry = track.tiers
+  .flatMap((tier) => tier.modules)
+  .find((module) => (module.notes ?? []).length > 0)?.notes?.[0];
+
+const copy = isEn
+  ? {
+      titlePrefix: 'Track',
+      home: 'Home',
+      tracks: 'Tracks',
+      readingTitle: 'How to read this atlas',
+      readingLead:
+        'The tiers are 101 Foundations, 201 Intermediate and 301 Advanced, but the path through them is not a queue. Prerequisites are drawn as curves between nodes, so a module is ready when its incoming nodes are done — everything else can wait.',
+      readingRules: [
+        'Start anywhere in 101 that you cannot already explain out loud.',
+        'A curve means a prerequisite: the module on the left comes first.',
+        'A branch callout leaves the track entirely; the atlas is a map of the whole guide.',
+        'Progress is stored in this browser only. Export it from the top bar when you change machines.',
+      ],
+      tiersTitle: 'Tier overview',
+      modulesLabel: 'modules',
+      notesLabel: 'notes',
+      prerequisitesLabel: 'with prerequisites',
+      entryLabel: 'Start with the first note',
+      openWorkspace: 'Open the study workspace',
+      descriptionTitle: 'About this track',
+    }
+  : {
+      titlePrefix: 'Trilha',
+      home: 'Início',
+      tracks: 'Trilhas',
+      readingTitle: 'Como ler este atlas',
+      readingLead:
+        'Os níveis são 101 Fundamentos, 201 Intermediário e 301 Avançado, mas o caminho por eles não é uma fila. Pré-requisitos aparecem como curvas entre nós: um módulo está pronto quando os nós que apontam para ele estão concluídos — o resto pode esperar.',
+      readingRules: [
+        'Comece em qualquer ponto da 101 que você ainda não consiga explicar em voz alta.',
+        'Uma curva significa pré-requisito: o módulo à esquerda vem antes.',
+        'Um chamado de ramo sai da trilha; o atlas é o mapa do guia inteiro.',
+        'O progresso fica só neste navegador. Exporte pela barra superior quando trocar de máquina.',
+      ],
+      tiersTitle: 'Visão dos níveis',
+      modulesLabel: 'módulos',
+      notesLabel: 'notas',
+      prerequisitesLabel: 'com pré-requisitos',
+      entryLabel: 'Começar pela primeira nota',
+      openWorkspace: 'Abrir o espaço de estudo',
+      descriptionTitle: 'Sobre esta trilha',
+    };
+---
+
+<BaseLayout
+  title={`${trackTitle} · Data Career Guide`}
+  description={trackDescription !== '' ? trackDescription : trackTitle}
+  locale={locale}
+  currentPath={trackHref(locale, trackId)}
+>
+  <div class="mx-auto w-full max-w-[1200px] px-4 pt-6 sm:px-6">
+    <nav aria-label={isEn ? 'Breadcrumb' : 'Trilha de navegação'}>
+      <ol class="flex flex-wrap items-center gap-1 font-mono text-xs text-ink-muted">
+        <li>
+          <a
+            href={getLocalizedPath('/', locale)}
+            class="inline-flex min-h-10 items-center underline decoration-1 underline-offset-4 hover:text-ink"
+          >
+            {copy.home}
+          </a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li>
+          <a
+            href={getLocalizedPath('/tracks', locale)}
+            class="inline-flex min-h-10 items-center underline decoration-1 underline-offset-4 hover:text-ink"
+          >
+            {copy.tracks}
+          </a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page" class="truncate text-ink-secondary">{trackTitle}</li>
+      </ol>
+    </nav>
+  </div>
+
+  <!-- The island owns the single h1, the progress bar and the node grid. -->
+  <TrackAtlasInteractive
+    client:load
+    track={track}
+    locale={locale}
+    noteTitles={noteTitles}
+    relatedCertsMeta={relatedCertsMeta}
+  />
+
+  <div class="mx-auto w-full max-w-[1200px] px-4 pb-8 sm:px-6">
+    {trackDescription !== '' && (
+      <section class="mt-2 rounded-panel border border-border bg-surface p-4 sm:p-6">
+        <h2 class="text-sm font-semibold text-ink">{copy.descriptionTitle}</h2>
+        <p class="mt-2 max-w-[68ch] text-sm leading-6 text-ink-secondary">{trackDescription}</p>
+      </section>
+    )}
+
+    <section class="mt-8" aria-labelledby="dcg-atlas-reading">
+      <h2 id="dcg-atlas-reading" class="text-xl font-semibold tracking-[-0.01em] text-ink">
+        {copy.readingTitle}
+      </h2>
+      <p class="mt-2 max-w-[68ch] text-sm leading-6 text-ink-secondary">{copy.readingLead}</p>
+      <ul class="mt-3 flex max-w-[68ch] flex-col gap-1.5">
+        {copy.readingRules.map((rule) => (
+          <li class="flex items-start gap-2 text-sm leading-6 text-ink-secondary">
+            <span aria-hidden="true" class="mt-0.5 font-mono text-xs text-ink-muted">
+              ›
+            </span>
+            <span>{rule}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="mt-8" aria-labelledby="dcg-atlas-tiers">
+      <h2 id="dcg-atlas-tiers" class="text-xl font-semibold tracking-[-0.01em] text-ink">
+        {copy.tiersTitle}
+      </h2>
+      <ul class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          tiers.map((tier) => (
+            <li class="flex min-w-0 flex-col rounded-card border border-border bg-surface p-4">
+              <div class="flex items-center justify-between gap-2">
+                <span class="tabular-nums inline-flex items-center rounded-chip border border-branch-border bg-branch-soft px-1.5 py-0.5 font-mono text-xs text-branch">
+                  {tier.code}
+                </span>
+                <span class="tabular-nums font-mono text-xs text-ink-muted">
+                  {tier.moduleCount} {copy.modulesLabel}
+                </span>
+              </div>
+              <h3 class="mt-2 text-sm font-semibold text-ink">{tier.title}</h3>
+              <p class="mt-1 font-mono text-[0.6875rem] text-ink-muted">
+                <span class="tabular-nums">{tier.noteCount} {copy.notesLabel}</span>
+                <span aria-hidden="true"> · </span>
+                <span class="tabular-nums">{tier.requiresCount} {copy.prerequisitesLabel}</span>
+              </p>
+              {tier.entryPoint !== undefined && (
+                <a
+                  href={tier.entryPoint}
+                  class="mt-3 inline-flex min-h-10 items-center text-xs font-medium text-accent underline decoration-1 underline-offset-4 hover:decoration-2"
+                >
+                  {copy.openWorkspace}
+                </a>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    {firstEntry !== undefined && (
+      <p class="mt-6 border-t border-border pt-4">
+        <a
+          href={noteHref(locale, firstEntry)}
+          class="inline-flex min-h-10 items-center text-sm font-medium text-accent underline decoration-1 underline-offset-4 hover:decoration-2"
+        >
+          {copy.entryLabel}
+        </a>
+      </p>
+    )}
+  </div>
+</BaseLayout>

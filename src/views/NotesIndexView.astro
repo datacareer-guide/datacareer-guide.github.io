@@ -1,0 +1,361 @@
+---
+/**
+ * Zettelkasten index. Notes are grouped by level and filtered client-side by
+ * free text, level or tag. The filter is a progressive enhancement: without
+ * JavaScript every note is still listed and every link works.
+ */
+import Badge from '@/components/ui/Badge.svelte';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { loadSiteData } from '@/lib/content-loader';
+import { noteHref, trackHref } from '@/lib/graph';
+import { getLocalizedPath, type Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEn = locale === 'en';
+
+const data = await loadSiteData();
+
+const levelVariant = (level: string): 'default' | 'accent' | 'branch' | 'cert' =>
+  level === '101' ? 'default' : level === '201' ? 'accent' : level === '301' ? 'branch' : 'cert';
+
+const levelTitles: Record<string, string> = isEn
+  ? { '101': 'Foundations', '201': 'Intermediate', '301': 'Advanced', meta: 'Meta' }
+  : { '101': 'Fundamentos', '201': 'Intermediário', '301': 'Avançado', meta: 'Meta' };
+
+const nodes = [...data.graph.nodes.values()].filter((node) => node.locale === locale);
+
+const notes = nodes
+  .map((node) => ({
+    slug: node.slug,
+    href: noteHref(locale, node.slug),
+    title: node.title,
+    summary: node.summary,
+    level: node.level,
+    tags: node.tags,
+    flashcards: node.flashcardsCount,
+    quiz: node.quizCount,
+    backlinks: node.backlinks.length,
+    tracks: node.usedInTracks.map((usage) => ({
+      id: usage.trackId,
+      href: trackHref(locale, usage.trackId),
+      code: usage.tierCode,
+      title: usage.moduleTitle,
+    })),
+    search: [node.title, node.summary, node.level, ...node.tags, ...node.usedInTracks.map((u) => u.trackTitle)]
+      .join(' ')
+      .toLowerCase(),
+  }))
+  .sort((a, b) =>
+    a.level === b.level ? a.title.localeCompare(b.title) : a.level.localeCompare(b.level),
+  );
+
+const levels = ['101', '201', '301', 'meta'].filter(
+  (level) => notes.filter((note) => note.level === level).length > 0,
+);
+
+const tagCounts = new Map<string, number>();
+for (const note of notes) {
+  for (const tag of note.tags) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+}
+const tags = [...tagCounts.entries()].sort((a, b) =>
+  a[1] === b[1] ? a[0].localeCompare(b[0]) : b[1] - a[1],
+);
+
+const copy = isEn
+  ? {
+      title: 'Notes',
+      description:
+        'The Zettelkasten index: every atomic note by level and tag, with its flashcard, quiz and backlink counts. Each note answers one question and links to its neighbours.',
+      eyebrow: 'Zettelkasten',
+      lead: 'Every note answers one question and carries its own links. Filter by level, tag or text; the counts show what each note already has as study material.',
+      filterLabel: 'Filter notes',
+      searchLabel: 'Search notes',
+      searchPlaceholder: 'scd, watermark, dataLayer…',
+      levelLabel: 'Level',
+      allLevels: 'All',
+      tagsLabel: 'Tags',
+      countTemplate: '{shown} of {total} notes',
+      countUnit: 'notes',
+      flashcardsLabel: 'flashcards',
+      quizLabel: 'quiz',
+      backlinksLabel: 'backlinks',
+      emptyState: 'No note matches this filter. Clear the search to see them all.',
+      tracksLabel: 'Used in',
+    }
+  : {
+      title: 'Notas',
+      description:
+        'O índice Zettelkasten: todas as notas atômicas por nível e tag, com as contagens de flashcards, quiz e backlinks. Cada nota responde a uma pergunta e aponta para as vizinhas.',
+      eyebrow: 'Zettelkasten',
+      lead: 'Cada nota responde a uma pergunta e carrega as próprias ligações. Filtre por nível, tag ou texto; as contagens mostram o material de estudo que cada nota já tem.',
+      filterLabel: 'Filtrar notas',
+      searchLabel: 'Buscar nas notas',
+      searchPlaceholder: 'scd, watermark, dataLayer…',
+      levelLabel: 'Nível',
+      allLevels: 'Todas',
+      tagsLabel: 'Tags',
+      countTemplate: '{shown} de {total} notas',
+      countUnit: 'notas',
+      flashcardsLabel: 'flashcards',
+      quizLabel: 'quiz',
+      backlinksLabel: 'backlinks',
+      emptyState: 'Nenhuma nota corresponde a este filtro. Limpe a busca para ver todas.',
+      tracksLabel: 'Usado em',
+    };
+---
+
+<BaseLayout
+  title={`${copy.title} · Data Career Guide`}
+  description={copy.description}
+  locale={locale}
+  currentPath={getLocalizedPath('/notes', locale)}
+>
+  <div class="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6">
+    <header class="flex flex-col gap-2">
+      <p class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">{copy.eyebrow}</p>
+      <h1 class="text-[2rem] font-bold leading-tight tracking-[-0.01em] text-ink">{copy.title}</h1>
+      <p class="max-w-[68ch] text-base leading-7 text-ink-secondary">{copy.lead}</p>
+    </header>
+
+    <div
+      data-note-filter
+      data-pagefind-ignore
+      role="group"
+      aria-label={copy.filterLabel}
+      class="mt-6 flex flex-col gap-3 rounded-panel border border-border bg-surface p-3 sm:p-4"
+    >
+      <div class="flex flex-col gap-1">
+        <label for="dcg-note-search" class="text-xs font-medium text-ink-secondary">
+          {copy.searchLabel}
+        </label>
+        <input
+          id="dcg-note-search"
+          data-note-search
+          type="search"
+          autocomplete="off"
+          placeholder={copy.searchPlaceholder}
+          class="min-h-10 w-full rounded-control border border-border-strong bg-bg px-3 py-1.5 text-sm text-ink placeholder:text-ink-muted coarse:min-h-11"
+        />
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-medium text-ink-secondary">{copy.levelLabel}</span>
+        <div class="flex flex-wrap gap-1">
+          <button
+            type="button"
+            data-note-level="all"
+            aria-pressed="true"
+            class="inline-flex min-h-10 items-center rounded-control border border-border bg-surface-muted px-2.5 font-mono text-xs text-ink-secondary coarse:min-h-11 aria-pressed:border-accent-border aria-pressed:bg-accent-soft aria-pressed:text-accent"
+          >
+            {copy.allLevels}
+          </button>
+          {levels.map((level) => (
+            <button
+              type="button"
+              data-note-level={level}
+              aria-pressed="false"
+              class="tabular-nums inline-flex min-h-10 items-center rounded-control border border-border bg-surface-muted px-2.5 font-mono text-xs text-ink-secondary coarse:min-h-11 aria-pressed:border-accent-border aria-pressed:bg-accent-soft aria-pressed:text-accent"
+            >
+              {level}
+            </button>
+          ))}
+        </div>
+        <p
+          data-note-count
+          data-template={copy.countTemplate}
+          role="status"
+          aria-live="polite"
+          class="tabular-nums ml-auto font-mono text-xs text-ink-muted"
+        >
+          {notes.length} {copy.countUnit}
+        </p>
+      </div>
+
+      {tags.length > 0 && (
+        <div class="flex flex-col gap-1 border-t border-border pt-2">
+          <p class="text-xs font-medium text-ink-secondary">{copy.tagsLabel}</p>
+          <ul class="flex flex-wrap gap-1">
+            {tags.map(([tag, count]) => (
+              <li>
+                <button
+                  type="button"
+                  data-note-tag={tag}
+                  class="inline-flex min-h-10 items-center gap-1 rounded-chip border border-border bg-surface-muted px-2 font-mono text-xs text-ink-secondary coarse:min-h-11 hover:border-border-strong hover:text-ink"
+                >
+                  #{tag}
+                  <span class="tabular-nums text-ink-muted">{count}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+
+    <div class="mt-8 flex flex-col gap-8">
+      {levels.map((level) => {
+        const levelNotes = notes.filter((note) => note.level === level);
+        return (
+          <section data-note-section aria-labelledby={`dcg-notes-${level}`}>
+            <div class="flex items-baseline gap-2 border-b border-border pb-2">
+              <span class="tabular-nums inline-flex items-center rounded-chip border border-branch-border bg-branch-soft px-1.5 py-0.5 font-mono text-xs text-branch">
+                {level}
+              </span>
+              <h2 id={`dcg-notes-${level}`} class="text-xl font-semibold tracking-[-0.01em] text-ink">
+                {levelTitles[level] ?? level}
+              </h2>
+              <span class="tabular-nums ml-auto font-mono text-xs text-ink-muted">
+                {levelNotes.length}
+              </span>
+            </div>
+
+            <ul class="mt-3 grid gap-3 md:grid-cols-2">
+              {levelNotes.map((note) => (
+                <li
+                  data-note-card
+                  data-level={note.level}
+                  data-search={note.search}
+                  class="flex min-w-0 flex-col rounded-card border border-border bg-surface p-4"
+                >
+                  <div class="flex flex-wrap items-center gap-2">
+                    <Badge variant={levelVariant(note.level)}>
+                      <span class="tabular-nums font-mono">{note.level}</span>
+                    </Badge>
+                    {note.tags.map((tag) => (
+                      <span class="font-mono text-[0.75rem] text-ink-muted">#{tag}</span>
+                    ))}
+                  </div>
+
+                  <h3 class="mt-2 text-sm font-semibold text-ink">
+                    <a
+                      href={note.href}
+                      class="underline decoration-border-strong decoration-1 underline-offset-4 hover:text-accent"
+                    >
+                      {note.title}
+                    </a>
+                  </h3>
+                  <p class="mt-1 text-sm leading-6 text-ink-secondary">{note.summary}</p>
+
+                  <p class="mt-2 flex flex-wrap items-center gap-x-3 font-mono text-[0.6875rem] text-ink-muted">
+                    <span class="tabular-nums">{copy.flashcardsLabel} {note.flashcards}</span>
+                    <span class="tabular-nums">{copy.quizLabel} {note.quiz}</span>
+                    <span class="tabular-nums">{copy.backlinksLabel} {note.backlinks}</span>
+                  </p>
+
+                  {note.tracks.length > 0 && (
+                    <p class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
+                      <span>{copy.tracksLabel}</span>
+                      {note.tracks.map((track) => (
+                        <a
+                          href={track.href}
+                          class="inline-flex min-h-10 items-center gap-1 text-accent underline decoration-1 underline-offset-4 hover:decoration-2"
+                        >
+                          <span class="tabular-nums font-mono text-[0.6875rem]">{track.code}</span>
+                          <span class="truncate">{track.title}</span>
+                        </a>
+                      ))}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+
+    <p data-note-empty hidden class="mt-8 rounded-card border border-border bg-surface p-4 text-sm text-ink-secondary">
+      {copy.emptyState}
+    </p>
+  </div>
+</BaseLayout>
+
+<script>
+  // Filtering is an enhancement: every note above is listed and linked without it.
+  (function () {
+    const filterRoot = document.querySelector('[data-note-filter]');
+    if (!(filterRoot instanceof HTMLElement)) return;
+
+    let level = 'all';
+
+    const syncLevelButtons = () => {
+      for (const button of filterRoot.querySelectorAll('[data-note-level]')) {
+        const isActive = button.getAttribute('data-note-level') === level;
+        button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      }
+    };
+
+    const apply = () => {
+      const input = document.querySelector('[data-note-search]');
+      if (!(input instanceof HTMLInputElement)) return;
+
+      const tokens = input.value
+        .trim()
+        .toLowerCase()
+        .split(/\s+/)
+        .filter((token) => token.length > 0);
+
+      const cards = document.querySelectorAll('[data-note-card]');
+      let visible = 0;
+      for (const card of cards) {
+        const haystack = card.getAttribute('data-search') ?? '';
+        const matchesText = tokens.every((token) => haystack.includes(token));
+        const matchesLevel = level === 'all' || card.getAttribute('data-level') === level;
+        const show = matchesText && matchesLevel;
+        if (show) card.removeAttribute('hidden');
+        else card.setAttribute('hidden', '');
+        if (show) visible += 1;
+      }
+
+      for (const section of document.querySelectorAll('[data-note-section]')) {
+        const anyVisible = section.querySelector('[data-note-card]:not([hidden])') !== null;
+        if (anyVisible) section.removeAttribute('hidden');
+        else section.setAttribute('hidden', '');
+      }
+
+      const empty = document.querySelector('[data-note-empty]');
+      if (empty instanceof HTMLElement) empty.hidden = visible !== 0;
+
+      const status = document.querySelector('[data-note-count]');
+      if (status instanceof HTMLElement) {
+        const template = status.getAttribute('data-template') ?? '{shown}/{total}';
+        status.textContent = template
+          .replace('{shown}', String(visible))
+          .replace('{total}', String(cards.length));
+      }
+    };
+
+    const search = document.querySelector('[data-note-search]');
+    if (search instanceof HTMLInputElement) {
+      search.addEventListener('input', apply);
+    }
+
+    for (const button of filterRoot.querySelectorAll('[data-note-level]')) {
+      button.addEventListener('click', () => {
+        level = button.getAttribute('data-note-level') ?? 'all';
+        syncLevelButtons();
+        apply();
+      });
+    }
+
+    document.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const tag = target.closest('[data-note-tag]');
+      if (!(tag instanceof HTMLElement)) return;
+      const input = document.querySelector('[data-note-search]');
+      if (!(input instanceof HTMLInputElement)) return;
+      input.value = tag.getAttribute('data-note-tag') ?? '';
+      level = 'all';
+      syncLevelButtons();
+      apply();
+      input.focus();
+    });
+
+    apply();
+  })();
+</script>

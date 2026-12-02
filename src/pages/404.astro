@@ -1,0 +1,79 @@
+---
+/**
+ * Static 404. One page serves both locales: it states the problem in PT and EN
+ * and offers the same four destinations, because a reader who mistyped a URL
+ * should not have to choose a language before finding the way back.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="404 · Data Career Guide"
+  description="Página não encontrada. Page not found. Volte ao início ou abra o atlas de trilhas."
+  locale="pt"
+  currentPath="/"
+  pagefindBody={false}
+>
+  <div class="mx-auto flex w-full max-w-[1200px] flex-col gap-6 px-4 py-12 sm:px-6">
+    <div class="rounded-panel border border-border bg-surface p-6 sm:p-8">
+      <p class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">HTTP 404</p>
+      <h1 class="mt-2 text-[2rem] font-bold leading-tight tracking-[-0.01em] text-ink">
+        Página não encontrada
+      </h1>
+      <p class="mt-2 max-w-[68ch] text-base leading-7 text-ink-secondary">
+        O endereço que você abriu não existe — o slug pode ter mudado ou a nota ainda não foi
+        escrita. O índice de notas é a lista completa do que existe hoje.
+      </p>
+
+      <h2 class="mt-6 border-t border-border pt-4 text-sm font-semibold text-ink">Page not found</h2>
+      <p class="mt-1 max-w-[68ch] text-base leading-7 text-ink-secondary">
+        The address you opened does not exist — the slug may have changed, or the note has not been
+        written yet. The note index is the complete list of what exists today.
+      </p>
+    </div>
+
+    <section aria-labelledby="dcg-404-links">
+      <h2 id="dcg-404-links" class="text-sm font-semibold text-ink">Para onde ir · Where to go</h2>
+      <ul class="mt-3 grid gap-3 sm:grid-cols-2">
+        <li>
+          <a
+            href="/"
+            class="flex min-h-10 flex-col rounded-card border border-border bg-surface p-3 hover:border-border-strong coarse:min-h-11"
+          >
+            <span class="text-sm font-medium text-ink">Início · Home</span>
+            <span class="font-mono text-xs text-ink-muted">/ · /en/</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href="/tracks"
+            class="flex min-h-10 flex-col rounded-card border border-border bg-surface p-3 hover:border-border-strong coarse:min-h-11"
+          >
+            <span class="text-sm font-medium text-ink">Trilhas · Tracks</span>
+            <span class="font-mono text-xs text-ink-muted">/tracks · /en/tracks</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href="/notes"
+            class="flex min-h-10 flex-col rounded-card border border-border bg-surface p-3 hover:border-border-strong coarse:min-h-11"
+          >
+            <span class="text-sm font-medium text-ink">Notas · Notes</span>
+            <span class="font-mono text-xs text-ink-muted">/notes · /en/notes</span>
+          </a>
+        </li>
+        <li>
+          <a
+            href="/certifications"
+            class="flex min-h-10 flex-col rounded-card border border-border bg-surface p-3 hover:border-border-strong coarse:min-h-11"
+          >
+            <span class="text-sm font-medium text-ink">Certificações · Certifications</span>
+            <span class="font-mono text-xs text-ink-muted">
+              /certifications · /en/certifications
+            </span>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </div>
+</BaseLayout>

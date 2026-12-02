@@ -1,0 +1,250 @@
+---
+/**
+ * Flashcards directory: where every deck lives. A deck belongs to a note; a
+ * track deck is the union of its modules' notes and a certification deck is the
+ * union of its domain notes plus any material pinned to the certification.
+ * Every link lands on the page that owns the study tabs.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { loadSiteData } from '@/lib/content-loader';
+import { certHref, getStudyForCert, getStudyForTrack, noteHref, trackHref } from '@/lib/graph';
+import { getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEn = locale === 'en';
+const other: Locale = isEn ? 'pt' : 'en';
+
+const data = await loadSiteData();
+const nodes = [...data.graph.nodes.values()].filter((node) => node.locale === locale);
+
+const noteDecks = nodes
+  .filter((node) => node.flashcardsCount > 0 || node.quizCount > 0)
+  .sort((a, b) =>
+    b.flashcardsCount + b.quizCount === a.flashcardsCount + a.quizCount
+      ? a.title.localeCompare(b.title)
+      : b.flashcardsCount + b.quizCount - (a.flashcardsCount + a.quizCount),
+  )
+  .map((node) => ({
+    slug: node.slug,
+    href: `${noteHref(locale, node.slug)}#flashcards`,
+    title: node.title,
+    level: node.level,
+    flashcards: node.flashcardsCount,
+    quiz: node.quizCount,
+  }));
+
+const trackDecks = data.tracks.flatMap((entry) => {
+  const { data: track } = entry;
+  const collection = getStudyForTrack(data.graph.study, track, locale);
+  if (collection.flashcards.length === 0 && collection.quiz.length === 0) return [];
+
+  const firstNote = track.tiers
+    .flatMap((tier) => tier.modules)
+    .flatMap((module) => module.notes ?? [])
+    .find((slug) => {
+      const node = data.graph.nodes.get(`${locale}/${slug}`) ?? data.graph.nodes.get(`${other}/${slug}`);
+      return node !== undefined && (node.flashcardsCount > 0 || node.quizCount > 0);
+    });
+
+  return [
+    {
+      id: track.id,
+      href: trackHref(locale, track.id),
+      deckHref: firstNote === undefined ? undefined : `${noteHref(locale, firstNote)}#flashcards`,
+      title: pickLocalized(track.title, locale),
+      flashcards: collection.flashcards.length,
+      quiz: collection.quiz.length,
+      sources: collection.sources.length,
+    },
+  ];
+});
+
+const certDecks = [...data.certRecords.values()].flatMap(({ cert }) => {
+  const collection = getStudyForCert(data.graph.study, cert, locale);
+  if (collection.flashcards.length === 0 && collection.quiz.length === 0) return [];
+  return [
+    {
+      id: cert.id,
+      href: `${certHref(locale, cert.id)}#flashcards`,
+      title: pickLocalized(cert.title, locale),
+      code: cert.code,
+      flashcards: collection.flashcards.length,
+      quiz: collection.quiz.length,
+    },
+  ];
+});
+
+const totalFlashcards = noteDecks.reduce((sum, deck) => sum + deck.flashcards, 0);
+const totalQuiz = noteDecks.reduce((sum, deck) => sum + deck.quiz, 0);
+
+const copy = isEn
+  ? {
+      title: 'Flashcards and quizzes',
+      description:
+        'Every flashcard deck and quiz in the guide, indexed by atomic note, track and certification, with a direct link into its study tab.',
+      eyebrow: 'Recall, not rereading',
+      lead: 'A deck belongs to one atomic note. Tracks and certifications show the union of the notes they ship, so you can rehearse a whole track or only the domain you are failing.',
+      notesTitle: 'By note',
+      tracksTitle: 'By track',
+      certsTitle: 'By certification',
+      flashcardsLabel: 'flashcards',
+      quizLabel: 'quiz',
+      openDeck: 'Open deck',
+      openTrack: 'Open track',
+      emptyNotes: 'No note deck yet. Study YAML files live in src/content/study.',
+      emptyTracks: 'No track has a deck yet.',
+      emptyCerts: 'No certification has a deck yet.',
+      noteCount: 'decks',
+    }
+  : {
+      title: 'Flashcards e quizzes',
+      description:
+        'Todos os baralhos de flashcards e quizzes do guia, indexados por nota atômica, trilha e certificação, com link direto para a aba de estudo.',
+      eyebrow: 'Recuperação, não releitura',
+      lead: 'Um baralho pertence a uma nota atômica. Trilhas e certificações mostram a união das notas que entregam, então você ensaia a trilha inteira ou só o domínio em que está falhando.',
+      notesTitle: 'Por nota',
+      tracksTitle: 'Por trilha',
+      certsTitle: 'Por certificação',
+      flashcardsLabel: 'flashcards',
+      quizLabel: 'quiz',
+      openDeck: 'Abrir baralho',
+      openTrack: 'Abrir trilha',
+      emptyNotes: 'Nenhum baralho ainda. Os arquivos de estudo ficam em src/content/study.',
+      emptyTracks: 'Nenhuma trilha tem baralho ainda.',
+      emptyCerts: 'Nenhuma certificação tem baralho ainda.',
+      noteCount: 'baralhos',
+    };
+---
+
+<BaseLayout
+  title={`${copy.title} · Data Career Guide`}
+  description={copy.description}
+  locale={locale}
+  currentPath={getLocalizedPath('/flashcards', locale)}
+>
+  <div class="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6">
+    <header class="flex flex-col gap-2">
+      <p class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">{copy.eyebrow}</p>
+      <h1 class="text-[2rem] font-bold leading-tight tracking-[-0.01em] text-ink">{copy.title}</h1>
+      <p class="max-w-[68ch] text-base leading-7 text-ink-secondary">{copy.lead}</p>
+      <p class="flex flex-wrap items-center gap-x-4 font-mono text-xs text-ink-muted">
+        <span class="tabular-nums">{noteDecks.length} {copy.noteCount}</span>
+        <span class="tabular-nums">{totalFlashcards} {copy.flashcardsLabel}</span>
+        <span class="tabular-nums">{totalQuiz} {copy.quizLabel}</span>
+      </p>
+    </header>
+
+    <section class="mt-8" aria-labelledby="dcg-decks-notes">
+      <h2 id="dcg-decks-notes" class="text-xl font-semibold tracking-[-0.01em] text-ink">
+        {copy.notesTitle}
+      </h2>
+      {noteDecks.length === 0 ? (
+        <p class="mt-2 text-sm text-ink-muted">{copy.emptyNotes}</p>
+      ) : (
+        <ul class="mt-3 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+          {noteDecks.map((deck) => (
+            <li class="min-w-0">
+              <a
+                href={deck.href}
+                class="flex h-full flex-col rounded-card border border-border bg-surface p-3 hover:border-border-strong"
+              >
+                <span class="flex items-baseline justify-between gap-2 font-mono text-xs text-ink-muted">
+                  <span class="tabular-nums">{deck.level}</span>
+                  <span class="tabular-nums">
+                    {deck.flashcards} {copy.flashcardsLabel}
+                    <span aria-hidden="true"> · </span>
+                    {deck.quiz} {copy.quizLabel}
+                  </span>
+                </span>
+                <span class="mt-1 text-sm font-medium leading-6 text-ink">{deck.title}</span>
+                <span class="mt-2 text-xs font-medium text-accent underline decoration-1 underline-offset-4">
+                  {copy.openDeck}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+
+    <section class="mt-10" aria-labelledby="dcg-decks-tracks">
+      <h2 id="dcg-decks-tracks" class="text-xl font-semibold tracking-[-0.01em] text-ink">
+        {copy.tracksTitle}
+      </h2>
+      {trackDecks.length === 0 ? (
+        <p class="mt-2 text-sm text-ink-muted">{copy.emptyTracks}</p>
+      ) : (
+        <ul class="mt-3 flex flex-col gap-2">
+          {trackDecks.map((deck) => (
+            <li class="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-surface p-3">
+              <div class="min-w-0">
+                <p class="text-sm font-medium text-ink">{deck.title}</p>
+                <p class="mt-0.5 font-mono text-[0.6875rem] text-ink-muted">
+                  <span class="tabular-nums">
+                    {deck.flashcards} {copy.flashcardsLabel}
+                  </span>
+                  <span aria-hidden="true"> · </span>
+                  <span class="tabular-nums">
+                    {deck.quiz} {copy.quizLabel}
+                  </span>
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-3">
+                {deck.deckHref !== undefined && (
+                  <a
+                    href={deck.deckHref}
+                    class="inline-flex min-h-10 items-center text-sm font-medium text-accent underline decoration-1 underline-offset-4 hover:decoration-2"
+                  >
+                    {copy.openDeck}
+                  </a>
+                )}
+                <a
+                  href={deck.href}
+                  class="inline-flex min-h-10 items-center text-sm text-ink-secondary underline decoration-border-strong decoration-1 underline-offset-4 hover:text-ink"
+                >
+                  {copy.openTrack}
+                </a>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+
+    <section class="mt-10" aria-labelledby="dcg-decks-certs">
+      <h2 id="dcg-decks-certs" class="text-xl font-semibold tracking-[-0.01em] text-ink">
+        {copy.certsTitle}
+      </h2>
+      {certDecks.length === 0 ? (
+        <p class="mt-2 text-sm text-ink-muted">{copy.emptyCerts}</p>
+      ) : (
+        <ul class="mt-3 grid gap-3 sm:grid-cols-2">
+          {certDecks.map((deck) => (
+            <li class="min-w-0">
+              <a
+                href={deck.href}
+                class="flex h-full flex-col rounded-card border border-cert-border bg-cert-soft p-3 hover:border-cert"
+              >
+                <span class="font-mono text-xs text-cert">{deck.code}</span>
+                <span class="mt-1 text-sm font-medium leading-6 text-ink">{deck.title}</span>
+                <span class="mt-1 font-mono text-[0.6875rem] text-ink-muted">
+                  <span class="tabular-nums">
+                    {deck.flashcards} {copy.flashcardsLabel}
+                  </span>
+                  <span aria-hidden="true"> · </span>
+                  <span class="tabular-nums">
+                    {deck.quiz} {copy.quizLabel}
+                  </span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  </div>
+</BaseLayout>
