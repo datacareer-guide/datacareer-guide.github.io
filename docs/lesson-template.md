@@ -23,8 +23,21 @@ order: 1
 title: OLTP versus OLAP
 goal: Distinguir os dois regimes de acesso e escolher o banco pelo padrão de acesso.
 minutes: 25
-exercise: Classifique três tabelas de um e-commerce como OLTP ou OLAP e justifique cada uma.
 status: published
+quiz:
+  - id: q1
+    question:
+      pt: Um relatório de 18 meses roda no banco do checkout. Qual é o problema?
+      en: An 18-month report runs on the checkout database. What is the problem?
+    options:
+      - id: a
+        text: { pt: Ele compete por locks com as escritas., en: It competes for locks with writes. }
+      - id: b
+        text: { pt: Falta índice., en: An index is missing. }
+    answer: a
+    explanation:
+      pt: Leitura analítica longa segura recursos que a escrita precisa.
+      en: Long analytical reads hold resources the writes need.
 refs:
   - title: PostgreSQL 19 Documentation — Concurrency Control
     url: https://www.postgresql.org/docs/current/mvcc.html
@@ -36,7 +49,7 @@ refs:
 | --- | --- |
 | `goal` | uma linha, começando por um verbo: o que a pessoa sabe fazer ao final |
 | `minutes` | número. 15 a 30 sustenta o ritmo de uma lição por sessão |
-| `exercise` | o artefato que prova o objetivo, não a pergunta de múltipla escolha |
+| `quiz` | a única avaliação da lição. Múltipla escolha, com explicação por pergunta |
 | `refs` | a fonte primária que a lição ensina. Sem fonte, a lição não está pronta |
 | `status` | `draft` enquanto o corpo não existe; `published` quando existe |
 
@@ -48,7 +61,8 @@ Markdown puro, depois do `---`. A forma que funciona neste site:
 2. **A ideia, com o termo técnico.** Duas ou três seções `##`, cada uma com um
    exemplo real — uma consulta, um número, um caso de produção.
 3. **O que quebra.** A armadilha específica, com o porquê.
-4. **O exercício fica no frontmatter**, não no corpo; a página já o renderiza.
+4. **O quiz fica no frontmatter**, não no corpo. Sem quiz, a lição não mostra seção de
+   avaliação — e não existe exercício aberto neste produto.
 
 Regras de prosa do projeto: frase curta, voz ativa, sem travessão, sem "vale
 ressaltar". Ligação com outra nota ou lição por `[[slug]]`.

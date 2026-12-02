@@ -14,6 +14,22 @@ import { z } from 'astro/zod';
 /** Every reader-facing string exists in both locales. */
 const localizedText = z.object({ pt: z.string(), en: z.string() });
 
+/** One multiple-choice question. Shared by a study deck and by a lesson. */
+const quizQuestion = z.object({
+  id: z.string(),
+  question: localizedText,
+  options: z
+    .array(
+      z.object({
+        id: z.string(),
+        text: localizedText,
+      }),
+    )
+    .min(2),
+  answer: z.string(),
+  explanation: localizedText,
+});
+
 const reference = z.object({
   title: z.string(),
   url: z.string().url(),
@@ -29,8 +45,12 @@ const lessons = defineCollection({
     /** One line: what the reader can do when the lesson is done. */
     goal: z.string(),
     minutes: z.number().int().positive(),
-    /** The artefact or task that proves the lesson. */
-    exercise: z.string(),
+    /**
+     * The lesson's only assessment: a multiple-choice quiz. There are no open
+     * exercises in this product; the project at the end of the course is where
+     * the reader builds something.
+     */
+    quiz: z.array(quizQuestion).default([]),
     refs: z.array(reference).default([]),
     status: z.enum(['published', 'draft']).default('published'),
   }),
@@ -167,24 +187,7 @@ const study = defineCollection({
         }),
       )
       .default([]),
-    quiz: z
-      .array(
-        z.object({
-          id: z.string(),
-          question: localizedText,
-          options: z
-            .array(
-              z.object({
-                id: z.string(),
-                text: localizedText,
-              }),
-            )
-            .min(2),
-          answer: z.string(),
-          explanation: localizedText,
-        }),
-      )
-      .default([]),
+    quiz: z.array(quizQuestion).default([]),
   }),
 });
 

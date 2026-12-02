@@ -2,13 +2,14 @@
 /**
  * One lesson, in the study layout the product was missing: a left sidebar with
  * the track tree and per-lesson checkboxes, and the lesson itself as a short,
- * honest page — goal, metadata, body (still a placeholder), exercise, sources
+ * honest page — goal, metadata, body (still a placeholder), quiz, sources
  * and next/previous links inside the same module.
  */
 import { render } from 'astro:content';
 
 import LessonSidebar from '@/components/islands/LessonSidebar.svelte';
 import CourseEnd from '@/components/course/CourseEnd.svelte';
+import LessonQuiz from '@/components/course/LessonQuiz.svelte';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import {
   getLessonBySlug,
@@ -120,7 +121,6 @@ const copy = isEn
       home: 'Home',
       tracks: 'Tracks',
       minutes: 'min',
-      exercise: 'Exercise',
       sources: 'Sources',
       prevNext: 'Lessons in this module',
       previous: 'Previous',
@@ -130,7 +130,6 @@ const copy = isEn
       home: 'Início',
       tracks: 'Trilhas',
       minutes: 'min',
-      exercise: 'Exercício',
       sources: 'Fontes',
       prevNext: 'Lições deste módulo',
       previous: 'Anterior',
@@ -217,10 +216,7 @@ const pageDescription = entry.data.goal;
           <Content />
         </section>
 
-        <section class="lesson-exercise" aria-labelledby="dcg-lesson-exercise">
-          <h2 id="dcg-lesson-exercise" class="t-head">{copy.exercise}</h2>
-          <p class="t-body">{entry.data.exercise}</p>
-        </section>
+        <LessonQuiz client:visible quiz={entry.data.quiz} locale={locale} />
 
         {
           entry.data.refs.length > 0 && (
@@ -344,14 +340,8 @@ const pageDescription = entry.data.goal;
     margin-block-start: var(--block-gap);
   }
 
-  .lesson-exercise,
   .lesson-sources {
     margin-block-start: var(--section-gap);
-  }
-
-  .lesson-exercise .t-body {
-    margin-block-start: 0.75rem;
-    color: var(--ink-secondary);
   }
 
   .lesson-sources ul {

@@ -19,8 +19,10 @@ splits 728 lessons into parts.
 ## Decision
 
 1. **Lesson is the unit of study.** A lesson has a goal (what you can do when it
-   ends), a duration of roughly 20 minutes, an exercise, the primary sources it
-   teaches from, and a body in Markdown. It lives in `src/content/lessons/<locale>/`.
+   ends), a duration of roughly 20 minutes, a multiple-choice quiz, the primary
+   sources it teaches from, and a body in Markdown. It lives in
+   `src/content/lessons/<locale>/`. There are no open exercises: the owner ruled
+   them out, and the project at the end of a course is where work happens.
 2. **A module is a course.** Three to six lessons plus a deliverable. The module
    declares the contract (`outcome.can`, `outcome.deliverable`, `outcome.effort`),
    which the owner writes.
