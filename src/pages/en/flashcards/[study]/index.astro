@@ -1,0 +1,20 @@
+---
+/**
+ * Thin route: EN flashcard study session, one deck per study entry.
+ */
+import type { GetStaticPaths } from 'astro';
+
+import { loadSiteData } from '@/lib/content-loader';
+import FlashcardStudyView from '@/views/FlashcardStudyView.astro';
+
+export const getStaticPaths = (async () => {
+  const data = await loadSiteData();
+  return data.study
+    .filter((entry) => (entry.data.flashcards?.length ?? 0) > 0)
+    .map((entry) => ({ params: { study: entry.id } }));
+}) satisfies GetStaticPaths;
+
+const study = Astro.params.study ?? '';
+---
+
+<FlashcardStudyView locale="en" studyId={study} />

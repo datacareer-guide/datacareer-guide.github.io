@@ -300,6 +300,11 @@ export function certHref(locale: Locale, certId: string): string {
   return locale === 'en' ? `/en/certifications/${certId}` : `/certifications/${certId}`;
 }
 
+/** A flashcard study session: one pass over a single deck (a study entry). */
+export function flashcardHref(locale: Locale, studyId: string): string {
+  return locale === 'en' ? `/en/flashcards/${studyId}` : `/flashcards/${studyId}`;
+}
+
 // ---------------------------------------------------------------------------
 // Build
 // ---------------------------------------------------------------------------

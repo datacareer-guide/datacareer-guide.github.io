@@ -6,9 +6,18 @@
  * Every link lands on the page that owns the study tabs.
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import FlashcardDeckProgress from '@/components/islands/FlashcardDeckProgress.svelte';
 import { loadSiteData } from '@/lib/content-loader';
-import { certHref, getStudyForCert, getStudyForTrack, noteHref, trackHref } from '@/lib/graph';
-import { getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
+import {
+  certHref,
+  flashcardHref,
+  getStudyForCert,
+  getStudyForNote,
+  getStudyForTrack,
+  noteHref,
+  trackHref,
+} from '@/lib/graph';
+import { documentTitle, getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -28,14 +37,21 @@ const noteDecks = nodes
       ? a.title.localeCompare(b.title)
       : b.flashcardsCount + b.quizCount - (a.flashcardsCount + a.quizCount),
   )
-  .map((node) => ({
-    slug: node.slug,
-    href: `${noteHref(locale, node.slug)}#flashcards`,
-    title: node.title,
-    level: node.level,
-    flashcards: node.flashcardsCount,
-    quiz: node.quizCount,
-  }));
+  .map((node) => {
+    const collection = getStudyForNote(data.graph.study, { slug: node.slug, locale }, locale);
+    const deckCards = collection.flashcards;
+    return {
+      slug: node.slug,
+      href: `${noteHref(locale, node.slug)}#flashcards`,
+      // One deck per note today; the session targets the study entry (filename).
+      studyId: deckCards.length > 0 ? collection.sources[0] : undefined,
+      cardIds: deckCards.map((card) => card.id),
+      title: node.title,
+      level: node.level,
+      flashcards: node.flashcardsCount,
+      quiz: node.quizCount,
+    };
+  });
 
 // The other half of the count: notes this locale ships with no deck at all.
 const bareNotes = nodes
@@ -103,6 +119,9 @@ const copy = isEn
       certsTitle: 'By certification',
       flashcardsLabel: 'flashcards',
       quizLabel: 'quiz',
+      sabidasNoun: 'known',
+      ofWord: 'of',
+      estudarLabel: 'Study',
       openDeck: 'Open deck',
       openTrack: 'Open track',
       emptyNotes: 'No note deck yet. Study YAML files live in src/content/study.',
@@ -122,6 +141,9 @@ const copy = isEn
       certsTitle: 'Por certificação',
       flashcardsLabel: 'flashcards',
       quizLabel: 'quiz',
+      sabidasNoun: 'sabidas',
+      ofWord: 'de',
+      estudarLabel: 'Estudar',
       openDeck: 'Abrir baralho',
       openTrack: 'Abrir trilha',
       emptyNotes: 'Nenhum baralho ainda. Os arquivos de estudo ficam em src/content/study.',
@@ -134,7 +156,7 @@ const copy = isEn
 ---
 
 <BaseLayout
-  title={`${copy.title} · Data Career Guide`}
+  title={documentTitle(copy.title, locale)}
   description={copy.description}
   locale={locale}
   currentPath={getLocalizedPath('/flashcards', locale)}
@@ -163,16 +185,31 @@ const copy = isEn
           <ul class="rows" role="list">
             {noteDecks.map((deck) => (
               <li class="row">
-                <a class="row-title" href={deck.href}>
-                  {deck.title}
-                </a>
-                <span class="t-small row-meta tabular-nums">
-                  {deck.level}
-                  <span aria-hidden="true"> · </span>
-                  {deck.flashcards} {copy.flashcardsLabel}
-                  <span aria-hidden="true"> · </span>
-                  {deck.quiz} {copy.quizLabel}
+                <span class="row-title">
+                  <a class="row-link" href={deck.href}>
+                    {deck.title}
+                  </a>
+                  <span class="t-small row-meta tabular-nums">
+                    {deck.level}
+                    <span aria-hidden="true"> · </span>
+                    {deck.flashcards} {copy.flashcardsLabel}
+                    <span aria-hidden="true"> · </span>
+                    {deck.quiz} {copy.quizLabel}
+                  </span>
                 </span>
+                {deck.studyId !== undefined && (
+                  <span class="t-small row-links">
+                    <FlashcardDeckProgress
+                      client:load
+                      studyId={deck.studyId}
+                      cardIds={deck.cardIds}
+                      href={flashcardHref(locale, deck.studyId)}
+                      sabidasNoun={copy.sabidasNoun}
+                      ofWord={copy.ofWord}
+                      estudarLabel={copy.estudarLabel}
+                    />
+                  </span>
+                )}
               </li>
             ))}
           </ul>
