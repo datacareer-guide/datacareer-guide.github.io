@@ -1,0 +1,93 @@
+---
+/**
+ * Document shell. Owns the head, the theme/consent bootstraps that must run
+ * before first paint, and the page chrome (nav, main landmark, footer, consent
+ * banner). Pages only supply metadata and content.
+ */
+import '../styles/global.css';
+
+import Footer from '@/components/Footer.astro';
+import TopNav from '@/components/TopNav.astro';
+import ConsentBanner from '@/components/islands/ConsentBanner.svelte';
+import { buildConsentInitScript } from '@/lib/analytics';
+import { getLocalizedPath, t, type Locale } from '@/lib/i18n';
+
+interface Props {
+  title: string;
+  description: string;
+  locale: Locale;
+  /** Path used for canonical/hreflang and nav highlighting. */
+  currentPath?: string;
+  /** Mark the main region as a Pagefind document. */
+  pagefindBody?: boolean;
+}
+
+const {
+  title,
+  description,
+  locale,
+  currentPath = Astro.url.pathname,
+  pagefindBody = true,
+} = Astro.props;
+
+const site = Astro.site ?? new URL(Astro.url.origin);
+const canonical = new URL(currentPath, site).href;
+const ptHref = new URL(getLocalizedPath(currentPath, 'pt'), site).href;
+const enHref = new URL(getLocalizedPath(currentPath, 'en'), site).href;
+const htmlLang = locale === 'en' ? 'en' : 'pt-BR';
+
+/**
+ * Runs before the stylesheet paints: an explicit choice always wins, and the
+ * fallback is the light theme, so no visitor ever sees a flash of the wrong
+ * palette. Kept inline and dependency-free on purpose.
+ */
+const themeInitScript = `(function(){var key='dcg:theme';var allowed=['light','dark','sepia','nord'];var next='light';try{var stored=window.localStorage.getItem(key);if(stored&&allowed.indexOf(stored)!==-1){next=stored;}}catch(e){}document.documentElement.dataset.theme=next;})();`;
+---
+
+<!doctype html>
+<html lang={htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Theme first: the palette must be decided before the first paint. -->
+    <script is:inline set:html={themeInitScript}></script>
+
+    <!-- Consent Mode v2: every storage category starts denied. -->
+    <script is:inline set:html={buildConsentInitScript()}></script>
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="pt-BR" href={ptHref} />
+    <link rel="alternate" hreflang="en" href={enHref} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={locale === 'en' ? 'en_US' : 'pt_BR'} />
+    <meta name="twitter:card" content="summary" />
+  </head>
+
+  <body class="flex min-h-dvh flex-col bg-bg text-ink antialiased">
+    <a
+      href="#main-content"
+      class="sr-only rounded-control bg-surface px-4 py-2 text-sm font-medium text-ink focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:border focus:border-border-strong"
+    >
+      {t(locale, 'nav.skipToContent')}
+    </a>
+
+    <TopNav locale={locale} currentPath={currentPath} />
+
+    <main id="main-content" class="flex-1" data-pagefind-body={pagefindBody ? '' : undefined}>
+      <slot />
+    </main>
+
+    <Footer locale={locale} />
+
+    <ConsentBanner client:idle locale={locale} />
+  </body>
+</html>

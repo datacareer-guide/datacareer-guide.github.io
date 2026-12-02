@@ -1,0 +1,181 @@
+---
+/**
+ * Sticky 56px top bar: wordmark, destinations, and the three controls a reader
+ * needs on every page (search, theme, progress). Below `lg` the destinations
+ * collapse into a native `<details>` drawer, so the menu works with the
+ * keyboard and without a byte of JavaScript.
+ */
+import ProgressExportMenu from '@/components/islands/ProgressExportMenu.svelte';
+import SearchDialog from '@/components/islands/SearchDialog.svelte';
+import ThemeSwitcher from '@/components/islands/ThemeSwitcher.svelte';
+import {
+  getLocalizedPath,
+  stripLocalePrefix,
+  t,
+  type Locale,
+  type TranslationKey,
+} from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+  currentPath?: string;
+}
+
+const { locale, currentPath = Astro.url.pathname } = Astro.props;
+
+const barePath = stripLocalePrefix(currentPath);
+const homeHref = getLocalizedPath('/', locale);
+const otherLocale: Locale = locale === 'en' ? 'pt' : 'en';
+const switchHref = getLocalizedPath(currentPath, otherLocale);
+
+const destinations = [
+  { key: 'nav.tracks', path: '/tracks' },
+  { key: 'nav.certifications', path: '/certifications' },
+  { key: 'nav.notes', path: '/notes' },
+  { key: 'nav.flashcards', path: '/flashcards' },
+] as const satisfies readonly { key: TranslationKey; path: string }[];
+
+const hrefFor = (path: string): string => getLocalizedPath(path, locale);
+const isActive = (path: string): boolean =>
+  barePath === path || barePath.startsWith(`${path}/`);
+---
+
+<header
+  data-pagefind-ignore
+  class="sticky top-0 z-40 h-14 border-b border-border bg-[color-mix(in_oklab,var(--bg)_85%,transparent)] backdrop-blur-[1px]"
+>
+  <div class="mx-auto flex h-full max-w-[1200px] items-center gap-2 px-3 sm:px-6">
+    <a
+      href={homeHref}
+      class="flex shrink-0 items-center gap-2 rounded-control py-1 pr-1 text-ink"
+      aria-label="Data Career Guide"
+    >
+      <span
+        aria-hidden="true"
+        class="inline-flex size-8 items-center justify-center rounded-control border border-border-strong bg-surface font-mono text-[0.8125rem] font-semibold leading-none text-ink"
+      >
+        DC
+      </span>
+      <span class="hidden text-sm font-semibold tracking-[-0.01em] sm:inline">
+        Data Career Guide
+      </span>
+    </a>
+
+    <nav aria-label={locale === 'en' ? 'Main' : 'Principal'} class="hidden lg:block">
+      <ul class="flex items-center gap-1">
+        {
+          destinations.map((destination) => (
+            <li>
+              <a
+                href={hrefFor(destination.path)}
+                aria-current={isActive(destination.path) ? 'page' : undefined}
+                class:list={[
+                  '-mb-px inline-flex min-h-10 items-center border-b-2 px-3 text-sm font-medium transition-colors',
+                  isActive(destination.path)
+                    ? 'border-accent text-ink'
+                    : 'border-transparent text-ink-secondary hover:text-ink',
+                ]}
+              >
+                {t(locale, destination.key)}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="ml-auto flex items-center gap-1">
+      <SearchDialog client:idle locale={locale} />
+      <ThemeSwitcher client:load locale={locale} />
+      <ProgressExportMenu client:idle locale={locale} />
+
+      <div class="hidden items-center gap-1 sm:flex" aria-label="Language">
+        <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
+        <a
+          href={getLocalizedPath(currentPath, 'pt')}
+          hreflang="pt-BR"
+          aria-current={locale === 'pt' ? 'true' : undefined}
+          class:list={[
+            'inline-flex min-h-10 items-center rounded-control px-1.5 font-mono text-xs',
+            locale === 'pt' ? 'font-semibold text-ink' : 'text-ink-muted hover:text-ink',
+          ]}
+        >
+          PT
+        </a>
+        <span class="text-xs text-ink-muted" aria-hidden="true">/</span>
+        <a
+          href={getLocalizedPath(currentPath, 'en')}
+          hreflang="en"
+          aria-current={locale === 'en' ? 'true' : undefined}
+          class:list={[
+            'inline-flex min-h-10 items-center rounded-control px-1.5 font-mono text-xs',
+            locale === 'en' ? 'font-semibold text-ink' : 'text-ink-muted hover:text-ink',
+          ]}
+        >
+          EN
+        </a>
+      </div>
+
+      <details class="relative lg:hidden">
+        <summary
+          class="inline-flex size-10 cursor-pointer list-none items-center justify-center rounded-control border border-border bg-bg text-ink-secondary marker:hidden hover:text-ink coarse:size-11 [&::-webkit-details-marker]:hidden"
+          aria-label={t(locale, 'nav.menu')}
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="size-4"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M4 6h16" />
+            <path d="M4 12h16" />
+            <path d="M4 18h16" />
+          </svg>
+        </summary>
+
+        <div
+          class="absolute right-0 top-full z-50 mt-1 w-[min(calc(100vw-1.5rem),17rem)] rounded-panel border border-border-strong bg-surface p-2"
+        >
+          <nav aria-label={locale === 'en' ? 'Main' : 'Principal'}>
+            <ul class="flex flex-col">
+              {
+                destinations.map((destination) => (
+                  <li>
+                    <a
+                      href={hrefFor(destination.path)}
+                      aria-current={isActive(destination.path) ? 'page' : undefined}
+                      class:list={[
+                        'flex min-h-11 items-center rounded-control px-3 text-sm font-medium',
+                        isActive(destination.path)
+                          ? 'bg-accent-soft text-accent'
+                          : 'text-ink-secondary hover:bg-surface-muted hover:text-ink',
+                      ]}
+                    >
+                      {t(locale, destination.key)}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </nav>
+
+          <div class="mt-2 flex items-center gap-2 border-t border-border pt-2">
+            <a
+              href={switchHref}
+              hreflang={otherLocale === 'en' ? 'en' : 'pt-BR'}
+              class="inline-flex min-h-11 flex-1 items-center justify-center rounded-control border border-border bg-bg font-mono text-xs text-ink-secondary hover:text-ink"
+            >
+              {locale === 'en' ? 'PT' : 'EN'}
+            </a>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>

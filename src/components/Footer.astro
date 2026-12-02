@@ -1,0 +1,77 @@
+---
+/**
+ * Compact footer: license, contributors, contributing guide, privacy, and the
+ * one control that has to live here — reopening the consent preferences after
+ * the banner is gone. The button dispatches a window event the consent island
+ * listens for, so no shared state is needed.
+ */
+import { getLocalizedPath, t, type Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const repo = 'https://github.com/datacareer-guide/datacareer-guide.github.io';
+const links = [
+  { label: 'MIT License', href: `${repo}/blob/main/LICENSE`, external: true },
+  { label: 'Contributors', href: `${repo}/blob/main/CONTRIBUTORS.md`, external: true },
+  { label: t(locale, 'footer.contribute'), href: getLocalizedPath('/contributing', locale), external: false },
+  {
+    label: locale === 'en' ? 'Privacy' : 'Privacidade',
+    href: getLocalizedPath('/privacy', locale),
+    external: false,
+  },
+];
+---
+
+<footer data-pagefind-ignore class="mt-16 border-t border-border bg-surface">
+  <div
+    class="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 py-8 text-sm text-ink-secondary sm:px-6 md:flex-row md:items-center md:justify-between"
+  >
+    <div class="flex flex-col gap-1">
+      <p class="font-medium text-ink">Data Career Guide</p>
+      <p class="text-xs text-ink-muted">{t(locale, 'footer.note')}</p>
+    </div>
+
+    <nav aria-label={t(locale, 'footer.links')}>
+      <ul class="flex flex-wrap items-center gap-x-4 gap-y-1">
+        {
+          links.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                rel={link.external ? 'noreferrer noopener' : undefined}
+                target={link.external ? '_blank' : undefined}
+                class="inline-flex min-h-10 items-center text-sm text-ink-secondary underline decoration-border-strong decoration-1 underline-offset-4 hover:text-ink"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <button
+            type="button"
+            data-dcg-consent-settings
+            class="inline-flex min-h-10 items-center text-sm text-ink-secondary underline decoration-border-strong decoration-1 underline-offset-4 hover:text-ink"
+          >
+            {locale === 'en' ? 'Cookie Preferences' : 'Preferências de cookies'}
+          </button>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  // Delegated so the footer stays a static fragment; the consent island owns
+  // the actual preferences UI.
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (target.closest('[data-dcg-consent-settings]') === null) return;
+    window.dispatchEvent(new CustomEvent('dcg:open-consent-settings'));
+  });
+</script>
