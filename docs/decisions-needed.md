@@ -62,10 +62,17 @@ abrir PR, ou continuar na branch?**
 - Reescrever as frases legais de Privacidade e Contribuir que a passagem de
   unslop deixou intactas por serem fato, não estilo.
 
+## Resolvido enquanto você estava fora
+
+- `LocalGraph` deixou de desenhar caixinhas e rótulo cortado: ponto, curva, rótulo
+  ao lado, e a área é a caixa dos nós reais.
+- A prancha não encolhe mais no celular: ela rola na horizontal e mantém 34rem.
+- O bloco de prosa duplicado de `Privacy` e `Contributing` virou `.longform` no
+  `global.css`.
+- Modelo do curso registrado em `docs/adr/0001-course-and-lesson.md`.
+
 ## Pendências técnicas registradas
 
-- `Privacy` e `Contributing` duplicam um bloco de prosa de ~30 linhas que deveria
-  morar no `global.css`.
 - Tema escuro está adiado por decisão registrada no `DESIGN.md`; o site tem uma
   paleta só.
 - As lições existem em dois idiomas apenas para o módulo semeado.

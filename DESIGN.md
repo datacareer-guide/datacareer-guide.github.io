@@ -131,10 +131,9 @@ The track tree is not shown here. It belongs to `/tracks/[track]`.
 
 ## 7. Current status
 
-- Chosen direction: **B · Manual** (2026-12-02).
-- Proof of concept that produced the decision: `src/pages/poc/manual.astro` (temporary, `noindex`).
-  `src/pages/poc/mapa.astro` and `src/pages/poc/instrumento.astro` stay as references for the atlas
-  and workspace pages and are removed when those pages are built.
-- Next: Storybook in this repository, then the components in this contract one at a time
-  (`Nav`, `Plate`, `SpecimenEntry`, `ModuleIndex`, `PrimaryAction`), then the content review, then
-  the pages.
+- Chosen direction: **B · Manual** (2026-12-02), in production on every page.
+- Course model recorded in `docs/adr/0001-course-and-lesson.md`: a module is a course, the lesson is
+  the unit of study, a note is a reference entry.
+- Components with states in Storybook: `Plate`, `SearchTrigger`, `LessonSidebar`.
+- Pending: the course ending (three variants prototyped), the owner's module outcomes and lesson
+  bodies, and the findings list. `docs/decisions-needed.md` is the queue.
