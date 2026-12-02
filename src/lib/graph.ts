@@ -115,6 +115,22 @@ export interface CertData {
   title: LocalizedText;
   summary?: LocalizedText;
   officialGuideUrl?: string;
+  /** The vendor's own page for the certification. */
+  certificationUrl?: string;
+  /** Where the reader books the exam. */
+  registrationUrl?: string;
+  /** The vendor's sample questions. */
+  sampleQuestionsUrl?: string;
+  /** The vendor's learning path or specialization. */
+  learningPathUrl?: string;
+  /** Facts a reader checks before paying. */
+  exam?: {
+    length?: string;
+    price?: string;
+    format?: string;
+    validity?: string;
+    languages?: string;
+  };
   status?: 'active' | 'planned';
   domains?: CertDomain[];
 }

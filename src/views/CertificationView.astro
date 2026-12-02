@@ -37,6 +37,18 @@ const certSummary = cert.summary ? pickLocalized(cert.summary, locale) : '';
 
 const studyCollection = getStudyForCert(data.graph.study, cert, locale);
 
+const relatedNotes = [...data.graph.nodes.values()]
+  .filter(
+    (node) =>
+      node.locale === locale &&
+      node.usedInCerts.some((usage) => usage.certId === certId),
+  )
+  .map((node) => ({ slug: node.slug, title: node.title, level: node.level, href: noteHref(locale, node.slug) }));
+
+const hasStudyMaterial =
+  studyCollection.flashcards.length > 0 || (studyCollection.quiz?.questions.length ?? 0) > 0;
+
+
 const providerLabel: Record<string, string> = {
   gcp: 'Google Cloud',
   aws: 'AWS',
@@ -83,7 +95,18 @@ const copy = isEn
   ? {
       home: 'Home',
       certifications: 'Certifications',
-      guideLabel: 'Official exam guide',
+      guideLabel: 'Exam guide (PDF)',
+      relatedNotesTitle: 'Related notes',
+      relatedNotesNote: 'Notes that cite this certification. They are reference entries, not lessons.',
+      registrationLabel: 'Register for the exam',
+      sampleLabel: 'Sample questions',
+      pathLabel: 'Official learning path',
+      pageLabel: 'Certification page',
+      lengthLabel: 'Length',
+      priceLabel: 'Price',
+      formatLabel: 'Format',
+      validityLabel: 'Valid for',
+      languagesLabel: 'Languages',
       domainsTitle: 'Exam domains',
       objectivesLabel: 'Objectives',
       notesLabel: 'Atomic notes',
@@ -96,7 +119,7 @@ const copy = isEn
       uncovered: 'no note yet',
       statusLabel: 'Status',
       notesEmpty: 'No note covers this domain yet.',
-      syllabusNote: 'The domains come from the official guide. Each one lists its objectives and the notes that cover them.',
+      syllabusNote: 'The sections, weights and sub-areas are transcribed from the official exam guide. Each one links the vendor documentation it covers.',
       studyNote: 'Flashcards and quizzes built from the notes of this certification.',
       minutesLabel: 'min',
       noLessons:
@@ -105,7 +128,18 @@ const copy = isEn
   : {
       home: 'Início',
       certifications: 'Certificações',
-      guideLabel: 'Guia oficial do exame',
+      guideLabel: 'Guia do exame (PDF)',
+      relatedNotesTitle: 'Notas relacionadas',
+      relatedNotesNote: 'Notas que citam esta certificação. São verbetes de referência, não lições.',
+      registrationLabel: 'Inscreva-se no exame',
+      sampleLabel: 'Questões de amostra',
+      pathLabel: 'Trilha oficial',
+      pageLabel: 'Página da certificação',
+      lengthLabel: 'Duração',
+      priceLabel: 'Preço',
+      formatLabel: 'Formato',
+      validityLabel: 'Validade',
+      languagesLabel: 'Idiomas',
       domainsTitle: 'Domínios de prova',
       objectivesLabel: 'Objetivos',
       notesLabel: 'Notas atômicas',
@@ -118,15 +152,32 @@ const copy = isEn
       uncovered: 'sem nota ainda',
       statusLabel: 'Situação',
       notesEmpty: 'Nenhuma nota cobre este domínio ainda.',
-      syllabusNote: 'Os domínios vêm do guia oficial. Cada um lista os objetivos e as notas que os cobrem.',
+      syllabusNote: 'As seções, os pesos e as subáreas são transcritos do guia oficial do exame. Cada uma traz a documentação do fornecedor que cobre o assunto.',
       studyNote: 'Flashcards e quiz montados a partir das notas desta certificação.',
       minutesLabel: 'min',
       noLessons:
         'Este curso ainda não tem lições. A ementa abaixo é a do guia oficial, então o curso pode ser construído em cima dela.',
     };
 
+const examFacts = [
+  { label: copy.lengthLabel, value: cert.exam?.length },
+  { label: copy.priceLabel, value: cert.exam?.price },
+  { label: copy.formatLabel, value: cert.exam?.format },
+  { label: copy.validityLabel, value: cert.exam?.validity },
+  { label: copy.languagesLabel, value: cert.exam?.languages },
+].filter((fact): fact is { label: string; value: string } => Boolean(fact.value));
+
+const quickLinks = [
+  { label: copy.guideLabel, href: cert.officialGuideUrl },
+  { label: copy.registrationLabel, href: cert.registrationUrl },
+  { label: copy.sampleLabel, href: cert.sampleQuestionsUrl },
+  { label: copy.pathLabel, href: cert.learningPathUrl },
+  { label: copy.pageLabel, href: cert.certificationUrl },
+].filter((link): link is { label: string; href: string } => Boolean(link.href));
+
+
 const objectiveTotal = domains.reduce((sum, domain) => sum + domain.objectives.length, 0);
-const noteTotal = new Set(domains.flatMap((domain) => domain.notes.map((note) => note.slug))).size;
+const noteTotal = relatedNotes.length;
 ---
 
 <BaseLayout
@@ -163,12 +214,27 @@ const noteTotal = new Set(domains.flatMap((domain) => domain.notes.map((note) =>
         {noteTotal} {copy.notesLabel.toLowerCase()}
       </p>
 
-      {cert.officialGuideUrl !== undefined && (
-        <p class="cert-guide">
-          <a class="link-prose" href={cert.officialGuideUrl} rel="noreferrer noopener" target="_blank">
-            {copy.guideLabel}
-          </a>
-        </p>
+      {examFacts.length > 0 && (
+        <dl class="exam-facts">
+          {examFacts.map((fact) => (
+            <div>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      {quickLinks.length > 0 && (
+        <ul class="quick-links">
+          {quickLinks.map((link) => (
+            <li>
+              <a class="link-prose" href={link.href} rel="noreferrer noopener" target="_blank">
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
       )}
     </header>
 
@@ -245,6 +311,7 @@ const noteTotal = new Set(domains.flatMap((domain) => domain.notes.map((note) =>
       </ul>
     </section>
 
+    {hasStudyMaterial && (
     <section class="study" aria-labelledby="dcg-cert-study">
       <h2 id="dcg-cert-study" class="t-head">{copy.studyTitle}</h2>
       <p class="t-small study-note">{copy.studyNote}</p>
@@ -257,6 +324,22 @@ const noteTotal = new Set(domains.flatMap((domain) => domain.notes.map((note) =>
         quiz={studyCollection.quiz}
       />
     </section>
+    )}
+
+    {relatedNotes.length > 0 && (
+    <section class="related-notes" aria-labelledby="dcg-cert-notes">
+      <h2 id="dcg-cert-notes" class="t-head">{copy.relatedNotesTitle}</h2>
+      <p class="t-small study-note">{copy.relatedNotesNote}</p>
+      <ul class="domain-notes">
+        {relatedNotes.map((note) => (
+          <li>
+            <a class="link-prose" href={note.href}>{note.title}</a>
+            <span class="t-small note-level tabular-nums">{note.level}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+    )}
 
     {
       relatedTracks.length > 0 && (
@@ -428,5 +511,42 @@ const noteTotal = new Set(domains.flatMap((domain) => domain.notes.map((note) =>
 
   .track-link:hover {
     color: var(--accent);
+  }
+
+  .exam-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, max-content));
+    gap: 0.75rem 2.5rem;
+    margin: 1.25rem 0 0;
+  }
+
+  .exam-facts div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .exam-facts dt {
+    font-size: var(--step-small);
+    color: var(--ink-muted);
+  }
+
+  .exam-facts dd {
+    margin: 0;
+    font-size: var(--step-small);
+    color: var(--ink);
+  }
+
+  .quick-links {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+  }
+
+  .related-notes {
+    margin-block-start: var(--section-gap);
   }
 </style>

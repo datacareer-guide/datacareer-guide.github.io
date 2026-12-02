@@ -162,7 +162,26 @@ const certifications = defineCollection({
     code: z.string(),
     title: localizedText,
     summary: localizedText,
-    officialGuideUrl: z.string().url(),
+    /** The exam guide itself, usually a PDF from the vendor. */
+    officialGuideUrl: z.string().url().optional(),
+    /** The vendor's own page for the certification. */
+    certificationUrl: z.string().url().optional(),
+    /** Where the reader books the exam. */
+    registrationUrl: z.string().url().optional(),
+    /** The vendor's sample questions, usually a form. */
+    sampleQuestionsUrl: z.string().url().optional(),
+    /** The vendor's own learning path or specialization. */
+    learningPathUrl: z.string().url().optional(),
+    /** Facts a reader checks before paying: length, price, format, validity. */
+    exam: z
+      .object({
+        length: z.string().optional(),
+        price: z.string().optional(),
+        format: z.string().optional(),
+        validity: z.string().optional(),
+        languages: z.string().optional(),
+      })
+      .optional(),
     status: z.enum(['active', 'planned']).default('active'),
     domains: z.array(
       z.object({

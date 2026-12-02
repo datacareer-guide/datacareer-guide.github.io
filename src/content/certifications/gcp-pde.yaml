@@ -13,95 +13,124 @@ summary:
     A professional-level certification that tests architecture decisions: choosing between
     BigQuery, Dataflow and Pub/Sub with cost, latency and governance justification. It is not a
     syntax exam, it is a design exam.
-officialGuideUrl: https://cloud.google.com/learn/certification/data-engineer
+officialGuideUrl: https://services.google.com/fh/files/misc/professional_data_engineer_exam_guide_english.pdf
 status: active
+certificationUrl: https://cloud.google.com/learn/certification/data-engineer
+registrationUrl: https://cp.certmetrics.com/google/en/login
+sampleQuestionsUrl: https://docs.google.com/forms/d/e/1FAIpQLSfkWEzBCP0wQ09ZuFm7G2_4qtkYbfmk_0getojdnPdCYmq37Q/viewform
+learningPathUrl: https://www.skills.google/paths/16
+exam:
+  length: 2 h
+  price: USD 200
+  format: 40-50 multiple choice and multiple select
+  validity: 2 years
+  languages: English, Japanese
 domains:
+  # Sections and weights are transcribed from the official exam guide (5 pages,
+  # fetched 2026-12-02): services.google.com/fh/files/misc/professional_data_engineer_exam_guide_english.pdf
   - id: pde-design
     weight: '~22%'
     title:
       pt: Projetar sistemas de processamento de dados
       en: Designing data processing systems
     objectives:
-      - pt: Escolher entre batch e streaming a partir do requisito de latência do consumidor.
-        en: Choose between batch and streaming from the consumer's latency requirement.
-      - pt: Projetar o layout de armazenamento (particionamento, clustering, formato de arquivo).
-        en: Design the storage layout (partitioning, clustering, file format).
-      - pt: Definir migração de data warehouse e estratégia de linhagem.
-        en: Define data warehouse migration and lineage strategy.
-      - pt: Dimensionar recursos e prever custo por consulta e por job.
-        en: Size resources and forecast cost per query and per job.
-    notes:
-      - databases-oltp-olap
-      - dimensional-modeling
+      - pt: Projetar para segurança e conformidade.
+        en: Designing for security and compliance.
+      - pt: Projetar para confiabilidade e fidelidade dos dados.
+        en: Designing for reliability and fidelity.
+      - pt: Projetar para flexibilidade e portabilidade.
+        en: Designing for flexibility and portability.
+      - pt: Projetar migrações de dados.
+        en: Designing data migrations.
+    notes: []
     officialDocs:
-      - title: Google Cloud data analytics overview
-        url: https://cloud.google.com/solutions/smart-analytics
-      - title: BigQuery documentation
-        url: https://cloud.google.com/bigquery/docs
+      - title: Identity and Access Management overview
+        url: https://cloud.google.com/iam/docs/overview
+      - title: Default encryption at rest
+        url: https://cloud.google.com/docs/security/encryption/default-encryption
+
   - id: pde-ingest
-    weight: '~28%'
+    weight: '~25%'
     title:
       pt: Ingerir e processar os dados
       en: Ingesting and processing the data
     objectives:
-      - pt: Implementar pipelines batch e streaming idempotentes.
-        en: Implement pipelines that are idempotent in batch and streaming.
-      - pt: Escolher entre Dataflow, Dataproc e jobs SQL para uma transformação.
-        en: Choose between Dataflow, Dataproc and SQL jobs for a transformation.
-      - pt: Tratar dados atrasados, duplicados e fora de ordem.
-        en: Handle late, duplicated and out-of-order data.
-      - pt: Definir estratégia de carga incremental e reprocessamento.
-        en: Define incremental load and reprocessing strategy.
-    notes:
-      - etl-vs-elt
-      - incremental-load
+      - pt: Planejar os pipelines de dados.
+        en: Planning the data pipelines.
+      - pt: Construir os pipelines.
+        en: Building the pipelines.
+      - pt: Implantar e operar os pipelines.
+        en: Deploying and operationalizing the pipelines.
+    notes: []
     officialDocs:
       - title: Dataflow documentation
         url: https://cloud.google.com/dataflow/docs
       - title: Pub/Sub documentation
         url: https://cloud.google.com/pubsub/docs
+      - title: Cloud Composer documentation
+        url: https://cloud.google.com/composer/docs
+
   - id: pde-store
-    weight: '~22%'
+    weight: '~20%'
     title:
       pt: Armazenar os dados
       en: Storing the data
     objectives:
-      - pt: Modelar tabelas analíticas em esquema estrela e escolher o grão.
-        en: Model analytical tables as a star schema and choose the grain.
-      - pt: Implementar histórico de dimensões com SCD tipo 2.
-        en: Implement historical dimension state with SCD type 2.
-      - pt: Escolher entre Cloud Storage, BigQuery e Bigtable por padrão de acesso.
-        en: Choose between Cloud Storage, BigQuery and Bigtable by access pattern.
-      - pt: Aplicar políticas de retenção, particionamento e ciclo de vida.
-        en: Apply retention, partitioning and lifecycle policies.
-    notes:
-      - databases-oltp-olap
-      - dimensional-modeling
-      - scd-type-2
+      - pt: Escolher os sistemas de armazenamento.
+        en: Selecting storage systems.
+      - pt: Planejar o uso de um data warehouse.
+        en: Planning for using a data warehouse.
+      - pt: Usar um data lake.
+        en: Using a data lake.
+      - pt: Projetar para uma plataforma de dados.
+        en: Designing for a data platform.
+    notes: []
     officialDocs:
-      - title: BigQuery table partitioning
-        url: https://cloud.google.com/bigquery/docs/partitioned-tables
-      - title: Bigtable documentation
-        url: https://cloud.google.com/bigtable/docs
-  - id: pde-prepare
-    weight: '~28%'
+      - title: BigQuery documentation
+        url: https://cloud.google.com/bigquery/docs
+      - title: Dataplex documentation
+        url: https://cloud.google.com/dataplex/docs
+
+  - id: pde-analysis
+    weight: '~15%'
     title:
-      pt: Preparar e usar os dados para análise e IA
-      en: Preparing and using data for analysis and AI
+      pt: Preparar e usar dados para análise
+      en: Preparing and using data for analysis
     objectives:
-      - pt: Servir features consistentes entre treino e inferência.
-        en: Serve features consistently between training and inference.
-      - pt: Garantir qualidade com testes e contratos de dados.
-        en: Ensure quality with data tests and data contracts.
-      - pt: Escolher entre BigQuery ML e treino customizado no Vertex AI.
-        en: Choose between BigQuery ML and custom training on Vertex AI.
-      - pt: Expor a camada analítica com controle de acesso por coluna e por linha.
-        en: Expose the analytics layer with column- and row-level access control.
-    notes:
-      - incremental-load
-      - etl-vs-elt
+      - pt: Preparar dados para visualização.
+        en: Preparing data for visualization.
+      - pt: Preparar dados para IA e ML.
+        en: Preparing data for AI and ML.
+      - pt: Compartilhar dados.
+        en: Sharing data.
+    notes: []
     officialDocs:
-      - title: BigQuery ML documentation
+      - title: BI Engine overview
+        url: https://cloud.google.com/bigquery/docs/bi-engine-intro
+      - title: Materialized views
+        url: https://cloud.google.com/bigquery/docs/materialized-views-intro
+      - title: BigQuery ML introduction
         url: https://cloud.google.com/bigquery/docs/bqml-introduction
-      - title: Vertex AI documentation
-        url: https://cloud.google.com/vertex-ai/docs
+
+  - id: pde-maintain
+    weight: '~18%'
+    title:
+      pt: Manter e automatizar cargas de trabalho
+      en: Maintaining and automating data workloads
+    objectives:
+      - pt: Otimizar recursos.
+        en: Optimizing resources.
+      - pt: Projetar automação e repetibilidade.
+        en: Designing automation and repeatability.
+      - pt: Organizar cargas conforme o requisito de negócio.
+        en: Organizing workloads based on business requirements.
+      - pt: Monitorar e diagnosticar processos.
+        en: Monitoring and troubleshooting processes.
+      - pt: Manter ciência de falhas e mitigar o impacto.
+        en: Maintaining awareness of failures and mitigating impact.
+    notes: []
+    officialDocs:
+      - title: Cloud Monitoring documentation
+        url: https://cloud.google.com/monitoring/docs
+      - title: Dataplex documentation
+        url: https://cloud.google.com/dataplex/docs

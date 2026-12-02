@@ -87,9 +87,13 @@ All mirrored under `/en/`.
   lesson page works for both.
 - A lesson may carry `domainId` when its course is a certification, so the certification page can
   group lessons by exam domain.
-- The certification page is a course page: header, syllabus from the official guide (domains,
-  weights, objectives, notes, docs), lessons per domain when they exist, then the study material.
-  Today it says plainly that there are no lessons yet.
+- The certification page is a course page: header with the exam facts (length, price, format,
+  validity, languages) and the vendor links (exam guide PDF, registration, sample questions,
+  official learning path, certification page), then the syllabus transcribed from the official
+  guide — sections, weights and sub-areas, each with the vendor documentation that covers it —
+  then lessons per domain when they exist, then the notes that cite the certification.
+- The PDE page was rebuilt from the guide itself (5 pages, fetched 2026-12-02): five sections with
+  their published weights, not the four invented before.
 - A certification course ends on the exam: the lesson page shows the exam ending (guide, domains,
   weights) instead of a project.
 
