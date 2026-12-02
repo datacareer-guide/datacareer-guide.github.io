@@ -1,0 +1,16 @@
+---
+/** Thin route: one lesson page per published lesson in the EN locale. */
+import type { GetStaticPaths } from 'astro';
+
+import { listLessons } from '@/lib/content-loader';
+import LessonView from '@/views/LessonView.astro';
+
+export const getStaticPaths = (async () => {
+  const lessons = await listLessons('en');
+  return lessons.map((lesson) => ({ params: { lesson: lesson.slug } }));
+}) satisfies GetStaticPaths;
+
+const slug = Astro.params.lesson ?? '';
+---
+
+<LessonView locale="en" slug={slug} />

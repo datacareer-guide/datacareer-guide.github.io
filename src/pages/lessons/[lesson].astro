@@ -1,0 +1,20 @@
+---
+/**
+ * Thin route: one lesson page per published lesson in the default (PT) locale.
+ * Lesson slugs are locale-independent (`de-101-databases-1`); the locale lives
+ * in the route, the id carries it only inside the content store.
+ */
+import type { GetStaticPaths } from 'astro';
+
+import { listLessons } from '@/lib/content-loader';
+import LessonView from '@/views/LessonView.astro';
+
+export const getStaticPaths = (async () => {
+  const lessons = await listLessons('pt');
+  return lessons.map((lesson) => ({ params: { lesson: lesson.slug } }));
+}) satisfies GetStaticPaths;
+
+const slug = Astro.params.lesson ?? '';
+---
+
+<LessonView locale="pt" slug={slug} />
