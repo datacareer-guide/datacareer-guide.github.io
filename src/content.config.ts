@@ -17,6 +17,8 @@ const localizedText = z.object({ pt: z.string(), en: z.string() });
 /** One multiple-choice question. Shared by a study deck and by a lesson. */
 const quizQuestion = z.object({
   id: z.string(),
+  /** One answer, or several; the flow is the same, only the input changes. */
+  type: z.enum(['single', 'multiple']).default('single'),
   question: localizedText,
   options: z
     .array(
@@ -26,7 +28,8 @@ const quizQuestion = z.object({
       }),
     )
     .min(2),
-  answer: z.string(),
+  /** Always an array, even for a single-answer question. */
+  answers: z.array(z.string()).min(1),
   explanation: localizedText,
 });
 

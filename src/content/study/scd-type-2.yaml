@@ -73,7 +73,7 @@ quiz:
           en: 'SCD type 3, with a previous_segment column'
       - id: d
         text: { pt: Apagar a dimensão e recriar do zero todo dia, en: Drop the dimension and rebuild it daily }
-    answer: b
+    answers: [b]
     explanation:
       pt: >-
         Só o tipo 2 mantém a versão vigente em cada data. O tipo 1 reescreve o passado; o tipo 3
@@ -94,7 +94,7 @@ quiz:
         text: { pt: 'd.is_current = FALSE', en: 'd.is_current = FALSE' }
       - id: d
         text: { pt: 'f.order_date = d.valid_from', en: 'f.order_date = d.valid_from' }
-    answer: b
+    answers: [b]
     explanation:
       pt: >-
         Comparar diretamente com NULL nunca retorna verdadeiro. O COALESCE transforma a versão
@@ -117,7 +117,7 @@ quiz:
         text: { pt: O MERGE falha automaticamente e faz rollback, en: The MERGE fails automatically and rolls back }
       - id: d
         text: { pt: O histórico é descartado na próxima execução, en: History is discarded on the next run }
-    answer: b
+    answers: [b]
     explanation:
       pt: >-
         Entre o UPDATE e o INSERT existe um instante com duas linhas abertas. Embrulhar as duas

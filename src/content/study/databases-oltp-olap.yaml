@@ -62,7 +62,7 @@ quiz:
         text: { pt: Um índice B-tree adicional no banco de pedidos, en: An extra B-tree index on the orders database }
       - id: d
         text: { pt: Um cache em memória do banco transacional, en: An in-memory cache of the transactional database }
-    answer: b
+    answers: [b]
     explanation:
       pt: >-
         A agregação varre muitas linhas e poucas colunas — o caso de uso colunar. No transacional
@@ -83,7 +83,7 @@ quiz:
         text: { pt: Bancos colunares não aceitam dados desnormalizados, en: Columnar databases reject denormalized data }
       - id: d
         text: { pt: Normalização e desnormalização produzem o mesmo custo de leitura, en: Normalization and denormalization have the same read cost }
-    answer: a
+    answers: [a]
     explanation:
       pt: >-
         Normalizar reduz redundância e anomalias de escrita. No analítico, a desnormalização em
@@ -110,7 +110,7 @@ quiz:
           en: 'A schema-less data lake queried with SQL'
       - id: d
         text: { pt: Um banco de documentos com índices secundários, en: A document database with secondary indexes }
-    answer: a
+    answers: [a]
     explanation:
       pt: >-
         HTAP une os dois regimes no mesmo motor; o preço aparece em isolamento entre cargas e em

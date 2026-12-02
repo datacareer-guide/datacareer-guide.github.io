@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Quiz from '@/components/quiz/Quiz.svelte';
   /**
    * Note / Flashcards / Quiz tabs.
    *
@@ -85,9 +86,6 @@
   const checked = $derived(question !== undefined && revealed[question.id] === true);
   const selected = $derived(question === undefined ? undefined : answers[question.id]);
   const answeredCount = $derived(quiz.filter((item) => revealed[item.id] === true).length);
-  const score = $derived(
-    quiz.filter((item) => revealed[item.id] === true && answers[item.id] === item.answer).length,
-  );
   const allAnswered = $derived(quiz.length > 0 && answeredCount === quiz.length);
 
   function selectOption(questionId: string, optionId: string): void {
@@ -219,104 +217,6 @@
     hidden={active !== 'quiz'}
     class="min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
   >
-    {#if quiz.length === 0 || question === undefined}
-      <p class="text-sm text-ink-muted">{t(locale, 'study.empty')}</p>
-    {:else}
-      <div class="flex flex-col gap-3">
-        <div class="flex items-center justify-between gap-3">
-          <span class="tabular-nums t-small text-ink-muted">
-            {questionIndex + 1} {t(locale, 'study.cardOf')} {quiz.length}
-          </span>
-          <span class="tabular-nums t-small text-ink-muted">
-            {t(locale, 'study.score')} {score}/{quiz.length}
-          </span>
-        </div>
-
-        <p class="text-sm font-medium leading-6 text-ink">
-          {pickLocalized(question.question, locale)}
-        </p>
-
-        <ul class="flex flex-col gap-1.5">
-          {#each question.options as option (option.id)}
-            {@const isAnswer = option.id === question.answer}
-            {@const isChosen = selected === option.id}
-            <li>
-              <label
-                class={cn(
-                  'flex min-h-10 cursor-pointer items-start gap-2 px-3 py-2 text-[0.9375rem] leading-6 coarse:min-h-11',
-                  checked && isAnswer
-                    ? 'bg-done-soft text-done'
-                    : checked && isChosen
-                      ? 'bg-progress-soft text-progress'
-                      : 'bg-surface text-ink-secondary hover:text-ink',
-                )}
-              >
-                <input
-                  type="radio"
-                  name={`dcg-quiz-${question.id}`}
-                  value={option.id}
-                  checked={isChosen}
-                  disabled={checked}
-                  onchange={() => selectOption(question.id, option.id)}
-                  class="mt-1 size-4 shrink-0 accent-accent"
-                />
-                <span class="min-w-0">
-                  {pickLocalized(option.text, locale)}
-                  {#if checked && isAnswer}
-                    <span class="ml-1 inline-flex items-center gap-1 text-xs font-medium">
-                      <Check class="size-3.5" aria-hidden="true" focusable="false" />
-                      {t(locale, 'study.correct')}
-                    </span>
-                  {:else if checked && isChosen}
-                    <span class="ml-1 inline-flex items-center gap-1 text-xs font-medium">
-                      <CircleX class="size-3.5" aria-hidden="true" focusable="false" />
-                      {t(locale, 'study.incorrect')}
-                    </span>
-                  {/if}
-                </span>
-              </label>
-            </li>
-          {/each}
-        </ul>
-
-        {#if checked}
-          <div class="bg-surface-muted p-4">
-            <p class="t-small font-medium text-ink">{t(locale, 'study.showAnswer')}</p>
-            <p class="mt-1 text-sm leading-6 text-ink-secondary">
-              {pickLocalized(question.explanation, locale)}
-            </p>
-          </div>
-        {/if}
-
-        <div class="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" onclick={() => moveQuestion(-1)}>
-            <ArrowLeft class="size-4" aria-hidden="true" focusable="false" />
-            {t(locale, 'study.previous')}
-          </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            disabled={checked || selected === undefined}
-            onclick={() => checkAnswer(question.id)}
-          >
-            {t(locale, 'study.checkAnswer')}
-          </Button>
-          <Button variant="outline" size="sm" onclick={() => moveQuestion(1)}>
-            {t(locale, 'study.next')}
-            <ArrowRight class="size-4" aria-hidden="true" focusable="false" />
-          </Button>
-          <Button variant="ghost" size="sm" onclick={resetQuiz}>
-            <RotateCcw class="size-4" aria-hidden="true" focusable="false" />
-            {locale === 'en' ? 'Restart' : 'Reiniciar'}
-          </Button>
-        </div>
-
-        {#if allAnswered}
-          <p role="status" class="tabular-nums text-sm font-medium text-ink">
-            {t(locale, 'study.score')}: {score} {t(locale, 'study.cardOf')} {quiz.length}
-          </p>
-        {/if}
-      </div>
-    {/if}
+    <Quiz quiz={quiz} {locale} />
   </div>
 </div>

@@ -159,7 +159,7 @@ const STUDY: StudyData[] = [
           { id: 'a', text: { pt: 'Sim', en: 'Yes' } },
           { id: 'b', text: { pt: 'Não', en: 'No' } },
         ],
-        answer: 'a',
+        answers: ['a'],
         explanation: { pt: 'Porque sim', en: 'Because yes' },
       },
     ],

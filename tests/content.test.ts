@@ -77,9 +77,10 @@ interface Study {
   flashcards?: { id: string; front: LocalizedText; back: LocalizedText }[];
   quiz?: {
     id: string;
+    type?: 'single' | 'multiple';
     question: LocalizedText;
     options: { id: string; text: LocalizedText }[];
-    answer: string;
+    answers: string[];
     explanation: LocalizedText;
   }[];
 }
@@ -326,8 +327,16 @@ describe('cross-references', () => {
         problems.push(`${entry.file}: duplicate flashcard id`);
       }
       for (const question of entry.data.quiz ?? []) {
-        if (!question.options.some((option) => option.id === question.answer)) {
-          problems.push(`${entry.file}: ${question.id} answer ${question.answer} is not an option`);
+        if (question.answers.length === 0) {
+          problems.push(`${entry.file}: ${question.id} has no answer`);
+        }
+        for (const answer of question.answers) {
+          if (!question.options.some((option) => option.id === answer)) {
+            problems.push(`${entry.file}: ${question.id} answer ${answer} is not an option`);
+          }
+        }
+        if ((question.type ?? 'single') === 'single' && question.answers.length > 1) {
+          problems.push(`${entry.file}: ${question.id} is single-answer but has ${question.answers.length}`);
         }
       }
     }

@@ -133,9 +133,11 @@ export interface StudyQuizOption {
 
 export interface StudyQuizQuestion {
   id: string;
+  /** One answer or several; the answer set is always an array. */
+  type?: 'single' | 'multiple';
   question: LocalizedText;
   options: StudyQuizOption[];
-  answer: string;
+  answers: string[];
   explanation: LocalizedText;
 }
 

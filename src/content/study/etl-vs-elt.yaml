@@ -58,7 +58,7 @@ quiz:
         text:
           pt: 'Streaming puro, sem camada de transformação'
           en: 'Pure streaming, with no transformation layer'
-    answer: b
+    answers: [b]
     explanation:
       pt: >-
         Extract e Load acontecem antes; a transformação é o modelo dbt executado no destino. Esse
@@ -81,7 +81,7 @@ quiz:
         text: { pt: O dado foi transformado antes de ser carregado, en: The data was transformed before being loaded }
       - id: d
         text: { pt: A extração usou SELECT em vez de COPY, en: The extract used SELECT instead of COPY }
-    answer: a
+    answers: [a]
     explanation:
       pt: >-
         Reprocessar duplica linhas quando a escrita não é idempotente. A correção é MERGE com

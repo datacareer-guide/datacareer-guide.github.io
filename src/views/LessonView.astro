@@ -9,7 +9,7 @@ import { render } from 'astro:content';
 
 import LessonSidebar from '@/components/islands/LessonSidebar.svelte';
 import CourseEnd from '@/components/course/CourseEnd.svelte';
-import LessonQuiz from '@/components/course/LessonQuiz.svelte';
+import Quiz from '@/components/quiz/Quiz.svelte';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import {
   getLessonBySlug,
@@ -216,7 +216,7 @@ const pageDescription = entry.data.goal;
           <Content />
         </section>
 
-        <LessonQuiz client:visible quiz={entry.data.quiz} locale={locale} />
+        <Quiz client:visible quiz={entry.data.quiz} locale={locale} />
 
         {
           entry.data.refs.length > 0 && (

@@ -60,7 +60,7 @@ quiz:
         text:
           pt: 'Schema, dashboard, tag, consentimento'
           en: 'Schema, dashboard, tag, consent'
-    answer: b
+    answers: [b]
     explanation:
       pt: >-
         Consentimento precede a coleta por requisito legal; o schema precede a tag porque a tag só
@@ -89,7 +89,7 @@ quiz:
         text:
           pt: 'O GA4 descarta o evento e registra um alerta'
           en: 'GA4 drops the event and raises an alert'
-    answer: b
+    answers: [b]
     explanation:
       pt: >-
         Sem contrato de tipos, o schema muda silenciosamente e a agregação no warehouse falha ou
