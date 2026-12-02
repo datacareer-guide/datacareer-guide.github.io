@@ -41,8 +41,15 @@ const isActive = (path: string): boolean =>
 
 <header data-pagefind-ignore class="bg-bg">
   <div class="wrap flex items-center gap-8 py-5">
-    <a href={homeHref} class="shrink-0 font-serif text-[1.125rem] text-ink">
+    <a href={homeHref} class="flex shrink-0 items-baseline gap-2 font-serif text-[1.125rem] text-ink">
       Data Career Guide
+      <span
+        class="hidden items-center gap-1 font-sans text-[0.75rem] text-ink-muted sm:inline-flex"
+        title={t(locale, 'nav.previewNote')}
+      >
+        <span class="inline-block size-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+        {t(locale, 'nav.preview')}
+      </span>
     </a>
 
     <nav aria-label={locale === 'en' ? 'Main' : 'Principal'} class="hidden lg:block">

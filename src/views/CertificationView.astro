@@ -5,6 +5,7 @@
  * aggregated from those notes inside the same study tabs as a note page.
  */
 import NoteStudyTabs from '@/components/islands/NoteStudyTabs.svelte';
+import ComingSoon from '@/components/ds/ComingSoon.svelte';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { loadSiteData, listLessonsByCourse } from '@/lib/content-loader';
 import { certHref, getStudyForCert, noteHref, trackHref } from '@/lib/graph';
@@ -122,7 +123,7 @@ const copy = isEn
       syllabusNote: 'The sections, weights and sub-areas come from the official exam guide.',
       studyNote: 'Flashcards and quizzes built from the notes of this certification.',
       minutesLabel: 'min',
-      noLessons: 'This course has no lessons yet.',
+      lessonsLabel: 'Lessons',
     }
   : {
       home: 'Início',
@@ -154,7 +155,7 @@ const copy = isEn
       syllabusNote: 'As seções, os pesos e as subáreas vêm do guia oficial do exame.',
       studyNote: 'Flashcards e quiz montados a partir das notas desta certificação.',
       minutesLabel: 'min',
-      noLessons: 'Este curso ainda não tem lições.',
+      lessonsLabel: 'Lições',
     };
 
 const examFacts = [
@@ -239,7 +240,7 @@ const noteTotal = relatedNotes.length;
     <section class="syllabus" aria-labelledby="dcg-cert-domains">
       <h2 id="dcg-cert-domains" class="t-head">{copy.domainsTitle}</h2>
       <p class="t-small study-note">{copy.syllabusNote}</p>
-      {courseLessons.length === 0 && <p class="t-small no-lessons">{copy.noLessons}</p>}
+      {courseLessons.length === 0 && <ComingSoon label={copy.lessonsLabel} />}
 
       <ul class="domains" role="list">
         {domains.map((domain) => (

@@ -59,6 +59,8 @@ const pt = {
   'nav.menu': 'Menu',
   'nav.close': 'Fechar',
   'nav.skipToContent': 'Pular para o conteúdo',
+  'nav.preview': 'Prévia',
+  'nav.previewNote': 'Site em construção: o conteúdo entra aos poucos.',
 
   'theme.label': 'Tema',
   'theme.light': 'Claro',
@@ -156,6 +158,8 @@ const en: Record<TranslationKey, string> = {
   'nav.menu': 'Menu',
   'nav.close': 'Close',
   'nav.skipToContent': 'Skip to content',
+  'nav.preview': 'Preview',
+  'nav.previewNote': 'Site under construction: content arrives in pieces.',
 
   'theme.label': 'Theme',
   'theme.light': 'Light',

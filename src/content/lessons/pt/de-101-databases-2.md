@@ -7,4 +7,4 @@ minutes: 25
 refs: []
 ---
 
-*Corpo da lição a escrever.*
+**Em breve.** O corpo desta lição está sendo escrito.

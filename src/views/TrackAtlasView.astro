@@ -4,6 +4,7 @@
  * carries the modules. `outcome` is the contract field the owner writes; until
  * it exists the module says so instead of hiding the gap behind a paragraph.
  */
+import ComingSoon from '@/components/ds/ComingSoon.svelte';
 import Plate from '@/components/ds/Plate.svelte';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { loadSiteData, listLessonsByCourse } from '@/lib/content-loader';
@@ -139,9 +140,7 @@ const copy = isEn
       note: 'Study note',
       noNote: 'None yet',
       lessons: 'Lessons',
-      pending: 'outcome not written',
-      pendingNote:
-        'Modules marked in red have no outcome written yet. The summary is the subject, not the result.',
+      pending: 'Outcome',
       deliverable: 'What you produce',
       effort: 'Time budget',
       branch: 'Branch',
@@ -160,9 +159,7 @@ const copy = isEn
       note: 'Nota de estudo',
       noNote: 'Nenhuma ainda',
       lessons: 'Lições',
-      pending: 'resultado a definir',
-      pendingNote:
-        'Módulos marcados em vermelho ainda não têm resultado escrito. O resumo é o assunto, não o resultado.',
+      pending: 'Resultado',
       deliverable: 'O que você entrega',
       effort: 'Tempo estimado',
       branch: 'Ramo',
@@ -209,8 +206,6 @@ const otherTracks = [...data.trackRecords.values()].filter(
 
     {description && <p class="t-body track-description">{description}</p>}
 
-    {documented < allModules.length && <p class="t-small track-pending">{copy.pendingNote}</p>}
-
     {
       tiers.map((tier) => (
         <section class="tier" aria-labelledby={`tier-${tier.id}`}>
@@ -227,7 +222,7 @@ const otherTracks = [...data.trackRecords.values()].filter(
                 {module.hasOutcome ? (
                   <p class="module-outcome">{module.outcome}</p>
                 ) : (
-                  <p class="module-pending">{copy.pending}</p>
+                  <ComingSoon label={copy.pending} tone="accent" />
                 )}
 
                 <p class="t-small module-summary">{module.summary}</p>
@@ -285,7 +280,7 @@ const otherTracks = [...data.trackRecords.values()].filter(
                           {module.note.title}
                         </a>
                       ) : (
-                        <span class="module-missing">{copy.noNote}</span>
+                        <ComingSoon label={copy.note} />
                       )}
                     </dd>
                   </div>

@@ -13,4 +13,4 @@ refs:
     kind: official-docs
 ---
 
-*Corpo da lição a escrever.*
+**Em breve.** O corpo desta lição está sendo escrito.
