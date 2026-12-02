@@ -277,6 +277,20 @@ const pageDescription = entry.data.goal;
           <CourseEnd client:visible data={courseEndData} locale={locale} />
         )}
       </article>
+      {entry.data.refs.length > 0 && (
+        <aside class="lesson-rail" aria-label={copy.sources}>
+          <h2 class="t-small rail-title">{copy.sources}</h2>
+          <ul class="rail-list">
+            {entry.data.refs.map((ref) => (
+              <li>
+                <a class="link-prose" href={ref.url} rel="noreferrer noopener" target="_blank">
+                  {ref.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
     </div>
 
     <LessonFooter
@@ -360,6 +374,12 @@ const pageDescription = entry.data.goal;
   }
 
   /* Sidebar first = the left rail; it separates by tone, never a border. */
+  /* The lesson is the one screen with three columns, so it is the one that
+     claims a monitor's width; reading pages keep the manual's 78rem. */
+  :global(main > .wrap) {
+    max-width: min(100rem, 100%);
+  }
+
   .lesson-layout {
     flex: 1;
     min-block-size: 0;
@@ -368,6 +388,50 @@ const pageDescription = entry.data.goal;
     gap: clamp(1.5rem, 3vw, 3rem);
     align-items: stretch;
     margin-block-start: var(--block-gap);
+  }
+
+  /* The rail only exists when the screen can hold three columns without
+     squeezing the reading measure. */
+  .lesson-rail {
+    display: none;
+  }
+
+  @media (min-width: 90rem) {
+    /* The lesson is the one screen with three columns, so it is the one that
+     claims a monitor's width; reading pages keep the manual's 78rem. */
+  :global(main > .wrap) {
+    max-width: min(100rem, 100%);
+  }
+
+  .lesson-layout {
+      grid-template-columns: minmax(0, 17.5rem) minmax(0, 1fr) minmax(0, 18rem);
+    }
+
+    .lesson-rail {
+      display: block;
+      min-block-size: 0;
+      overflow-y: auto;
+      padding-block-end: var(--lesson-action-clear);
+    }
+
+    .lesson-sources {
+      display: none;
+    }
+  }
+
+  .rail-title {
+    margin: 0;
+    color: var(--ink-muted);
+  }
+
+  .rail-list {
+    list-style: none;
+    margin: 0.6rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: var(--step-small);
   }
 
   .lesson-sidebar {
@@ -469,7 +533,13 @@ const pageDescription = entry.data.goal;
   @media (max-width: 63.99rem) {
     /* On a narrow viewport the layout itself becomes the one scroller: the
        article and the collapsed sidebar (drawer) stack inside it. */
-    .lesson-layout {
+    /* The lesson is the one screen with three columns, so it is the one that
+     claims a monitor's width; reading pages keep the manual's 78rem. */
+  :global(main > .wrap) {
+    max-width: min(100rem, 100%);
+  }
+
+  .lesson-layout {
       grid-template-columns: 1fr;
       align-items: start;
       overflow-y: auto;
