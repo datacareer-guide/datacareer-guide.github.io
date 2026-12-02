@@ -151,7 +151,9 @@ const STUDY: StudyData[] = [
     flashcards: [
       { id: 'f-scd-1', front: { pt: 'O que preserva?', en: 'What does it keep?' }, back: { pt: 'Histórico', en: 'History' } },
     ],
-    quiz: [
+    quiz: {
+      retake: false,
+      questions: [
       {
         id: 'q-scd-1',
         question: { pt: 'Pergunta', en: 'Question' },
@@ -162,7 +164,8 @@ const STUDY: StudyData[] = [
         answers: ['a'],
         explanation: { pt: 'Porque sim', en: 'Because yes' },
       },
-    ],
+      ],
+    },
   },
   {
     id: 'study-dimensional',
@@ -488,7 +491,7 @@ describe('study collections', () => {
   it('collects nothing for a note without material', () => {
     expect(getStudyForNote(STUDY, { slug: 'incremental-load', locale: 'pt' })).toEqual({
       flashcards: [],
-      quiz: [],
+      quiz: { retake: true, questions: [] },
       sources: [],
     });
   });
@@ -496,7 +499,7 @@ describe('study collections', () => {
   it('returns the note cards and quiz for both locales of an unpinned entry', () => {
     const pt = getStudyForNote(STUDY, { slug: 'scd-type-2', locale: 'pt' });
     expect(pt.flashcards.map((card) => card.id)).toEqual(['f-scd-1']);
-    expect(pt.quiz.map((question) => question.id)).toEqual(['q-scd-1']);
+    expect(pt.quiz.questions.map((question) => question.id)).toEqual(['q-scd-1']);
     expect(pt.sources).toEqual(['study-scd']);
     expect(getStudyForNote(STUDY, { slug: 'scd-type-2', locale: 'en' }).flashcards).toHaveLength(1);
   });

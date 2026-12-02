@@ -51,7 +51,7 @@ const bareNotes = nodes
 const trackDecks = data.tracks.flatMap((entry) => {
   const { data: track } = entry;
   const collection = getStudyForTrack(data.graph.study, track, locale);
-  if (collection.flashcards.length === 0 && collection.quiz.length === 0) return [];
+  if (collection.flashcards.length === 0 && collection.quiz.questions.length === 0) return [];
 
   const firstNote = track.tiers
     .flatMap((tier) => tier.modules)
@@ -68,7 +68,7 @@ const trackDecks = data.tracks.flatMap((entry) => {
       deckHref: firstNote === undefined ? undefined : `${noteHref(locale, firstNote)}#flashcards`,
       title: pickLocalized(track.title, locale),
       flashcards: collection.flashcards.length,
-      quiz: collection.quiz.length,
+      quiz: collection.quiz.questions.length,
       sources: collection.sources.length,
     },
   ];
@@ -76,7 +76,7 @@ const trackDecks = data.tracks.flatMap((entry) => {
 
 const certDecks = [...data.certRecords.values()].flatMap(({ cert }) => {
   const collection = getStudyForCert(data.graph.study, cert, locale);
-  if (collection.flashcards.length === 0 && collection.quiz.length === 0) return [];
+  if (collection.flashcards.length === 0 && collection.quiz.questions.length === 0) return [];
   return [
     {
       id: cert.id,
@@ -84,7 +84,7 @@ const certDecks = [...data.certRecords.values()].flatMap(({ cert }) => {
       title: pickLocalized(cert.title, locale),
       code: cert.code,
       flashcards: collection.flashcards.length,
-      quiz: collection.quiz.length,
+      quiz: collection.quiz.questions.length,
     },
   ];
 });

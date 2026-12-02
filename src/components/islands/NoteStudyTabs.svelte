@@ -11,7 +11,7 @@
   import type { Snippet } from 'svelte';
 
   import Button from '@/components/ui/Button.svelte';
-  import type { StudyFlashcard, StudyQuizQuestion } from '@/lib/graph';
+  import type { StudyFlashcard, StudyQuiz } from '@/lib/graph';
   import { pickLocalized, t, type Locale } from '@/lib/i18n';
   import { cn } from '@/lib/utils';
 
@@ -20,19 +20,19 @@
   let {
     locale,
     flashcards = [],
-    quiz = [],
+    quiz = null,
     children,
   }: {
     locale: Locale;
     flashcards?: StudyFlashcard[];
-    quiz?: StudyQuizQuestion[];
+    quiz?: StudyQuiz | null;
     children?: Snippet;
   } = $props();
 
   const tabs: { value: TabValue; label: string; count?: number }[] = $derived([
     { value: 'note', label: t(locale, 'study.note') },
     { value: 'flashcards', label: t(locale, 'study.flashcards'), count: flashcards.length },
-    { value: 'quiz', label: t(locale, 'study.quiz'), count: quiz.length },
+    { value: 'quiz', label: t(locale, 'study.quiz'), count: quiz?.questions.length ?? 0 },
   ]);
 
   const groupLabel = $derived(locale === 'en' ? 'Study material' : 'Material de estudo');
@@ -78,37 +78,11 @@
           : 'Médio',
   );
 
-  let questionIndex = $state(0);
-  let answers = $state<Record<string, string>>({});
-  let revealed = $state<Record<string, boolean>>({});
 
-  const question = $derived(quiz[questionIndex]);
-  const checked = $derived(question !== undefined && revealed[question.id] === true);
-  const selected = $derived(question === undefined ? undefined : answers[question.id]);
-  const answeredCount = $derived(quiz.filter((item) => revealed[item.id] === true).length);
-  const allAnswered = $derived(quiz.length > 0 && answeredCount === quiz.length);
 
-  function selectOption(questionId: string, optionId: string): void {
-    if (revealed[questionId] === true) return;
-    answers = { ...answers, [questionId]: optionId };
-  }
 
-  function checkAnswer(questionId: string): void {
-    if (answers[questionId] === undefined) return;
-    revealed = { ...revealed, [questionId]: true };
-  }
 
-  function moveQuestion(delta: number): void {
-    const total = quiz.length;
-    if (total === 0) return;
-    questionIndex = (questionIndex + delta + total) % total;
-  }
 
-  function resetQuiz(): void {
-    answers = {};
-    revealed = {};
-    questionIndex = 0;
-  }
 </script>
 
 <div class="flex min-w-0 flex-col gap-4">

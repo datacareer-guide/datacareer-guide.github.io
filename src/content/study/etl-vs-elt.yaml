@@ -37,6 +37,8 @@ flashcards:
         When the transformation must happen before raw data crosses a regulatory boundary, or when
         the destination cannot transform.
 quiz:
+  retake: false
+  questions:
   - id: etl-q01
     question:
       pt: Um pipeline carrega eventos brutos em uma tabela e roda modelos dbt por cima. Que padrão é esse?

@@ -139,6 +139,10 @@ const copy = isEn
 const trackHrefHere = trackHref(locale, track.track.id);
 
 const courseProject = currentCourse?.module.project;
+const lastLesson = moduleLessons[moduleLessons.length - 1];
+const lastLessonHref = lastLesson
+  ? `${lessonHref(lastLesson.slug)}#dcg-course-end`
+  : null;
 const courseEndData = {
   courseTitle: moduleTitle,
   lessonCount: moduleLessons.length,
@@ -198,6 +202,8 @@ const pageDescription = entry.data.goal;
           currentSlug={slug}
           previousCourse={previousCourse}
           nextCourse={nextCourse}
+          courseEndHref={courseProject ? lastLessonHref : null}
+          courseEndLabel={courseProject ? pickLocalized(courseProject.title, locale) : null}
         />
       </aside>
 

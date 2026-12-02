@@ -49,6 +49,8 @@ flashcards:
         Because the scan and aggregation compete for I/O, CPU and locks with write traffic.
         Checkout waits for the report to finish.
 quiz:
+  retake: false
+  questions:
   - id: oltp-q01
     question:
       pt: Um time precisa somar 24 meses de vendas por região. Qual destino é adequado?

@@ -102,6 +102,23 @@ sections, closing with the badge and the exam.
 
 The track tree is not shown here. It belongs to `/tracks/[track]`.
 
+Under the lessons, a tone-step band names what closes the course when that is not a checkbox:
+`O curso termina em: <projeto>`. Finishing every lesson is not finishing the course.
+
+### 3.2 Quiz
+
+One component serves a lesson and a note's study material.
+
+- Flow: introduction → one question at a time with a progress bar → no feedback between questions →
+  score → review. The author decides whether the quiz can be retaken (`retake` in the quiz block).
+- A question takes one answer or several (`type: single | multiple`); the answer set is always an
+  array, so the shape does not change with the type.
+- The result screen follows how Duolingo, Magoosh and Coursera close an assessment: a percentage as
+  the headline, the fraction beside it, one verdict line that states only what is true, one bar
+  segment per question, the question list as the door into review, then review and retake actions.
+- Review shows every question, the right answer, the reader's answer and the explanation. Marks use a
+  glyph (✓ / ×), never colour alone.
+
 ## 4. States
 
 | State | Rendering |

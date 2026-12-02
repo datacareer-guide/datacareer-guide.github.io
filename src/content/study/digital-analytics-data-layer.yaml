@@ -39,6 +39,8 @@ flashcards:
         Deduplication. The same event may arrive from client side and server side; without a shared
         identifier the two sources are summed and revenue doubles.
 quiz:
+  retake: false
+  questions:
   - id: dal-q01
     question:
       pt: Qual é a ordem correta das preocupações antes de publicar um novo evento?

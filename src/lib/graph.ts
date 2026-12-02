@@ -141,12 +141,19 @@ export interface StudyQuizQuestion {
   explanation: LocalizedText;
 }
 
+/** A quiz block: the questions and the author's settings. */
+export interface StudyQuiz {
+  /** Whether the reader may take it again. The author decides. */
+  retake: boolean;
+  questions: StudyQuizQuestion[];
+}
+
 export interface StudyData {
   id?: string;
   noteId?: string;
   certId?: string;
   flashcards?: StudyFlashcard[];
-  quiz?: StudyQuizQuestion[];
+  quiz?: StudyQuiz;
 }
 
 export interface Backlink {
@@ -247,7 +254,7 @@ export interface LocalizedNoteResolution<T> {
 
 export interface StudyCollection {
   flashcards: StudyFlashcard[];
-  quiz: StudyQuizQuestion[];
+  quiz: { retake: boolean; questions: StudyQuizQuestion[] };
   /** Source study entry ids, deduplicated, in input order. */
   sources: string[];
 }
@@ -445,7 +452,7 @@ export function buildKnowledgeGraph(
     if (slug === '') continue;
     const key = studyKey(locale, slug);
     flashcardCounts.set(key, (flashcardCounts.get(key) ?? 0) + (entry.flashcards?.length ?? 0));
-    quizCounts.set(key, (quizCounts.get(key) ?? 0) + (entry.quiz?.length ?? 0));
+    quizCounts.set(key, (quizCounts.get(key) ?? 0) + (entry.quiz?.questions.length ?? 0));
   }
 
   for (const node of nodes.values()) {
@@ -741,14 +748,16 @@ function collect(entries: StudyData[]): StudyCollection {
       seenCards.add(card.id);
       flashcards.push(card);
     }
-    for (const question of entry.quiz ?? []) {
+    for (const question of entry.quiz?.questions ?? []) {
       if (seenQuestions.has(question.id)) continue;
       seenQuestions.add(question.id);
       quiz.push(question);
     }
   });
 
-  return { flashcards, quiz, sources };
+  /* A merged collection may be retaken only if every source allows it. */
+  const retake = entries.every((entry) => entry.quiz?.retake !== false);
+  return { flashcards, quiz: { retake, questions: quiz }, sources };
 }
 
 function noteStudyEntries(study: readonly StudyData[], slug: string, locale: Locale): StudyData[] {

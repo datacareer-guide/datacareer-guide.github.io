@@ -54,6 +54,8 @@ flashcards:
         Group by business key and count rows where `is_current` is true; any group above 1 fails.
         Two open versions break the `is_current` join and produce duplication.
 quiz:
+  retake: false
+  questions:
   - id: scd2-q01
     question:
       pt: Um cliente mudou de segmento em março. Qual estratégia mantém as vendas de janeiro no segmento antigo?

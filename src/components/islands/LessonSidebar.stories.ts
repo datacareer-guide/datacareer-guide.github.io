@@ -48,6 +48,8 @@ const baseArgs = {
   currentSlug: 'de-101-databases-1',
   previousCourse: null,
   nextCourse: { title: 'Pipelines de Dados', href: '/lessons/de-101-pipelines-1' },
+  courseEndHref: '/lessons/de-101-databases-3#dcg-course-end',
+  courseEndLabel: 'Uma dimensão histórica de clientes',
 };
 
 const meta = {

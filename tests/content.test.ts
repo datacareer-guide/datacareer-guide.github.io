@@ -76,13 +76,16 @@ interface Study {
   certId?: string;
   flashcards?: { id: string; front: LocalizedText; back: LocalizedText }[];
   quiz?: {
-    id: string;
-    type?: 'single' | 'multiple';
-    question: LocalizedText;
-    options: { id: string; text: LocalizedText }[];
-    answers: string[];
-    explanation: LocalizedText;
-  }[];
+    retake: boolean;
+    questions: {
+      id: string;
+      type?: 'single' | 'multiple';
+      question: LocalizedText;
+      options: { id: string; text: LocalizedText }[];
+      answers: string[];
+      explanation: LocalizedText;
+    }[];
+  };
 }
 
 interface Note {
@@ -285,7 +288,7 @@ describe('bilingual completeness', () => {
         gaps.push(...localizationGap(card.front, `${entry.file}.${card.id}.front`));
         gaps.push(...localizationGap(card.back, `${entry.file}.${card.id}.back`));
       }
-      for (const question of entry.data.quiz ?? []) {
+      for (const question of entry.data.quiz?.questions ?? []) {
         gaps.push(...localizationGap(question.question, `${entry.file}.${question.id}.question`));
         gaps.push(...localizationGap(question.explanation, `${entry.file}.${question.id}.explanation`));
         for (const option of question.options) {
@@ -326,7 +329,7 @@ describe('cross-references', () => {
       if (cardIds.length !== new Set(cardIds).size) {
         problems.push(`${entry.file}: duplicate flashcard id`);
       }
-      for (const question of entry.data.quiz ?? []) {
+      for (const question of entry.data.quiz?.questions ?? []) {
         if (question.answers.length === 0) {
           problems.push(`${entry.file}: ${question.id} has no answer`);
         }

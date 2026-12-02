@@ -14,7 +14,6 @@ import { z } from 'astro/zod';
 /** Every reader-facing string exists in both locales. */
 const localizedText = z.object({ pt: z.string(), en: z.string() });
 
-/** One multiple-choice question. Shared by a study deck and by a lesson. */
 const quizQuestion = z.object({
   id: z.string(),
   /** One answer, or several; the flow is the same, only the input changes. */
@@ -31,6 +30,13 @@ const quizQuestion = z.object({
   /** Always an array, even for a single-answer question. */
   answers: z.array(z.string()).min(1),
   explanation: localizedText,
+});
+
+/** A quiz: its questions plus the settings its author decides. */
+const quizBlock = z.object({
+  /** The author decides; false means one attempt per quiz. */
+  retake: z.boolean().default(false),
+  questions: z.array(quizQuestion).default([]),
 });
 
 const reference = z.object({
@@ -53,7 +59,7 @@ const lessons = defineCollection({
      * exercises in this product; the project at the end of the course is where
      * the reader builds something.
      */
-    quiz: z.array(quizQuestion).default([]),
+    quiz: quizBlock.optional(),
     refs: z.array(reference).default([]),
     status: z.enum(['published', 'draft']).default('published'),
   }),
@@ -190,7 +196,7 @@ const study = defineCollection({
         }),
       )
       .default([]),
-    quiz: z.array(quizQuestion).default([]),
+    quiz: quizBlock.optional(),
   }),
 });
 

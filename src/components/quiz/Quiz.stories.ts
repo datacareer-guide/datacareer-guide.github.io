@@ -49,7 +49,7 @@ const quiz = [
 const meta = {
   title: 'Course/Quiz',
   component: Quiz,
-  args: { locale: 'pt' as const, quiz },
+  args: { locale: 'pt' as const, quiz: { retake: true, questions: quiz } },
   parameters: {
     layout: 'padded',
     docs: {
@@ -91,4 +91,15 @@ export const Review: Story = {
 };
 
 /** English, same flow. */
-export const English: Story = { args: { locale: 'en', initialPhase: 'result', initialPicked: { q1: ['b'], q2: ['a', 'b'] } } };
+export const English: Story = {
+  args: { locale: 'en', initialPhase: 'result', initialPicked: { q1: ['b'], q2: ['a', 'b'] } },
+};
+
+/** Author set retake: false — the retake action does not exist. */
+export const NoRetake: Story = {
+  args: {
+    quiz: { retake: false, questions: quiz },
+    initialPhase: 'result',
+    initialPicked: { q1: ['b'], q2: ['a'] },
+  },
+};

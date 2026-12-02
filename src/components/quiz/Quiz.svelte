@@ -8,6 +8,8 @@
    * and the explanation. A question can take one answer or several, and the
    * answer set is always an array so the shape never changes with the type.
    */
+  import { untrack } from 'svelte';
+
   import { pickLocalized, type Locale } from '@/lib/i18n';
 
   export type QuizQuestionType = 'single' | 'multiple';
@@ -26,8 +28,14 @@
     explanation: { pt: string; en: string };
   }
 
+  interface QuizBlock {
+    /** The author decides whether the quiz can be taken again. */
+    retake: boolean;
+    questions: QuizQuestion[];
+  }
+
   interface Props {
-    quiz: QuizQuestion[];
+    quiz: QuizBlock | null | undefined;
     locale: Locale;
     title?: string;
     /**
@@ -96,21 +104,24 @@
         },
   );
 
-  let phase = $state<Phase>(initialPhase ?? 'intro');
-  let index = $state(initialIndex);
+  /* Storybook seeds the flow; read once, untracked, so it never re-runs. */
+  let phase = $state<Phase>(untrack(() => initialPhase) ?? 'intro');
+  let index = $state(untrack(() => initialIndex));
   /** questionId -> chosen option ids. */
-  let picked = $state<Record<string, string[]>>(initialPicked ?? {});
+  let picked = $state<Record<string, string[]>>(untrack(() => initialPicked) ?? {});
 
-  const total = $derived(quiz.length);
-  const current = $derived(quiz[index]);
+  const questions = $derived(quiz?.questions ?? []);
+  const retake = $derived(quiz?.retake ?? false);
+  const total = $derived(questions.length);
+  const current = $derived(questions[index]);
   const selection = $derived(current ? (picked[current.id] ?? []) : []);
-  const answeredCount = $derived(quiz.filter((item) => (picked[item.id] ?? []).length > 0).length);
+  const answeredCount = $derived(questions.filter((item) => (picked[item.id] ?? []).length > 0).length);
 
   const sameSet = (a: string[], b: string[]): boolean =>
     a.length === b.length && [...a].sort().every((value, position) => value === [...b].sort()[position]);
 
   const rightCount = $derived(
-    quiz.filter((item) => sameSet(picked[item.id] ?? [], item.answers)).length,
+    questions.filter((item) => sameSet(picked[item.id] ?? [], item.answers)).length,
   );
 
   const isCorrect = (item: QuizQuestion): boolean => sameSet(picked[item.id] ?? [], item.answers);
@@ -227,14 +238,14 @@
         role="img"
         aria-label={copy.fraction(rightCount, total)}
       >
-        {#each quiz as item (item.id)}
+        {#each questions as item (item.id)}
           <span class:right={isCorrect(item)}></span>
         {/each}
       </div>
 
       <p class="t-small breakdown-label">{copy.breakdown}</p>
       <ol class="breakdown">
-        {#each quiz as item, position (item.id)}
+        {#each questions as item, position (item.id)}
           <li>
             <button type="button" class="breakdown-row" onclick={() => openReview(position)}>
               <span class="mark" class:right={isCorrect(item)} aria-hidden="true">
@@ -248,11 +259,13 @@
 
       <div class="actions">
         <button type="button" class="btn" onclick={() => openReview(0)}>{copy.review}</button>
-        <button type="button" class="link-action" onclick={start}>{copy.retake}</button>
+        {#if retake}
+          <button type="button" class="link-action" onclick={start}>{copy.retake}</button>
+        {/if}
       </div>
     {:else if phase === 'review'}
       <ol class="review">
-        {#each quiz as item, position (item.id)}
+        {#each questions as item, position (item.id)}
           <li id={`dcg-quiz-review-${position}`} class:right={isCorrect(item)} class:wrong={!isCorrect(item)}>
             <p class="t-small review-number tabular-nums">{position + 1} / {total}</p>
             <p class="review-prompt">{pickLocalized(item.question, locale)}</p>

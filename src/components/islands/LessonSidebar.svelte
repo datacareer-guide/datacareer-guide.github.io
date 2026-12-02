@@ -32,6 +32,13 @@
     previousCourse?: SidebarCourseLink | null;
     nextCourse?: SidebarCourseLink | null;
     /**
+     * The course ends on something that is not a checkbox. When present, the
+     * panel says so under the lessons, because finishing every lesson is not
+     * finishing the course.
+     */
+    courseEndHref?: string | null;
+    courseEndLabel?: string | null;
+    /**
      * Storybook and tests pass a fixed list of finished lessons, so every state
      * can be seen without touching localStorage. Null reads the real store.
      */
@@ -48,6 +55,8 @@
     currentSlug,
     previousCourse = null,
     nextCourse = null,
+    courseEndHref = null,
+    courseEndLabel = null,
     doneSlugs = null,
   }: Props = $props();
 
@@ -72,6 +81,7 @@
           course: 'Course',
           previous: 'Previous course',
           next: 'Next course',
+          courseEnd: 'The course ends on',
           track: 'Back to the track',
         }
       : {
@@ -83,6 +93,7 @@
           course: 'Curso',
           previous: 'Curso anterior',
           next: 'Próximo curso',
+          courseEnd: 'O curso termina em',
           track: 'Voltar para a trilha',
         },
   );
@@ -150,6 +161,12 @@
         </li>
       {/each}
     </ol>
+
+    {#if courseEndHref && courseEndLabel}
+      <p class="course-end">
+        <a href={courseEndHref}>{copy.courseEnd}: {courseEndLabel}</a>
+      </p>
+    {/if}
 
     <nav class="course-nav" aria-label={copy.course}>
       {#if previousCourse}
@@ -303,6 +320,25 @@
 
   .lesson-minutes {
     color: var(--ink-muted);
+  }
+
+  .course-end {
+    margin: 1.5rem 0 0;
+    padding-block-start: 1rem;
+    background-color: var(--surface-muted);
+    margin-inline: calc(clamp(1rem, 2.5vw, 1.5rem) * -1);
+    padding-inline: clamp(1rem, 2.5vw, 1.5rem);
+    padding-block-end: 0.9rem;
+    font-size: var(--step-small);
+    color: var(--ink-muted);
+  }
+
+  .course-end a {
+    color: var(--ink);
+  }
+
+  .course-end a:hover {
+    color: var(--accent);
   }
 
   .course-nav {
