@@ -1,8 +1,8 @@
 # Architecture — Data Career Guide
 
-Status: living document. Describes the target architecture of the Astro rewrite (M1–M4).
-The repository currently ships the Stage 1 scaffold (build configuration, static assets, docs);
-`src/` arrives in M1.
+Status: living document. Describes the architecture as built: the Astro rewrite, the content
+layer, the course model and the quality gates. Where a section still says M1/M3, that is the
+original milestone plan, kept for the rationale; the status below says what actually exists.
 
 ## 1. Goals and constraints
 
@@ -12,9 +12,21 @@ The repository currently ships the Stage 1 scaffold (build configuration, static
   editing Markdown + frontmatter only — never Svelte or build code.
 - **Bilingual.** PT-BR is the default locale at `/`; English lives under `/en/`. Both locales share
   one content pipeline and one component set.
-- **Progress is personal.** Study progress is client-owned and portable. The M1 implementation is
-  `localStorage`; M3 adds an optional GitHub-backed sync behind the same adapter.
+- **Progress is personal.** Study progress is client-owned and portable: `localStorage` today,
+  exported as JSON on demand. There is no sign in and no server-side sync; the site must not
+  promise one.
 - **Cheap to run.** No database, no CMS, no serverless functions. CI is build + deploy.
+
+## 1.1 What exists today
+
+| Surface | State |
+| --- | --- |
+| Collections | `notes`, `tracks`, `certifications`, `study`, `lessons` |
+| Routes | `/`, `/tracks`, `/tracks/[track]`, `/notes`, `/notes/[slug]`, `/certifications`, `/certifications/[cert]`, `/flashcards`, `/lessons/[lesson]`, `/privacy`, `/contributing`, `/404`, each mirrored under `/en/` |
+| Course model | module = course, lesson = unit of study, note = reference entry (`docs/adr/0001-course-and-lesson.md`) |
+| Progress | `studyState` over `localStorage`, keyed by slug, shared by notes and lessons |
+| Search | Pagefind over `dist/`, 66 pages indexed, filters by locale at query time |
+| Gates | `astro check` + `svelte-check`, 94 Vitest tests, `axe-core` on 11 built pages, CI on every push |
 
 ## 2. Stack and rendering model
 
