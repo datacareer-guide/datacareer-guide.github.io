@@ -55,9 +55,20 @@
     }
   });
 
+  // Typing after a result clears it, so the message never describes a stale address.
+  function onInput(): void {
+    if (status === 'success' || status === 'error') {
+      status = 'idle';
+      errorKind = 'invalid';
+    }
+  }
+
   async function onSubmit(event: SubmitEvent): Promise<void> {
     event.preventDefault();
-    if (status !== 'idle') return;
+    // A second attempt is allowed after success or failure: the reader may have
+    // mistyped, or the first request may have failed. Only an in-flight request
+    // blocks a new one.
+    if (status === 'submitting') return;
 
     // Honeypot: a bot that filled the hidden field is dropped, no request made.
     if (honeypot.length > 0) {
@@ -121,6 +132,7 @@
           autocomplete="email"
           spellcheck="false"
           bind:value={email}
+          oninput={onInput}
           aria-describedby="dcg-waitlist-status"
           aria-invalid={status === 'error' ? 'true' : undefined}
           placeholder={t(locale, 'waitlist.placeholder')}
