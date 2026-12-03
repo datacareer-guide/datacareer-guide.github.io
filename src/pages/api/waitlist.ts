@@ -5,7 +5,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 
-import { normalizeEmail, validateEmail } from '@/lib/waitlist';
+import { normalizeEmail, validateEmail, WAITLIST_OPEN } from '@/lib/waitlist';
 
 export const prerender = false;
 
@@ -16,6 +16,10 @@ const json = (body: unknown, status: number): Response =>
   });
 
 export const POST: APIRoute = async ({ request }) => {
+  if (!WAITLIST_OPEN) {
+    return json({ ok: false, error: 'closed' }, 503);
+  }
+
   let payload: Record<string, unknown>;
   try {
     payload = (await request.json()) as Record<string, unknown>;

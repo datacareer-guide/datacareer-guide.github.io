@@ -7,6 +7,13 @@
  * else, and an address is never logged.
  */
 
+/**
+ * The list is closed until it can confirm an address. Accepting an e-mail
+ * without double opt-in stores an address nobody verified, and the page would
+ * promise a notice it cannot prove was requested.
+ */
+export const WAITLIST_OPEN = false;
+
 const OVERRIDE = import.meta.env.PUBLIC_WAITLIST_ENDPOINT;
 const OWN_ENDPOINT = '/api/waitlist';
 

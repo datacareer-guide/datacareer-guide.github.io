@@ -139,6 +139,8 @@ const pt = {
   'consent.targeting': 'Personalização',
   'consent.privacyLink': 'Sobre privacidade',
 
+  'waitlist.closed':
+    'A lista abre assim que a confirmação por e-mail estiver pronta. Até lá, o campo fica desligado em vez de guardar um endereço que ninguém confirmou.',
   'waitlist.email': 'E-mail',
   'waitlist.placeholder': 'voce@exemplo.com',
   'waitlist.submit': 'Entrar na lista de espera',
@@ -255,6 +257,8 @@ const en: Record<TranslationKey, string> = {
   'consent.targeting': 'Personalization',
   'consent.privacyLink': 'About privacy',
 
+  'waitlist.closed':
+    'The list opens once e-mail confirmation exists. Until then the field stays off rather than storing an address nobody confirmed.',
   'waitlist.email': 'Email',
   'waitlist.placeholder': 'you@example.com',
   'waitlist.submit': 'Join the waitlist',

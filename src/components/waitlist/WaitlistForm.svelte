@@ -11,6 +11,7 @@
   import { untrack } from 'svelte';
   import {
     isWaitlistConfigured,
+    WAITLIST_OPEN,
     normalizeEmail,
     validateEmail,
     waitlistEndpoint,
@@ -124,6 +125,10 @@
       </p>
     </div>
   {:else}
+    {#if !WAITLIST_OPEN}
+      <p class="status closed">{t(locale, 'waitlist.closed')}</p>
+    {/if}
+
     <form onsubmit={onSubmit} novalidate class:inline={layout === 'inline'}>
       <div class="field">
         <label for="dcg-waitlist-email">{t(locale, 'waitlist.email')}</label>
@@ -139,6 +144,7 @@
           aria-describedby="dcg-waitlist-status"
           aria-invalid={status === 'error' ? 'true' : undefined}
           placeholder={t(locale, 'waitlist.placeholder')}
+          disabled={!WAITLIST_OPEN}
         />
       </div>
 
@@ -154,7 +160,7 @@
         class="honeypot"
       />
 
-      <button type="submit" class="btn" disabled={submitting}>
+      <button type="submit" class="btn" disabled={submitting || !WAITLIST_OPEN}>
         {submitting ? t(locale, 'waitlist.submitting') : t(locale, 'waitlist.submit')}
       </button>
 
