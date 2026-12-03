@@ -38,7 +38,24 @@ jobs:
       - name: Build
         run: bun run build
 
+      - name: Check the Cloudflare credentials
+        id: creds
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          # A repository without the two secrets should not show a red deploy:
+          # the site may have been deployed by hand, and the workflow's job is to
+          # say so instead of failing at the last step.
+          if [ -n "$TOKEN" ] && [ -n "$ACCOUNT" ]; then
+            echo "has_cloudflare=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_cloudflare=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Deploy skipped::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is missing. See docs/DEPLOY.md."
+          fi
+
       - name: Deploy
+        if: steps.creds.outputs.has_cloudflare == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
