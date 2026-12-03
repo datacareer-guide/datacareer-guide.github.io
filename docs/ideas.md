@@ -58,7 +58,7 @@ na página da trilha, ou uma rota própria?
   lição, curso e fonte externa (`related`).
 - O curso já declara tempo estimado, contagem de lições e projeto com critério.
 
-## 3. Depois do login
+## 4. Depois do login
 
 O login existe para uma coisa: tirar o progresso do navegador. Todo o resto é
 consequência disso. A ordem abaixo respeita dependência, não entusiasmo.
@@ -134,7 +134,7 @@ faz sentido depois que a tabela `users` existir.
 - **Um dispositivo por conta ou vários?** Vários é o ponto da feature; o custo é
   resolver conflito de escrita, que a regra do `updated_at` já resolve.
 
-## 4. Autoria e contribuição por conteúdo
+## 5. Autoria e contribuição por conteúdo
 
 O dono quer que cada conteúdo carregue **quem escreveu e quem contribuiu**. Hoje o
 `author` do JSON-LD é a organização, o que é honesto enquanto uma pessoa escreve
