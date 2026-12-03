@@ -57,3 +57,75 @@ na página da trilha, ou uma rota própria?
 - O quiz reporta o resultado por pergunta, e cada questão pode apontar para nota,
   lição, curso e fonte externa (`related`).
 - O curso já declara tempo estimado, contagem de lições e projeto com critério.
+
+## 3. Depois do login
+
+O login existe para uma coisa: tirar o progresso do navegador. Todo o resto é
+consequência disso. A ordem abaixo respeita dependência, não entusiasmo.
+
+### O que o GitHub nos dá hoje
+
+Escopo `read:user`, que devolve `id`, `login`, `name` e `avatar_url`.
+
+| dado | usamos? | por quê |
+|---|---|---|
+| `id` | sim, é a chave | `login` pode ser trocado pelo usuário a qualquer momento; o id não |
+| `login` | sim | é o que a pessoa reconhece como "eu" |
+| `name` | sim, com fallback para `login` | pode vir nulo |
+| `avatar_url` | sim, mas fora da navbar | ver abaixo |
+| e-mail | **não** | `read:user` só devolve e-mail público; privado exige o escopo `user:email`, que pede permissão extra e aumenta a superfície de dado pessoal sem nenhuma feature precisando dele |
+
+Sobre o avatar: usar `avatar_url` na navbar faz **toda página vista por uma pessoa
+logada** carregar uma imagem de `avatars.githubusercontent.com`. Isso é uma
+requisição a terceiro por pageview, o que é rastreamento de fato e custa LCP.
+Decisão: monograma na navbar, avatar só em `/conta`. Se um dia quisermos o avatar
+em todo lugar, ele é baixado no login e servido do nosso domínio, com cache.
+
+### Fundação (sem isso, nenhuma feature abaixo existe)
+
+1. `users` — `github_id` (chave), `login`, `name`, `avatar_url`, `created_at`,
+   `last_seen_at`.
+2. `progress` — `user_id`, `node_key`, `status`, `updated_at`; espelha as chaves
+   que o `study-store` já usa (`lesson:*`, `quiz:*`, `card:*:*`, `project:*`).
+3. `sync` — no login, sobe o local e desce o do servidor, união por chave com
+   `updated_at` mais recente vencendo. O local continua funcionando deslogado.
+4. `DELETE /api/account` — apaga usuário e tudo que aponta para ele, com
+   confirmação. É obrigação legal, não cortesia.
+5. Política de privacidade reescrita: passa a existir conta, progresso e histórico.
+
+### Primeira camada (o pagamento)
+
+6. **Progresso entre dispositivos** — a razão do login.
+7. **Tentativas de quiz** — `attempts` (`user_id`, `node_key`, `score`, `total`,
+   `created_at`). Sem isso o painel não pode dizer "% de acerto" honestamente;
+   com isso, a pergunta vira política: última tentativa, melhor, ou todas.
+8. **Sessões de estudo** — `sessions` (`user_id`, `started_at`, `ended_at`,
+   `minutes`, `nodes`). Dá "horas estudadas" sem cronômetro inventado.
+
+### Segunda camada (as ideias já anotadas)
+
+9. **Painel** — só leitura sobre 6, 7 e 8: % da trilha, horas, acerto, pendências.
+10. **Revisão espaçada** — `reviews` (`user_id`, `node_key`, `due_at`, `interval`,
+    `ease`), calculada por cron. Enviar lembrete por e-mail exige ou o escopo
+    `user:email` (na hora, com motivo na tela) ou um endereço coletado à parte.
+11. **Cronograma** — `plans` (`user_id`, `course_id`, `minutes_per_day`, `days`) e o
+    calendário derivado; revisão espaçada entra no dia como bloco curto.
+12. **Sessão de estudo** — junta 9, 10 e 11: diz o que cabe hoje e registra o que
+    foi feito.
+
+### Terceira camada (opcional, depois)
+
+13. Perfil público com resumo de progresso, compartilhável.
+14. Anotações por lição — conteúdo gerado por usuário, com limite de tamanho e
+    moderação; só se houver pedido real.
+15. Exportar e apagar tudo pela própria conta (portabilidade, LGPD art. 18).
+
+### Decisões que travam a fundação
+
+- **Progresso deslogado continua local?** Sim, e sobe no primeiro login. A
+  alternativa, exigir login para estudar, mata a leitura anônima.
+- **Guardamos as respostas ou só a nota?** Só a nota reduz dado pessoal e basta
+  para "% de acerto"; guardar respostas permite revisão por pergunta, ao custo de
+  um registro por questão.
+- **Um dispositivo por conta ou vários?** Vários é o ponto da feature; o custo é
+  resolver conflito de escrita, que a regra do `updated_at` já resolve.
