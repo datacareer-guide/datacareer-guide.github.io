@@ -8,6 +8,7 @@
  */
 import ProgressExportMenu from '@/components/islands/ProgressExportMenu.svelte';
 import SearchDialog from '@/components/islands/SearchDialog.svelte';
+import ThemeToggle from '@/components/islands/ThemeToggle.svelte';
 import {
   getLocalizedPath,
   stripLocalePrefix,
@@ -54,7 +55,14 @@ const isActive = (path: string): boolean =>
           alt=""
           aria-hidden="true"
           loading="eager"
-          class="h-[1.35em] w-auto shrink-0"
+          class="mark mark-light h-[1.35em] w-auto shrink-0"
+        />
+        <img
+          src="/brand/linhagem-mark-reversed.svg"
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+          class="mark mark-dark h-[1.35em] w-auto shrink-0"
         />
         <span class="font-serif text-[1.125rem] tracking-[-0.02em]">Linhagem</span>
       </span>
@@ -84,6 +92,7 @@ const isActive = (path: string): boolean =>
     <div class="ml-auto flex items-center gap-5">
       <SearchDialog client:idle locale={locale} />
       <ProgressExportMenu client:idle locale={locale} />
+      <ThemeToggle client:idle locale={locale} />
 
       <span class="hidden items-center gap-1.5 text-[0.9375rem] sm:flex">
         <a
@@ -162,3 +171,18 @@ const isActive = (path: string): boolean =>
     </div>
   </div>
 </header>
+
+<style>
+  /* The mark keeps its light polarity and its reversed twin; the ground picks. */
+  .mark-dark {
+    display: none;
+  }
+
+  :global([data-theme='dark']) .mark-light {
+    display: none;
+  }
+
+  :global([data-theme='dark']) .mark-dark {
+    display: block;
+  }
+</style>

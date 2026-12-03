@@ -68,6 +68,7 @@ const pt = {
   'theme.sepia': 'Sépia',
   'theme.nord': 'Nord',
   'theme.system': 'Sistema',
+  'theme.toggle': 'Modo escuro',
 
   'search.open': 'Buscar',
   'search.placeholder': 'Buscar notas, trilhas e certificações',
@@ -167,6 +168,7 @@ const en: Record<TranslationKey, string> = {
   'theme.sepia': 'Sepia',
   'theme.nord': 'Nord',
   'theme.system': 'System',
+  'theme.toggle': 'Dark mode',
 
   'search.open': 'Search',
   'search.placeholder': 'Search notes, tracks and certifications',

@@ -11,6 +11,7 @@ import TopNav from '@/components/TopNav.astro';
 import ConsentBanner from '@/components/islands/ConsentBanner.svelte';
 import { buildConsentInitScript } from '@/lib/analytics';
 import { getLocalizedPath, t, type Locale } from '@/lib/i18n';
+import { buildThemeInitScript } from '@/lib/theme';
 
 interface Props {
   title: string;
@@ -48,6 +49,9 @@ const htmlLang = locale === 'en' ? 'en' : 'pt-BR';
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
+
+    <!-- Theme: paint `data-theme` on <html> before first paint (no flash). -->
+    <script is:inline set:html={buildThemeInitScript()}></script>
 
     <!-- Consent Mode v2: every storage category starts denied. -->
     <script is:inline set:html={buildConsentInitScript()}></script>
