@@ -7,6 +7,7 @@
    * a 10s timeout and a honeypot that must stay empty. No address is logged.
    */
   import { getLocalizedPath, t, type Locale } from '@/lib/i18n';
+  import { REPO_URL } from '@/lib/site';
   import { untrack } from 'svelte';
   import {
     isWaitlistConfigured,
@@ -19,7 +20,7 @@
 
   type ErrorKind = 'invalid' | 'request';
 
-  const repo = 'https://github.com/datacareer-guide/datacareer-guide.github.io';
+  const repo = REPO_URL;
 
   let {
     locale,

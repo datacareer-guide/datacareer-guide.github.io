@@ -7,6 +7,7 @@
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { documentTitle, getLocalizedPath, type Locale } from '@/lib/i18n';
+import { REPO_URL } from '@/lib/site';
 
 interface Props {
   locale: Locale;
@@ -15,7 +16,6 @@ interface Props {
 const { locale } = Astro.props;
 const isEn = locale === 'en';
 
-const repo = 'https://github.com/datacareer-guide/datacareer-guide.github.io';
 const notesDir = 'src/content/notes/pt/<slug>.md';
 const notesEnDir = 'src/content/notes/en/<slug>.md';
 
@@ -219,10 +219,10 @@ const blocks = [
       <h1 class="t-display">{copy.title}</h1>
       <p class="t-lead page-lead">{copy.lead}</p>
       <p class="head-links t-small">
-        <a class="link-prose" href={repo} rel="noreferrer noopener" target="_blank">
+        <a class="link-prose" href={REPO_URL} rel="noreferrer noopener" target="_blank">
           {copy.repoLabel}
         </a>
-        <a class="link-prose" href={`${repo}/issues`} rel="noreferrer noopener" target="_blank">
+        <a class="link-prose" href={`${REPO_URL}/issues`} rel="noreferrer noopener" target="_blank">
           {copy.issuesLabel}
         </a>
       </p>

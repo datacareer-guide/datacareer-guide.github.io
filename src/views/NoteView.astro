@@ -12,6 +12,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getNoteBySlug, loadSiteData } from '@/lib/content-loader';
 import { getLocalGraph, getStudyForNote, noteHref, trackHref } from '@/lib/graph';
 import { documentTitle, getLocalizedPath, t, type Locale } from '@/lib/i18n';
+import { repoFileUrl } from '@/lib/site';
 
 interface Props {
   locale: Locale;
@@ -35,7 +36,7 @@ const { Content } = await render(entry);
 const studyCollection = getStudyForNote(data.graph.study, { slug: note.slug, locale }, locale);
 const localGraph = getLocalGraph(data.graph, note.slug, locale);
 
-const editUrl = `https://github.com/datacareer-guide/datacareer-guide.github.io/blob/main/src/content/notes/${note.locale}/${note.slug}.md`;
+const editUrl = repoFileUrl(`src/content/notes/${note.locale}/${note.slug}.md`);
 
 const updatedLabel = entry.data.updatedAt
   ? new Intl.DateTimeFormat(isEn ? 'en-GB' : 'pt-BR', {

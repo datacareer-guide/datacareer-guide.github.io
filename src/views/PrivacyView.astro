@@ -8,6 +8,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { CONSENT_STORAGE_KEY } from '@/lib/analytics';
 import { documentTitle, getLocalizedPath, type Locale } from '@/lib/i18n';
+import { REPO_HANDLE, REPO_URL } from '@/lib/site';
 
 interface Props {
   locale: Locale;
@@ -16,7 +17,6 @@ interface Props {
 const { locale } = Astro.props;
 const isEn = locale === 'en';
 
-const repo = 'https://github.com/datacareer-guide/datacareer-guide.github.io';
 const studyKey = 'dcg:study:v1';
 const themeKey = 'dcg:theme';
 
@@ -36,7 +36,7 @@ const copy = isEn
           title: 'Who is responsible',
           paragraphs: [
             'Linhagem is an open-source project maintained by its contributors. There is no company behind it and no commercial data product is built on your reading behaviour.',
-            'The project repository is the single point of contact for privacy requests, including access, correction and deletion: open an issue at github.com/datacareer-guide/datacareer-guide.github.io. Requests are answered in the repository, in public, unless the request itself contains personal data. In that case, say so and it will be handled privately.',
+            'The project repository is the single point of contact for privacy requests, including access, correction and deletion: open an issue at ' + REPO_HANDLE + '. Requests are answered in the repository, in public, unless the request itself contains personal data. In that case, say so and it will be handled privately.',
           ],
         },
         {
@@ -138,7 +138,7 @@ const copy = isEn
           title: 'Quem é o responsável',
           paragraphs: [
             'A Linhagem é um projeto de código aberto mantido por seus colaboradores. Não há empresa por trás dele nem produto comercial construído sobre o seu comportamento de leitura.',
-            'O repositório do projeto é o ponto único de contato para pedidos de privacidade, incluindo acesso, correção e exclusão: abra uma issue em github.com/datacareer-guide/datacareer-guide.github.io. Os pedidos são respondidos no repositório, em público, a menos que o próprio pedido contenha dado pessoal. Nesse caso, diga isso e o tratamento será privado.',
+            'O repositório do projeto é o ponto único de contato para pedidos de privacidade, incluindo acesso, correção e exclusão: abra uma issue em ' + REPO_HANDLE + '. Os pedidos são respondidos no repositório, em público, a menos que o próprio pedido contenha dado pessoal. Nesse caso, diga isso e o tratamento será privado.',
           ],
         },
         {
@@ -297,7 +297,7 @@ const copy = isEn
           </button>
         </p>
         <p>
-          <a class="link-prose" href={repo} rel="noreferrer noopener" target="_blank">
+          <a class="link-prose" href={REPO_URL} rel="noreferrer noopener" target="_blank">
             {copy.repoLabel}
           </a>
           <span aria-hidden="true"> · </span>

@@ -20,6 +20,7 @@ import {
 } from '@/lib/content-loader';
 import { certHref, courseHref as coursePageHref, trackHref } from '@/lib/graph';
 import { documentTitle, getLocalizedPath, pickLocalized, t, type Locale } from '@/lib/i18n';
+import { REPO_URL } from '@/lib/site';
 
 interface Props {
   locale: Locale;
@@ -182,9 +183,8 @@ const copy = isEn
       next: 'Próxima',
     };
 
-const repo = 'https://github.com/datacareer-guide/datacareer-guide.github.io';
 const footerLinks = [
-  { label: 'MIT License', href: `${repo}/blob/main/LICENSE`, external: true },
+  { label: 'MIT License', href: `${REPO_URL}/blob/main/LICENSE`, external: true },
   { label: t(locale, 'footer.contribute'), href: getLocalizedPath('/contributing', locale) },
   {
     label: isEn ? 'Privacy' : 'Privacidade',

@@ -20,6 +20,7 @@ import {
   type TrackModule,
 } from '@/lib/graph';
 import { documentTitle, getLocalizedPath, pickLocalized, t, type Locale } from '@/lib/i18n';
+import { repoFileUrl } from '@/lib/site';
 
 interface Props {
   locale: Locale;
@@ -74,7 +75,7 @@ const prerequisites = (moduleContext?.module.requires ?? []).flatMap((id) => {
   ];
 });
 
-const editUrl = `https://github.com/datacareer-guide/datacareer-guide.github.io/blob/main/src/content/notes/${note.locale}/${note.slug}.md`;
+const editUrl = repoFileUrl(`src/content/notes/${note.locale}/${note.slug}.md`);
 
 const levelVariant = (level: string): 'default' | 'accent' | 'branch' | 'cert' =>
   level === '101' ? 'default' : level === '201' ? 'accent' : level === '301' ? 'branch' : 'cert';

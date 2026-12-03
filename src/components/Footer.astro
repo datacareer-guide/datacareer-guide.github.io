@@ -6,6 +6,7 @@
  * listens for, so no shared state is needed.
  */
 import { brandSignature, getLocalizedPath, t, type Locale } from '@/lib/i18n';
+import { REPO_URL } from '@/lib/site';
 
 interface Props {
   locale: Locale;
@@ -13,10 +14,9 @@ interface Props {
 
 const { locale } = Astro.props;
 
-const repo = 'https://github.com/datacareer-guide/datacareer-guide.github.io';
 const links = [
-  { label: 'MIT License', href: `${repo}/blob/main/LICENSE`, external: true },
-  { label: 'Contributors', href: `${repo}/blob/main/CONTRIBUTORS.md`, external: true },
+  { label: 'MIT License', href: `${REPO_URL}/blob/main/LICENSE`, external: true },
+  { label: 'Contributors', href: `${REPO_URL}/blob/main/CONTRIBUTORS.md`, external: true },
   { label: t(locale, 'footer.contribute'), href: getLocalizedPath('/contributing', locale), external: false },
   {
     label: locale === 'en' ? 'Waitlist' : 'Lista de espera',
