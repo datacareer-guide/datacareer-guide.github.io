@@ -5,7 +5,7 @@
  * rest undecided.
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { REPO_URL } from '@/lib/site';
+import { launchLabel, REPO_URL } from '@/lib/site';
 import { documentTitle, getLocalizedPath, type Locale } from '@/lib/i18n';
 
 interface Props {
@@ -57,7 +57,7 @@ const copy = isEn
         {
           title: 'Where the site is today',
           paragraphs: [
-            'A skeleton. The structure, the tracks, the certification syllabi and the study tools exist; most of the lessons do not. The target is to have something reasonable by 7 January 2027.',
+            `A skeleton. The structure, the tracks, the certification syllabi and the study tools exist; most of the lessons do not. The target is to have something reasonable by ${launchLabel('en')}.`,
             'Every page that is still empty says so, which is why the site carries a Previa tag, and why the mock course is labelled as a mock.',
           ],
         },
@@ -111,7 +111,7 @@ const copy = isEn
         {
           title: 'Onde o site está',
           paragraphs: [
-            'Um esqueleto. A estrutura, as trilhas, as ementas das certificações e as ferramentas de estudo existem; a maior parte das lições não. A meta é ter algo razoável até 7 de janeiro de 2027.',
+            `Um esqueleto. A estrutura, as trilhas, as ementas das certificações e as ferramentas de estudo existem; a maior parte das lições não. A meta é ter algo razoável até ${launchLabel('pt')}.`,
             'Toda página ainda vazia diz que está vazia, e é por isso que o site carrega a etiqueta de Prévia, e que o curso de demonstração se chama demonstração.',
           ],
         },

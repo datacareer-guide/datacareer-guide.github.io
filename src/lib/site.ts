@@ -22,3 +22,18 @@ export function repoFileUrl(path: string): string {
   const clean = path.replace(/^\/+/, '');
   return `${REPO_URL}/blob/${REPO_BRANCH}/${clean}`;
 }
+
+/**
+ * The date the site is meant to be presentable. It appears on the home band and
+ * on the about page, from here, so the two cannot drift.
+ */
+export const LAUNCH_DATE = '2027-01-08';
+
+export function launchLabel(locale: 'pt' | 'en'): string {
+  return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'pt-BR', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${LAUNCH_DATE}T12:00:00Z`));
+}

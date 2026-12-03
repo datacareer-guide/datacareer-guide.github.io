@@ -10,6 +10,7 @@ import WaitlistForm from '@/components/waitlist/WaitlistForm.svelte';
 import { loadSiteData } from '@/lib/content-loader';
 import { certHref, noteHref, trackHref } from '@/lib/graph';
 import { getLocalizedPath, homeTitle, pickLocalized, type Locale } from '@/lib/i18n';
+import { launchLabel } from '@/lib/site';
 
 interface Props {
   locale: Locale;
@@ -96,6 +97,7 @@ const copy = isEn
       bandTitle: 'In development',
       bandText:
         'The site opens in pieces, starting with the Data Engineering and Analytics Engineering tracks. Leave an e-mail and we tell you when it opens. One message, nothing else.',
+      bandDate: (date: string) => `Target: presentable by ${date}.`,
       title: 'A career in data',
       description:
         'Data career tracks laid out in tiers. Each module says what it needs first, which note covers it, and which exam domain it prepares.',
@@ -124,6 +126,7 @@ const copy = isEn
       bandTitle: 'Em desenvolvimento',
       bandText:
         'O site abre aos poucos, começando pelas trilhas de Engenharia de Dados e Analytics Engineering. Deixe um e-mail e avisamos quando abrir. Uma mensagem, nada além disso.',
+      bandDate: (date: string) => `Meta: apresentável até ${date}.`,
       title: 'Carreira em dados',
       description:
         'Trilhas de carreira em dados divididas em níveis. Cada módulo diz o que exige antes, qual nota o explica e para qual prova ele prepara.',
@@ -165,6 +168,7 @@ const homeHref = getLocalizedPath('/', locale);
       <div class="waitlist-band-copy">
         <h2 id="dcg-waitlist-title" class="waitlist-band-title">{copy.bandTitle}</h2>
         <p class="waitlist-band-text">{copy.bandText}</p>
+        <p class="waitlist-band-date">{copy.bandDate(launchLabel(locale))}</p>
       </div>
       <WaitlistForm client:load layout="inline" {locale} />
     </div>
@@ -444,6 +448,12 @@ const homeHref = getLocalizedPath('/', locale);
     font-size: var(--step-small);
     color: var(--ink-muted);
     max-inline-size: 62ch;
+  }
+
+  .waitlist-band-date {
+    margin: 0.25rem 0 0;
+    font-size: var(--step-small);
+    color: var(--ink-secondary);
   }
 
   .waitlist-band :global(form) {
