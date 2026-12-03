@@ -26,7 +26,9 @@ if (record === undefined) {
 
 const { cert } = record;
 const exam = await getExamByCert(certId);
-const questions = (exam?.data.domains ?? []).flatMap((domain) => domain.questions ?? []);
+const questions = (exam?.data.domains ?? []).flatMap((domain) =>
+  (domain.questions ?? []).map((question) => ({ ...question, domainId: domain.id })),
+);
 
 const lessonHref = (slug: string): string =>
   isEn ? `/en/lessons/${slug}` : `/lessons/${slug}`;
@@ -62,6 +64,14 @@ function toLinks(question: (typeof questions)[number]) {
 
 const prepared = questions.map((question) => ({ ...question, links: toLinks(question) }));
 
+const examData = exam
+  ? {
+      domains: (exam.data.domains ?? []).map((domain) => ({ id: domain.id, title: domain.title })),
+      passScore: exam.data.passScore,
+      passScoreScale: exam.data.passScoreScale,
+    }
+  : null;
+
 const examUrl = isEn
   ? `/en/certifications/${certId}/simulado`
   : `/certifications/${certId}/simulado`;
@@ -96,6 +106,7 @@ const copy = isEn
         title={copy.title}
         quiz={{ retake: false, questions: prepared }}
         timeLimitMinutes={exam?.data.timeLimitMinutes ?? null}
+        exam={examData}
         autostart
       />
     </div>

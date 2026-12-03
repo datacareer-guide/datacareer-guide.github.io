@@ -55,6 +55,16 @@ const quiz = [
   },
 ];
 
+const examQuiz = [
+  { ...quiz[0], domainId: 'd1' },
+  { ...quiz[1], domainId: 'd2' },
+];
+
+const examDomains = [
+  { id: 'd1', title: { pt: 'Projetar sistemas', en: 'Designing systems' } },
+  { id: 'd2', title: { pt: 'Armazenar os dados', en: 'Storing the data' } },
+];
+
 const meta = {
   title: 'Course/Quiz',
   component: Quiz,
@@ -115,5 +125,25 @@ export const NoRetake: Story = {
     quiz: { retake: false, questions: quiz },
     initialPhase: 'result',
     initialPicked: { q1: ['b'], q2: ['a'] },
+  },
+};
+
+/** A simulado result: the total, the verdict and a per-domain breakdown. */
+export const ExamResultPass: Story = {
+  args: {
+    quiz: { retake: false, questions: examQuiz },
+    exam: { domains: examDomains, passScore: 50 },
+    initialPhase: 'result',
+    initialPicked: { q1: ['b'], q2: ['a', 'b'] },
+  },
+};
+
+/** A simulado whose vendor publishes no cut score: no verdict line. */
+export const ExamResultUnknown: Story = {
+  args: {
+    quiz: { retake: false, questions: examQuiz },
+    exam: { domains: examDomains },
+    initialPhase: 'result',
+    initialPicked: { q1: ['a'], q2: ['a'] },
   },
 };

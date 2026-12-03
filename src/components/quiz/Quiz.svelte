@@ -12,6 +12,7 @@
 
   import { studyState } from '@/lib/study-state.svelte';
 
+  import { gradeExam } from '@/lib/exam-result';
   import { pickLocalized, type Locale } from '@/lib/i18n';
 
   export type QuizQuestionType = 'single' | 'multiple';
@@ -29,6 +30,8 @@
 
   interface QuizQuestion {
     id: string;
+    /** Which exam domain the question belongs to; set only for a simulado. */
+    domainId?: string;
     type?: QuizQuestionType;
     question: { pt: string; en: string };
     options: QuizOption[];
@@ -42,6 +45,19 @@
     /** The author decides whether the quiz can be taken again. */
     retake: boolean;
     questions: QuizQuestion[];
+  }
+
+  /** One exam domain with its reader-facing title, for the simulado result. */
+  interface ExamResultDomain {
+    id: string;
+    title: { pt: string; en: string };
+  }
+
+  /** The exam part of a simulado: its domains and the vendor's cut score. */
+  interface ExamResultOptions {
+    domains: ExamResultDomain[];
+    passScore?: number;
+    passScoreScale?: number;
   }
 
   interface Props {
@@ -65,6 +81,11 @@
      * supplies by hand.
      */
     completionKey?: string | null;
+    /**
+     * A simulado passes its exam here so the result is graded by domain and
+     * against the vendor's cut score. A lesson quiz never sets it.
+     */
+    exam?: ExamResultOptions | null;
   }
 
   let {
@@ -77,6 +98,7 @@
     timeLimitMinutes = null,
     autostart = false,
     completionKey = null,
+    exam = null,
   }: Props = $props();
 
   type Phase = 'intro' | 'answering' | 'result' | 'review';
@@ -96,6 +118,9 @@
           allRight: 'All right.',
           toReview: (n: number) => (n === 1 ? '1 to review.' : `${n} to review.`),
           breakdown: 'Questions',
+          domains: 'Domains',
+          passed: 'Passed',
+          failed: 'Did not pass',
           review: 'Review answers',
           retake: 'Take it again',
           back: 'Back to the result',
@@ -117,6 +142,9 @@
           allRight: 'Todas certas.',
           toReview: (n: number) => (n === 1 ? '1 para revisar.' : `${n} para revisar.`),
           breakdown: 'Perguntas',
+          domains: 'Domínios',
+          passed: 'Aprovado',
+          failed: 'Reprovado',
           review: 'Revisar respostas',
           retake: 'Refazer',
           back: 'Voltar ao resultado',
@@ -163,6 +191,22 @@
 
   const percent = $derived(total === 0 ? 0 : Math.round((rightCount / total) * 100));
   const wrongCount = $derived(total - rightCount);
+
+  const examDomains = $derived(exam?.domains ?? []);
+  const examResult = $derived(
+    exam
+      ? gradeExam(
+          exam.domains,
+          questions.map((item) => ({
+            id: item.id,
+            domainId: item.domainId ?? '',
+            answers: item.answers,
+          })),
+          picked,
+          { passScore: exam.passScore, passScoreScale: exam.passScoreScale },
+        )
+      : null,
+  );
 
   function openReview(target = 0): void {
     phase = 'review';
@@ -293,44 +337,82 @@
         </button>
       </div>
     {:else if phase === 'result'}
-      <div class="score">
-        <p class="percent tabular-nums">{percent}%</p>
-        <div class="score-side">
-          <p class="fraction tabular-nums">{copy.fraction(rightCount, total)}</p>
-          <p class="verdict">{wrongCount === 0 ? copy.allRight : copy.toReview(wrongCount)}</p>
+      {#if examResult}
+        <div class="score">
+          <p class="percent tabular-nums">{examResult.percent}%</p>
+          <div class="score-side">
+            <p class="fraction tabular-nums">{copy.fraction(examResult.totalCorrect, examResult.total)}</p>
+            {#if examResult.verdict !== 'unknown'}
+              <p
+                class="verdict"
+                class:pass={examResult.verdict === 'pass'}
+                class:fail={examResult.verdict === 'fail'}
+              >
+                {examResult.verdict === 'pass' ? copy.passed : copy.failed}
+              </p>
+            {/if}
+          </div>
         </div>
-      </div>
 
-      <div
-        class="segments"
-        role="img"
-        aria-label={copy.fraction(rightCount, total)}
-      >
-        {#each questions as item (item.id)}
-          <span class:right={isCorrect(item)}></span>
-        {/each}
-      </div>
-
-      <p class="t-small breakdown-label">{copy.breakdown}</p>
-      <ol class="breakdown">
-        {#each questions as item, position (item.id)}
-          <li>
-            <button type="button" class="breakdown-row" onclick={() => openReview(position)}>
-              <span class="mark" class:right={isCorrect(item)} aria-hidden="true">
-                {isCorrect(item) ? '✓' : '×'}
+        <p class="t-small breakdown-label">{copy.domains}</p>
+        <ol class="domain-breakdown">
+          {#each examResult.domains as domain (domain.domainId)}
+            {@const domainTitle = examDomains.find((item) => item.id === domain.domainId)?.title}
+            <li class="domain-row">
+              <span class="domain-title">
+                {domainTitle ? pickLocalized(domainTitle, locale) : domain.domainId}
               </span>
-              <span class="stem">{pickLocalized(item.question, locale)}</span>
-            </button>
-          </li>
-        {/each}
-      </ol>
+              <span class="domain-score tabular-nums">
+                {domain.correct} / {domain.total}
+                <span class="domain-percent">({domain.percent}%)</span>
+              </span>
+            </li>
+          {/each}
+        </ol>
 
-      <div class="actions">
-        <button type="button" class="btn" onclick={() => openReview(0)}>{copy.review}</button>
-        {#if retake}
-          <button type="button" class="link-action" onclick={start}>{copy.retake}</button>
-        {/if}
-      </div>
+        <div class="actions">
+          <button type="button" class="btn" onclick={() => openReview(0)}>{copy.review}</button>
+        </div>
+      {:else}
+        <div class="score">
+          <p class="percent tabular-nums">{percent}%</p>
+          <div class="score-side">
+            <p class="fraction tabular-nums">{copy.fraction(rightCount, total)}</p>
+            <p class="verdict">{wrongCount === 0 ? copy.allRight : copy.toReview(wrongCount)}</p>
+          </div>
+        </div>
+
+        <div
+          class="segments"
+          role="img"
+          aria-label={copy.fraction(rightCount, total)}
+        >
+          {#each questions as item (item.id)}
+            <span class:right={isCorrect(item)}></span>
+          {/each}
+        </div>
+
+        <p class="t-small breakdown-label">{copy.breakdown}</p>
+        <ol class="breakdown">
+          {#each questions as item, position (item.id)}
+            <li>
+              <button type="button" class="breakdown-row" onclick={() => openReview(position)}>
+                <span class="mark" class:right={isCorrect(item)} aria-hidden="true">
+                  {isCorrect(item) ? '✓' : '×'}
+                </span>
+                <span class="stem">{pickLocalized(item.question, locale)}</span>
+              </button>
+            </li>
+          {/each}
+        </ol>
+
+        <div class="actions">
+          <button type="button" class="btn" onclick={() => openReview(0)}>{copy.review}</button>
+          {#if retake}
+            <button type="button" class="link-action" onclick={start}>{copy.retake}</button>
+          {/if}
+        </div>
+      {/if}
     {:else if phase === 'review'}
       <ol class="review">
         {#each questions as item, position (item.id)}
@@ -538,6 +620,14 @@
     font-size: 1.0625rem;
   }
 
+  .verdict.pass {
+    color: var(--status-done);
+  }
+
+  .verdict.fail {
+    color: var(--status-progress);
+  }
+
   .segments {
     display: flex;
     gap: 3px;
@@ -608,6 +698,40 @@
   .stem {
     font-size: var(--step-body);
     line-height: 1.4;
+  }
+
+  .domain-breakdown {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .domain-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.45rem 0;
+  }
+
+  .domain-title {
+    font-size: var(--step-body);
+    line-height: 1.4;
+    color: var(--ink-secondary);
+  }
+
+  .domain-score {
+    flex: none;
+    font-size: var(--step-body);
+    color: var(--ink);
+  }
+
+  .domain-percent {
+    margin-inline-start: 0.35rem;
+    font-size: var(--step-small);
+    color: var(--ink-muted);
   }
 
   .review {
