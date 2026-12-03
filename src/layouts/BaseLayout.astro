@@ -29,6 +29,13 @@ interface Props {
   /** Override the automatic hreflang alternate for routes whose slug differs between locales. */
   alternatePt?: string;
   alternateEn?: string;
+  /**
+   * The address this page should be indexed under, when it is a second view of
+   * the same content (a note inside a track is the note). Defaults to its own.
+   */
+  canonicalPath?: string;
+  /** JSON-LD graph nodes rendered as `<script type="application/ld+json">`. */
+  jsonLd?: Record<string, unknown>[];
 }
 
 const {
@@ -40,13 +47,36 @@ const {
   chrome = true,
   alternatePt,
   alternateEn,
+  canonicalPath,
+  jsonLd,
 } = Astro.props;
 
 const site = Astro.site ?? new URL(Astro.url.origin);
-const canonical = new URL(currentPath, site).href;
+const canonical = new URL(canonicalPath ?? currentPath, site).href;
+
+/**
+ * Result snippets show roughly 160 characters. Cut the description there, on a
+ * word boundary, instead of letting an engine cut it mid-word.
+ */
+function clipDescription(text: string, limit = 158): string {
+  if (text.length <= limit) return text;
+  const cut = text.slice(0, limit);
+  const space = cut.lastIndexOf(' ');
+  return `${(space > 100 ? cut.slice(0, space) : cut).replace(/[.,;:]$/, '')}…`;
+}
+
+const metaDescription = clipDescription(description);
 const ptHref = new URL(alternatePt ?? getLocalizedPath(currentPath, 'pt'), site).href;
 const enHref = new URL(alternateEn ?? getLocalizedPath(currentPath, 'en'), site).href;
 const htmlLang = locale === 'en' ? 'en' : 'pt-BR';
+
+const jsonLdScript =
+  jsonLd && jsonLd.length > 0
+    ? JSON.stringify({ '@context': 'https://schema.org', '@graph': jsonLd }).replace(
+        /</g,
+        '\\u003c',
+      )
+    : undefined;
 ---
 
 <html lang={htmlLang}>
@@ -62,18 +92,21 @@ const htmlLang = locale === 'en' ? 'en' : 'pt-BR';
     <script is:inline set:html={buildConsentInitScript()}></script>
 
     <title>{title}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={metaDescription} />
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang="pt-BR" href={ptHref} />
     <link rel="alternate" hreflang="en" href={enHref} />
+    <link rel="alternate" hreflang="x-default" href={ptHref} />
     <link rel="icon" type="image/svg+xml" href="/brand/linhagem-favicon.svg" />
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={metaDescription} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={locale === 'en' ? 'en_US' : 'pt_BR'} />
     <meta name="twitter:card" content="summary" />
+
+    {jsonLdScript && <script type="application/ld+json" set:html={jsonLdScript} />}
   </head>
 
   <body class="flex min-h-dvh flex-col bg-bg text-ink antialiased" data-chrome={chrome ? 'full' : 'focus'}>

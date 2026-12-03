@@ -21,6 +21,7 @@ import {
 import { certHref, courseHref as coursePageHref, trackHref } from '@/lib/graph';
 import { documentTitle, getLocalizedPath, pickLocalized, t, type Locale } from '@/lib/i18n';
 import { REPO_URL } from '@/lib/site';
+import { breadcrumbNode, learningResourceNode, organizationNode, websiteNode } from '@/lib/structured-data';
 
 interface Props {
   locale: Locale;
@@ -165,6 +166,7 @@ const copy = isEn
       minutes: 'min',
       sources: 'Sources',
       quiz: 'Quiz',
+      quizTitle: (lesson: string) => `Quiz: ${lesson}`,
       noQuiz: 'This lesson has no quiz.',
       prevNext: 'Lessons in this course',
       previous: 'Previous',
@@ -177,6 +179,7 @@ const copy = isEn
       minutes: 'min',
       sources: 'Fontes',
       quiz: 'Quiz',
+      quizTitle: (lesson: string) => `Quiz: ${lesson}`,
       noQuiz: 'Esta lição não tem quiz.',
       prevNext: 'Lições deste curso',
       previous: 'Anterior',
@@ -195,13 +198,37 @@ const footerLinks = [
 const quizUrl = isEn ? `/en/lessons/${slug}/quiz` : `/lessons/${slug}/quiz`;
 
 const pageDescription = entry.data.goal;
+
+const lessonUrl = lessonHref(slug);
+const parentLabel = course.kind === 'track' ? course.trackTitle : course.title;
+const jsonLd = [
+  organizationNode(),
+  websiteNode(locale),
+  breadcrumbNode([
+    { name: copy.home, url: getLocalizedPath('/', locale) },
+    course.kind === 'track'
+      ? { name: copy.tracks, url: getLocalizedPath('/tracks', locale) }
+      : { name: copy.certifications, url: getLocalizedPath('/certifications', locale) },
+    { name: parentLabel, url: trackHrefHere },
+    { name: entry.data.title, url: lessonUrl },
+  ]),
+  learningResourceNode({
+    name: entry.data.title,
+    description: entry.data.goal,
+    url: lessonUrl,
+    locale,
+    timeRequired: entry.data.minutes,
+    isPartOf: coursePageHref(locale, courseId),
+  }),
+];
 ---
 
 <BaseLayout
-  title={documentTitle(entry.data.title, locale)}
+  title={documentTitle(step === 'quiz' ? copy.quizTitle(entry.data.title) : entry.data.title, locale)}
   description={pageDescription}
   locale={locale}
   currentPath={lessonHref(slug)}
+  jsonLd={jsonLd}
 >
   <div class="wrap lesson-wrap">
     <nav class="crumbs t-small" aria-label={isEn ? 'Breadcrumb' : 'Trilha de navegação'} data-pagefind-ignore>

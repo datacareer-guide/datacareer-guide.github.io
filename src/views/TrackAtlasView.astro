@@ -10,6 +10,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import { loadSiteData, listLessonsByCourse } from '@/lib/content-loader';
 import { certHref, noteHref } from '@/lib/graph';
 import { documentTitle, getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
+import { breadcrumbNode, organizationNode, websiteNode } from '@/lib/structured-data';
 
 interface Props {
   locale: Locale;
@@ -181,13 +182,24 @@ const trackHrefHere = getLocalizedPath(`/tracks/${trackId}`, locale);
 const otherTracks = [...data.trackRecords.values()].filter(
   (candidate) => candidate.track.id !== trackId,
 );
+
+const jsonLd = [
+  organizationNode(),
+  websiteNode(locale),
+  breadcrumbNode([
+    { name: copy.home, url: getLocalizedPath('/', locale) },
+    { name: copy.tracks, url: getLocalizedPath('/tracks', locale) },
+    { name: trackTitle, url: trackHrefHere },
+  ]),
+];
 ---
 
 <BaseLayout
   title={documentTitle(trackTitle, locale)}
-  description={subtitle || description}
+  description={[subtitle, description].filter(Boolean).join('. ')}
   locale={locale}
   currentPath={trackHrefHere}
+  jsonLd={jsonLd}
 >
   <div class="wrap">
     <nav class="crumbs t-small" aria-label={copy.tracks}>

@@ -146,6 +146,7 @@ const pageTitle =
   description={noteSummary}
   locale={locale}
   currentPath={`${trackHref(locale, trackId)}/${note.slug}`}
+  canonicalPath={noteHref(locale, note.slug)}
 >
   <div class="mx-auto w-full max-w-[1200px] px-4 pt-6 sm:px-6">
     <nav aria-label={isEn ? 'Breadcrumb' : 'Trilha de navegação'} data-pagefind-ignore>

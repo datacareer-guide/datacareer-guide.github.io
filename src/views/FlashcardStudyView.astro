@@ -51,11 +51,17 @@ const deckHref =
 
 const copy = isEn
   ? {
+      title: (deck: string) => `Flashcards: ${deck}`,
+      description: (deck: string) =>
+        `Study the ${deck} deck one card at a time: reveal the answer, judge it, move on.`,
       lead: 'One card at a time: reveal the answer, judge it, move on. Verdicts are saved to this browser.',
       cardLabel: 'cards',
       sessionTitle: 'Flashcard session',
     }
   : {
+      title: (deck: string) => `Flashcards: ${deck}`,
+      description: (deck: string) =>
+        `Estude o baralho ${deck} uma carta por vez: revele a resposta, julgue e siga.`,
       lead: 'Uma carta por vez: revele a resposta, julgue e siga. Os vereditos ficam salvos neste navegador.',
       cardLabel: 'cartas',
       sessionTitle: 'Sessão de flashcards',
@@ -63,8 +69,8 @@ const copy = isEn
 ---
 
 <BaseLayout
-  title={documentTitle(deckTitle, locale)}
-  description={copy.lead}
+  title={documentTitle(copy.title(deckTitle), locale)}
+  description={copy.description(deckTitle)}
   locale={locale}
   currentPath={flashcardHref(locale, studyId)}
 >

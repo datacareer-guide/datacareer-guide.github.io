@@ -8,7 +8,7 @@ import ComingSoon from '@/components/ds/ComingSoon.svelte';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getExamByCert, loadSiteData } from '@/lib/content-loader';
 import { certHref } from '@/lib/graph';
-import { getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
+import { documentTitle, getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -87,7 +87,7 @@ const facts = [
 const url = isEn ? `/en/certifications/${certId}/simulado` : `/certifications/${certId}/simulado`;
 ---
 
-<BaseLayout title={`${copy.title}: ${pickLocalized(cert.title, locale)}`} description={copy.intro} locale={locale} currentPath={url}>
+<BaseLayout title={documentTitle(`${copy.title}: ${pickLocalized(cert.title, locale)}`, locale)} description={copy.intro} locale={locale} currentPath={url}>
   <div class="wrap">
     <nav class="crumbs t-small" aria-label={copy.certifications}>
       <a href={getLocalizedPath('/', locale)}>{copy.home}</a>

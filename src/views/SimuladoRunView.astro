@@ -77,13 +77,23 @@ const examUrl = isEn
   : `/certifications/${certId}/simulado`;
 
 const copy = isEn
-  ? { exit: 'Leave the mock exam', title: 'Mock exam' }
-  : { exit: 'Sair do simulado', title: 'Simulado' };
+  ? {
+      exit: 'Leave the mock exam',
+      title: 'Mock exam',
+      running: 'Mock exam in progress',
+      description: `${questions.length} questions from ${cert.code}, timed, with the result per exam domain.`,
+    }
+  : {
+      exit: 'Sair do simulado',
+      title: 'Simulado',
+      running: 'Simulado em andamento',
+      description: `${questions.length} questões de ${cert.code}, cronometradas, com o resultado por domínio da prova.`,
+    };
 ---
 
 <BaseLayout
-  title={`${copy.title}: ${pickLocalized(cert.title, locale)}`}
-  description={copy.title}
+  title={`${copy.running}: ${pickLocalized(cert.title, locale)}`.slice(0, 60)}
+  description={copy.description}
   locale={locale}
   currentPath={examUrl}
   chrome={false}
@@ -91,11 +101,11 @@ const copy = isEn
 >
   <div class="run">
     <header class="run-bar">
-      <p class="run-title">
+      <h1 class="run-title">
         {cert.code}
         <span aria-hidden="true"> · </span>
         {copy.title}
-      </p>
+      </h1>
       <a class="exit" href={certHref(locale, certId)}>{copy.exit}</a>
     </header>
 

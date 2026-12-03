@@ -296,9 +296,22 @@ export function brandSignature(locale: Locale): string {
   return locale === 'en' ? 'Linhagem, data careers' : 'Linhagem, carreira em dados';
 }
 
-/** `<Page> · Linhagem, carreira em dados` — page first, brand second. */
+/**
+ * `<Page> · Linhagem` — page first, brand second, and short.
+ *
+ * The full signature does not fit: 30 of its characters pushed 53 pages past the
+ * 60 a result snippet shows. The name alone identifies the site; the descriptor
+ * lives in the home title and in `og:site_name`.
+ */
 export function documentTitle(page: string, locale: Locale): string {
-  return `${page} · ${brandSignature(locale)}`;
+  const brand = 'Linhagem';
+  const full = `${page} · ${brand}`;
+  if (full.length <= 60) return full;
+  // Leave room for the suffix, cut the page on a word boundary.
+  const room = 60 - brand.length - 3;
+  const cut = page.slice(0, room);
+  const lastSpace = cut.lastIndexOf(' ');
+  return `${lastSpace > 20 ? cut.slice(0, lastSpace) : cut} · ${brand}`;
 }
 
 /** Home long form: `Linhagem — guia de carreira em dados` (descriptor translated in EN). */
