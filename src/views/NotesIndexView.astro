@@ -424,7 +424,9 @@ const copy = isEn
   }
 
   .filter-button[aria-pressed='true'] {
-    color: var(--accent);
+    /* The label keeps the ink colour and the accent marks the choice, so the
+       active filter clears contrast in both palettes. */
+    color: var(--ink);
     border-bottom-color: var(--accent);
   }
 

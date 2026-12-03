@@ -209,7 +209,6 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     font-weight: 400;
-    opacity: 0.85;
     font-size: var(--step-small);
   }
 
