@@ -1,0 +1,51 @@
+name: Épico
+description: Agrupa subissues. Não se implementa; fecha quando as filhas fecham.
+title: '[Epic] '
+labels: ['epic']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Um épico não tem código próprio. Ele existe para que ninguém perca a
+        ordem das filhas. Depois de abrir, crie as subissues e ligue cada uma
+        pela interface do GitHub (**Sub-issues → Add sub-issue**) ou por
+        `POST /repos/{owner}/{repo}/issues/{pai}/sub_issues` com o id numérico.
+  - type: textarea
+    id: problema
+    attributes:
+      label: Problema
+      description: O que está errado ou faltando hoje. Uma ou duas frases, com o sintoma observável.
+    validations:
+      required: true
+  - type: textarea
+    id: resultado
+    attributes:
+      label: Resultado esperado
+      description: O que passa a ser verdade quando todas as filhas fecharem.
+    validations:
+      required: true
+  - type: textarea
+    id: filhas
+    attributes:
+      label: Filhas previstas
+      description: "Uma linha por subissue, no formato `<área>: <resultado>`. Vire issues de verdade depois."
+      placeholder: |
+        - Conta: tabela `users` com a identidade do GitHub
+        - Progresso: `GET /api/progress` devolve as marcas
+    validations:
+      required: true
+  - type: textarea
+    id: fora
+    attributes:
+      label: Fora de escopo
+      description: O que este épico deliberadamente não resolve, para não voltar como surpresa.
+  - type: textarea
+    id: pronto
+    attributes:
+      label: Pronto quando
+      description: Critérios verificáveis do épico inteiro.
+      placeholder: |
+        - [ ] O site abre indexável
+        - [ ] Nenhum conteúdo de demonstração no ar
+    validations:
+      required: true

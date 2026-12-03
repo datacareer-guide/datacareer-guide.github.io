@@ -143,6 +143,8 @@ const copy = isEn
         'Be precise, be kind, and assume the reader is competent but new to this specific tool. Reports of inaccurate content are welcome and are handled in the open.',
       repoLabel: 'Open the repository',
       issuesLabel: 'Open an issue',
+      templatesNote:
+        'There are issue forms for an epic, a subissue and a bug. The subissue form asks for the area, the acceptance criteria and the dependencies, because an issue without a verifiable criterion is a wish.',
     }
   : {
       title: 'Como contribuir',
@@ -198,6 +200,8 @@ const copy = isEn
         'Seja preciso, seja gentil, e assuma que o leitor é competente mas novo nesta ferramenta específica. Relatos de conteúdo impreciso são bem-vindos e tratados em público.',
       repoLabel: 'Abrir o repositório',
       issuesLabel: 'Abrir uma issue',
+      templatesNote:
+        'Existem formulários de issue para épico, subissue e bug. O de subissue pede a área, os critérios de aceite e as dependências, porque issue sem critério verificável é desejo.',
     };
 
 const blocks = [
@@ -222,10 +226,11 @@ const blocks = [
         <a class="link-prose" href={REPO_URL} rel="noreferrer noopener" target="_blank">
           {copy.repoLabel}
         </a>
-        <a class="link-prose" href={`${REPO_URL}/issues`} rel="noreferrer noopener" target="_blank">
+        <a class="link-prose" href={`${REPO_URL}/issues/new/choose`} rel="noreferrer noopener" target="_blank">
           {copy.issuesLabel}
         </a>
       </p>
+      <p class="t-small templates-note">{copy.templatesNote}</p>
     </header>
 
     <div class="longform">
@@ -407,5 +412,10 @@ const blocks = [
     color: var(--ink-secondary);
     font-size: var(--step-small);
     line-height: 1.5;
+  }
+
+  .templates-note {
+    margin-block-start: 0.6rem;
+    color: var(--ink-muted);
   }
 </style>
