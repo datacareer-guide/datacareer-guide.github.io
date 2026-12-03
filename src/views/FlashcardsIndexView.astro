@@ -1,0 +1,379 @@
+---
+/**
+ * Flashcards directory: where every deck lives. A deck belongs to a note; a
+ * track deck is the union of its modules' notes and a certification deck is the
+ * union of its domain notes plus any material pinned to the certification.
+ * Every link lands on the page that owns the study tabs.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import FlashcardDeckProgress from '@/components/islands/FlashcardDeckProgress.svelte';
+import { loadSiteData } from '@/lib/content-loader';
+import {
+  certHref,
+  flashcardHref,
+  getStudyForCert,
+  getStudyForNote,
+  getStudyForTrack,
+  noteHref,
+  trackHref,
+} from '@/lib/graph';
+import { documentTitle, getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEn = locale === 'en';
+const other: Locale = isEn ? 'pt' : 'en';
+
+const data = await loadSiteData();
+const nodes = [...data.graph.nodes.values()].filter((node) => node.locale === locale);
+
+const noteDecks = nodes
+  .filter((node) => node.flashcardsCount > 0 || node.quizCount > 0)
+  .sort((a, b) =>
+    b.flashcardsCount + b.quizCount === a.flashcardsCount + a.quizCount
+      ? a.title.localeCompare(b.title)
+      : b.flashcardsCount + b.quizCount - (a.flashcardsCount + a.quizCount),
+  )
+  .map((node) => {
+    const collection = getStudyForNote(data.graph.study, { slug: node.slug, locale }, locale);
+    const deckCards = collection.flashcards;
+    return {
+      slug: node.slug,
+      href: `${noteHref(locale, node.slug)}#flashcards`,
+      // One deck per note today; the session targets the study entry (filename).
+      studyId: deckCards.length > 0 ? collection.sources[0] : undefined,
+      cardIds: deckCards.map((card) => card.id),
+      title: node.title,
+      level: node.level,
+      flashcards: node.flashcardsCount,
+      quiz: node.quizCount,
+    };
+  });
+
+// The other half of the count: notes this locale ships with no deck at all.
+const bareNotes = nodes
+  .filter((node) => node.flashcardsCount === 0 && node.quizCount === 0)
+  .sort((a, b) => a.title.localeCompare(b.title))
+  .map((node) => ({
+    slug: node.slug,
+    href: noteHref(locale, node.slug),
+    title: node.title,
+    level: node.level,
+  }));
+
+const trackDecks = data.tracks.flatMap((entry) => {
+  const { data: track } = entry;
+  const collection = getStudyForTrack(data.graph.study, track, locale);
+  if (collection.flashcards.length === 0 && collection.quiz.questions.length === 0) return [];
+
+  const firstNote = track.tiers
+    .flatMap((tier) => tier.modules)
+    .flatMap((module) => module.notes ?? [])
+    .find((slug) => {
+      const node = data.graph.nodes.get(`${locale}/${slug}`) ?? data.graph.nodes.get(`${other}/${slug}`);
+      return node !== undefined && (node.flashcardsCount > 0 || node.quizCount > 0);
+    });
+
+  return [
+    {
+      id: track.id,
+      href: trackHref(locale, track.id),
+      deckHref: firstNote === undefined ? undefined : `${noteHref(locale, firstNote)}#flashcards`,
+      title: pickLocalized(track.title, locale),
+      flashcards: collection.flashcards.length,
+      quiz: collection.quiz.questions.length,
+      sources: collection.sources.length,
+    },
+  ];
+});
+
+const certDecks = [...data.certRecords.values()].flatMap(({ cert }) => {
+  const collection = getStudyForCert(data.graph.study, cert, locale);
+  if (collection.flashcards.length === 0 && collection.quiz.questions.length === 0) return [];
+  return [
+    {
+      id: cert.id,
+      href: `${certHref(locale, cert.id)}#flashcards`,
+      title: pickLocalized(cert.title, locale),
+      code: cert.code,
+      flashcards: collection.flashcards.length,
+      quiz: collection.quiz.questions.length,
+    },
+  ];
+});
+
+const totalFlashcards = noteDecks.reduce((sum, deck) => sum + deck.flashcards, 0);
+const totalQuiz = noteDecks.reduce((sum, deck) => sum + deck.quiz, 0);
+
+const copy = isEn
+  ? {
+      title: 'Flashcards and quizzes',
+      description:
+        'Every flashcard deck and quiz in the guide, indexed by atomic note, track and certification, with a direct link into its study tab.',
+      lead: 'A deck belongs to one atomic note. Tracks and certifications show the union of the notes they ship, so you can rehearse a whole track or only the domain you are failing.',
+      notesTitle: 'By note',
+      tracksTitle: 'By track',
+      certsTitle: 'By certification',
+      flashcardsLabel: 'flashcards',
+      quizLabel: 'quiz',
+      sabidasNoun: 'known',
+      ofWord: 'of',
+      estudarLabel: 'Study',
+      openDeck: 'Open deck',
+      openTrack: 'Open track',
+      emptyNotes: 'No note deck yet. Study YAML files live in src/content/study.',
+      emptyTracks: 'No track has a deck yet.',
+      emptyCerts: 'No certification has a deck yet.',
+      noteCount: 'decks',
+      bareTitle: 'Notes without a deck',
+      bareLead: 'These notes read as prose only. Their study tab has nothing to show yet.',
+    }
+  : {
+      title: 'Flashcards e quizzes',
+      description:
+        'Todos os baralhos de flashcards e quizzes do guia, indexados por nota atômica, trilha e certificação, com link direto para a aba de estudo.',
+      lead: 'Um baralho pertence a uma nota atômica. Trilhas e certificações mostram a união das notas que entregam, então você ensaia a trilha inteira ou só o domínio em que está falhando.',
+      notesTitle: 'Por nota',
+      tracksTitle: 'Por trilha',
+      certsTitle: 'Por certificação',
+      flashcardsLabel: 'flashcards',
+      quizLabel: 'quiz',
+      sabidasNoun: 'sabidas',
+      ofWord: 'de',
+      estudarLabel: 'Estudar',
+      openDeck: 'Abrir baralho',
+      openTrack: 'Abrir trilha',
+      emptyNotes: 'Nenhum baralho ainda. Os arquivos de estudo ficam em src/content/study.',
+      emptyTracks: 'Nenhuma trilha tem baralho ainda.',
+      emptyCerts: 'Nenhuma certificação tem baralho ainda.',
+      noteCount: 'baralhos',
+      bareTitle: 'Notas sem baralho',
+      bareLead: 'Estas notas são só texto. A aba de estudo delas ainda não tem nada a mostrar.',
+    };
+---
+
+<BaseLayout
+  title={documentTitle(copy.title, locale)}
+  description={copy.description}
+  locale={locale}
+  currentPath={getLocalizedPath('/flashcards', locale)}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="t-display">{copy.title}</h1>
+      <p class="t-lead page-lead">{copy.lead}</p>
+      <p class="t-small page-counts tabular-nums">
+        {noteDecks.length} {copy.noteCount}
+        <span aria-hidden="true"> · </span>
+        {totalFlashcards} {copy.flashcardsLabel}
+        <span aria-hidden="true"> · </span>
+        {totalQuiz} {copy.quizLabel}
+        <span aria-hidden="true"> · </span>
+        {bareNotes.length} {copy.bareTitle.toLowerCase()}
+      </p>
+    </header>
+
+    <section class="block" aria-labelledby="dcg-decks-notes">
+      <h2 id="dcg-decks-notes" class="t-head">{copy.notesTitle}</h2>
+      {
+        noteDecks.length === 0 ? (
+          <p class="t-small block-empty">{copy.emptyNotes}</p>
+        ) : (
+          <ul class="rows" role="list">
+            {noteDecks.map((deck) => (
+              <li class="row">
+                <span class="row-title">
+                  <a class="row-link" href={deck.href}>
+                    {deck.title}
+                  </a>
+                  <span class="t-small row-meta tabular-nums">
+                    {deck.level}
+                    <span aria-hidden="true"> · </span>
+                    {deck.flashcards} {copy.flashcardsLabel}
+                    <span aria-hidden="true"> · </span>
+                    {deck.quiz} {copy.quizLabel}
+                  </span>
+                </span>
+                {deck.studyId !== undefined && (
+                  <span class="t-small row-links">
+                    <FlashcardDeckProgress
+                      client:load
+                      studyId={deck.studyId}
+                      cardIds={deck.cardIds}
+                      href={flashcardHref(locale, deck.studyId)}
+                      sabidasNoun={copy.sabidasNoun}
+                      ofWord={copy.ofWord}
+                      estudarLabel={copy.estudarLabel}
+                    />
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </section>
+
+    <section class="block" aria-labelledby="dcg-decks-bare">
+      <h2 id="dcg-decks-bare" class="t-head">{copy.bareTitle}</h2>
+      <p class="t-small block-empty">{copy.bareLead}</p>
+      {
+        bareNotes.length > 0 && (
+          <ul class="rows" role="list">
+            {bareNotes.map((note) => (
+              <li class="row">
+                <a class="row-title" href={note.href}>
+                  {note.title}
+                </a>
+                <span class="t-small row-meta tabular-nums">{note.level}</span>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </section>
+
+    <section class="block" aria-labelledby="dcg-decks-tracks">
+      <h2 id="dcg-decks-tracks" class="t-head">{copy.tracksTitle}</h2>
+      {
+        trackDecks.length === 0 ? (
+          <p class="t-small block-empty">{copy.emptyTracks}</p>
+        ) : (
+          <ul class="rows" role="list">
+            {trackDecks.map((deck) => (
+              <li class="row">
+                <span class="row-title">
+                  <a class="row-link" href={deck.href}>
+                    {deck.title}
+                  </a>
+                  <span class="t-small row-meta tabular-nums">
+                    {deck.flashcards} {copy.flashcardsLabel}
+                    <span aria-hidden="true"> · </span>
+                    {deck.quiz} {copy.quizLabel}
+                  </span>
+                </span>
+                <span class="t-small row-links">
+                  {deck.deckHref !== undefined && (
+                    <a href={deck.deckHref}>{copy.openDeck}</a>
+                  )}
+                  <a href={deck.href}>{copy.openTrack}</a>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </section>
+
+    <section class="block" aria-labelledby="dcg-decks-certs">
+      <h2 id="dcg-decks-certs" class="t-head">{copy.certsTitle}</h2>
+      {
+        certDecks.length === 0 ? (
+          <p class="t-small block-empty">{copy.emptyCerts}</p>
+        ) : (
+          <ul class="rows" role="list">
+            {certDecks.map((deck) => (
+              <li class="row">
+                <span class="row-title">
+                  <span class="cert-code">{deck.code}</span>
+                  <a class="row-link" href={deck.href}>
+                    {deck.title}
+                  </a>
+                </span>
+                <span class="t-small row-meta tabular-nums">
+                  {deck.flashcards} {copy.flashcardsLabel}
+                  <span aria-hidden="true"> · </span>
+                  {deck.quiz} {copy.quizLabel}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-block: clamp(1rem, 2.5vw, 2rem) 0;
+  }
+
+  .page-lead {
+    max-width: 56ch;
+    margin-block-start: 0.75rem;
+    color: var(--ink-secondary);
+  }
+
+  .page-counts {
+    margin-block-start: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .block {
+    margin-block-start: var(--section-gap);
+  }
+
+  .block-empty {
+    margin-block-start: 0.5rem;
+    color: var(--ink-muted);
+  }
+
+  .rows {
+    list-style: none;
+    margin: 0;
+    margin-block-start: clamp(0.75rem, 2vw, 1.25rem);
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .row-title {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  .row a:hover {
+    color: var(--accent);
+  }
+
+  .row-meta {
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .row-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+  }
+
+  .cert-code {
+    font-family: var(--font-serif), serif;
+    font-size: var(--step-small);
+    line-height: 1.3;
+    color: var(--ink-muted);
+  }
+
+  @media (max-width: 40rem) {
+    .row {
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+  }
+</style>

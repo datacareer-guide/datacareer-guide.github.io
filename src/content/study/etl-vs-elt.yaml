@@ -1,0 +1,93 @@
+noteId: etl-vs-elt
+flashcards:
+  - id: etl-f01
+    difficulty: easy
+    front:
+      pt: Qual é a diferença de ordem entre ETL e ELT?
+      en: What is the ordering difference between ETL and ELT?
+    back:
+      pt: >-
+        ETL transforma antes de carregar, num servidor intermediário. ELT carrega o dado cru no
+        destino e transforma lá dentro, com SQL versionado.
+      en: >-
+        ETL transforms before loading, on an intermediate server. ELT loads raw data into the
+        destination and transforms there, with versioned SQL.
+  - id: etl-f02
+    difficulty: medium
+    front:
+      pt: Por que o ELT se tornou o padrão analítico?
+      en: Why did ELT become the analytical default?
+    back:
+      pt: >-
+        Porque storage ficou barato e a computação analítica ficou elástica. Manter o dado cru
+        permite reprocessar com nova regra sem pedir nova extração à origem.
+      en: >-
+        Because storage became cheap and analytical compute became elastic. Keeping raw data lets
+        you reprocess with a new rule without asking the source for another extract.
+  - id: etl-f03
+    difficulty: hard
+    front:
+      pt: Em que situação o ETL continua sendo a escolha correta?
+      en: When is ETL still the right choice?
+    back:
+      pt: >-
+        Quando a transformação precisa acontecer antes de o dado cru cruzar uma fronteira
+        regulatória, ou quando o destino não tem capacidade de transformação.
+      en: >-
+        When the transformation must happen before raw data crosses a regulatory boundary, or when
+        the destination cannot transform.
+quiz:
+  retake: false
+  questions:
+  - id: etl-q01
+    question:
+      pt: Um pipeline carrega eventos brutos em uma tabela e roda modelos dbt por cima. Que padrão é esse?
+      en: A pipeline loads raw events into a table and runs dbt models on top. Which pattern is that?
+    options:
+      - id: a
+        text:
+          pt: 'ETL, com transformação antes da carga'
+          en: 'ETL, with transformation before loading'
+      - id: b
+        text:
+          pt: 'ELT, com transformação dentro do warehouse'
+          en: 'ELT, with transformation inside the warehouse'
+      - id: c
+        text:
+          pt: 'CDC, com captura de mudanças na origem'
+          en: 'CDC, with change capture at the source'
+      - id: d
+        text:
+          pt: 'Streaming puro, sem camada de transformação'
+          en: 'Pure streaming, with no transformation layer'
+    answers: [b]
+    explanation:
+      pt: >-
+        Extract e Load acontecem antes; a transformação é o modelo dbt executado no destino. Esse
+        é o desenho canônico de ELT.
+      en: >-
+        Extract and Load happen first; the transformation is the dbt model running in the
+        destination. That is the canonical ELT shape.
+  - id: etl-q02
+    question:
+      pt: A carga roda duas vezes no mesmo dia e o faturamento dobra. Qual é a causa mais provável?
+      en: The load runs twice in one day and revenue doubles. What is the most likely cause?
+    options:
+      - id: a
+        text: { pt: Falta de idempotência na carga ou de MERGE com chave única, en: Missing idempotency in the load or a MERGE without a unique key }
+      - id: b
+        text:
+          pt: 'O warehouse é colunar, o que impede updates'
+          en: 'The warehouse is columnar, which prevents updates'
+      - id: c
+        text: { pt: O dado foi transformado antes de ser carregado, en: The data was transformed before being loaded }
+      - id: d
+        text: { pt: A extração usou SELECT em vez de COPY, en: The extract used SELECT instead of COPY }
+    answers: [a]
+    explanation:
+      pt: >-
+        Reprocessar duplica linhas quando a escrita não é idempotente. A correção é MERGE com
+        chave de negócio única, não mudar a ordem entre carga e transformação.
+      en: >-
+        Reprocessing duplicates rows when the write is not idempotent. The fix is a MERGE on a
+        unique business key, not changing the order of load and transformation.

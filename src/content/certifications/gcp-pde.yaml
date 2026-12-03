@@ -1,0 +1,134 @@
+id: gcp-pde
+provider: gcp
+code: PDE
+title:
+  pt: Google Cloud Professional Data Engineer
+  en: Google Cloud Professional Data Engineer
+summary:
+  pt: >-
+    A prova cobra decisões de arquitetura: escolher entre BigQuery, Dataflow e Pub/Sub com
+    justificativa de custo, latência e governança.
+  en: >-
+    The exam tests architecture decisions: choosing between BigQuery, Dataflow and Pub/Sub with
+    cost, latency and governance justification.
+officialGuideUrl: https://services.google.com/fh/files/misc/professional_data_engineer_exam_guide_english.pdf
+status: active
+certificationUrl: https://cloud.google.com/learn/certification/data-engineer
+registrationUrl: https://cp.certmetrics.com/google/en/login
+sampleQuestionsUrl: https://docs.google.com/forms/d/e/1FAIpQLSfkWEzBCP0wQ09ZuFm7G2_4qtkYbfmk_0getojdnPdCYmq37Q/viewform
+learningPathUrl: https://www.skills.google/paths/16
+exam:
+  length: 2 h
+  price: USD 200
+  format: 40-50 multiple choice and multiple select
+  validity: 2 years
+  languages: English, Japanese
+domains:
+  # Sections and weights are transcribed from the official exam guide (5 pages,
+  # fetched 2026-12-02): services.google.com/fh/files/misc/professional_data_engineer_exam_guide_english.pdf
+  - id: pde-design
+    weight: '~22%'
+    title:
+      pt: Projetar sistemas de processamento de dados
+      en: Designing data processing systems
+    objectives:
+      - pt: Projetar para segurança e conformidade.
+        en: Designing for security and compliance.
+      - pt: Projetar para confiabilidade e fidelidade dos dados.
+        en: Designing for reliability and fidelity.
+      - pt: Projetar para flexibilidade e portabilidade.
+        en: Designing for flexibility and portability.
+      - pt: Projetar migrações de dados.
+        en: Designing data migrations.
+    notes: []
+    officialDocs:
+      - title: Identity and Access Management overview
+        url: https://cloud.google.com/iam/docs/overview
+      - title: Default encryption at rest
+        url: https://cloud.google.com/docs/security/encryption/default-encryption
+
+  - id: pde-ingest
+    weight: '~25%'
+    title:
+      pt: Ingerir e processar os dados
+      en: Ingesting and processing the data
+    objectives:
+      - pt: Planejar os pipelines de dados.
+        en: Planning the data pipelines.
+      - pt: Construir os pipelines.
+        en: Building the pipelines.
+      - pt: Implantar e operar os pipelines.
+        en: Deploying and operationalizing the pipelines.
+    notes: []
+    officialDocs:
+      - title: Dataflow documentation
+        url: https://cloud.google.com/dataflow/docs
+      - title: Pub/Sub documentation
+        url: https://cloud.google.com/pubsub/docs
+      - title: Cloud Composer documentation
+        url: https://cloud.google.com/composer/docs
+
+  - id: pde-store
+    weight: '~20%'
+    title:
+      pt: Armazenar os dados
+      en: Storing the data
+    objectives:
+      - pt: Escolher os sistemas de armazenamento.
+        en: Selecting storage systems.
+      - pt: Planejar o uso de um data warehouse.
+        en: Planning for using a data warehouse.
+      - pt: Usar um data lake.
+        en: Using a data lake.
+      - pt: Projetar para uma plataforma de dados.
+        en: Designing for a data platform.
+    notes: []
+    officialDocs:
+      - title: BigQuery documentation
+        url: https://cloud.google.com/bigquery/docs
+      - title: Dataplex documentation
+        url: https://cloud.google.com/dataplex/docs
+
+  - id: pde-analysis
+    weight: '~15%'
+    title:
+      pt: Preparar e usar dados para análise
+      en: Preparing and using data for analysis
+    objectives:
+      - pt: Preparar dados para visualização.
+        en: Preparing data for visualization.
+      - pt: Preparar dados para IA e ML.
+        en: Preparing data for AI and ML.
+      - pt: Compartilhar dados.
+        en: Sharing data.
+    notes: []
+    officialDocs:
+      - title: BI Engine overview
+        url: https://cloud.google.com/bigquery/docs/bi-engine-intro
+      - title: Materialized views
+        url: https://cloud.google.com/bigquery/docs/materialized-views-intro
+      - title: BigQuery ML introduction
+        url: https://cloud.google.com/bigquery/docs/bqml-introduction
+
+  - id: pde-maintain
+    weight: '~18%'
+    title:
+      pt: Manter e automatizar cargas de trabalho
+      en: Maintaining and automating data workloads
+    objectives:
+      - pt: Otimizar recursos.
+        en: Optimizing resources.
+      - pt: Projetar automação e repetibilidade.
+        en: Designing automation and repeatability.
+      - pt: Organizar cargas conforme o requisito de negócio.
+        en: Organizing workloads based on business requirements.
+      - pt: Monitorar e diagnosticar processos.
+        en: Monitoring and troubleshooting processes.
+      - pt: Manter ciência de falhas e mitigar o impacto.
+        en: Maintaining awareness of failures and mitigating impact.
+    notes: []
+    officialDocs:
+      - title: Cloud Monitoring documentation
+        url: https://cloud.google.com/monitoring/docs
+      - title: Dataplex documentation
+        url: https://cloud.google.com/dataplex/docs

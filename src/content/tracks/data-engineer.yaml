@@ -1,0 +1,325 @@
+id: data-engineer
+order: 1
+title:
+  pt: Engenharia de Dados
+  en: Data Engineering
+subtitle:
+  pt: Do ACID ao streaming em tempo real
+  en: From ACID to real-time streaming
+description:
+  pt: >-
+    Trilha não linear em três níveis — 101 Fundamentos, 201 Intermediário e 301 Avançado —
+    que segue o roteiro de Engenharia de Dados de Cadu Magalhães (2025). Cada módulo aponta
+    para notas atômicas e declara seus pré-requisitos, então o estudo se comporta como um
+    grafo: você escolhe o próximo nó, não a próxima página.
+  en: >-
+    A non-linear three-tier path — 101 Foundations, 201 Intermediate and 301 Advanced —
+    following Cadu Magalhães's 2025 Data Engineering roadmap. Every module points at atomic
+    notes and declares its prerequisites, so study behaves like a graph: you pick the next
+    node instead of the next page.
+accent: accent
+relatedCerts:
+  - gcp-pde
+  - aws-dea
+  - azure-dp700
+tiers:
+  - id: de-101
+    code: '101'
+    title:
+      pt: Fundamentos
+      en: Foundations
+    modules:
+      - id: de-101-history
+        title:
+          pt: História e Contexto
+          en: History and Context
+        summary:
+          pt: >-
+            Como a área chegou aqui: bancos relacionais com ACID, a virada NoSQL, o ciclo
+            Hadoop/Spark/Flink, a nuvem desacoplando armazenamento de computação e a adoção de
+            práticas de engenharia de software pelos times de dados.
+          en: >-
+            How the field got here: relational databases with ACID, the NoSQL turn, the
+            Hadoop/Spark/Flink cycle, the cloud decoupling storage from compute, and data teams
+            adopting software engineering practices.
+      - id: de-101-databases
+        title:
+          pt: Bancos de Dados
+          en: Databases
+        summary:
+          pt: >-
+            OLTP versus OLAP, o modelo relacional e suas garantias, os tipos de NoSQL (documento,
+            chave-valor, coluna larga, grafo) e o que ACID realmente promete.
+          en: >-
+            OLTP versus OLAP, the relational model and its guarantees, the NoSQL families
+            (document, key-value, wide-column, graph) and what ACID actually promises.
+        notes:
+          - databases-oltp-olap
+      - id: de-101-pipelines
+        title:
+          pt: Pipelines de Dados
+          en: Data Pipelines
+        summary:
+          pt: >-
+            ETL e ELT, batch e streaming, carga incremental e versionamento de linhas. O módulo
+            trata pipeline como contrato: o que entra, o que sai e o que acontece quando o job
+            roda duas vezes.
+          en: >-
+            ETL and ELT, batch and streaming, incremental loads and row versioning. Pipelines are
+            treated as contracts: what goes in, what comes out, and what happens when the job runs
+            twice.
+        notes:
+          - etl-vs-elt
+        requires:
+          - de-101-databases
+        project:
+          title:
+            pt: Pipeline diário com idempotência
+            en: Daily pipeline with idempotency
+          summary:
+            pt: >-
+              Extraia uma API pública para arquivos brutos, carregue numa tabela de staging e
+              faça MERGE numa tabela final. Rode o job duas vezes seguidas e prove que a contagem
+              não muda.
+            en: >-
+              Pull a public API into raw files, load a staging table and MERGE into a final table.
+              Run the job twice in a row and prove the row counts do not change.
+      - id: de-101-arch
+        title:
+          pt: Arquitetura de Dados
+          en: Data Architecture
+        summary:
+          pt: >-
+            Data warehouse, data lake, data mart e as combinações híbridas (lakehouse). Quando
+            cada forma faz sentido em custo, governança e latência de consulta.
+          en: >-
+            Data warehouse, data lake, data mart and their hybrid combinations (lakehouse). When
+            each shape makes sense in cost, governance and query latency.
+        requires:
+          - de-101-databases
+      - id: de-101-dev
+        title:
+          pt: Python e SQL Essencial
+          en: Python and Essential SQL
+        summary:
+          pt: >-
+            A base operacional da área: Python com tipagem e ambientes reproduzíveis, e SQL de
+            verdade — SELECT, JOIN, GROUP BY, CTEs e window functions.
+          en: >-
+            The operational baseline: typed Python with reproducible environments, and real SQL —
+            SELECT, JOIN, GROUP BY, CTEs and window functions.
+        requires:
+          - de-101-history
+  - id: de-201
+    code: '201'
+    title:
+      pt: Intermediário
+      en: Intermediate
+    modules:
+      - id: de-201-modeling
+        title:
+          pt: Modelagem de Dados e SCD
+          en: Data Modeling and SCD
+        summary:
+          pt: >-
+            Normalização, modelagem dimensional (estrela e floco de neve), Slowly Changing
+            Dimensions, CDC, One Big Table e Data Vault. Escolher entre eles é decidir que
+            perguntas o modelo precisa responder barato.
+          en: >-
+            Normalization, dimensional modeling (star and snowflake), Slowly Changing Dimensions,
+            CDC, One Big Table and Data Vault. Choosing between them decides which questions the
+            model must answer cheaply.
+        notes:
+          - dimensional-modeling
+          - scd-type-2
+          - incremental-load
+        requires:
+          - de-101-pipelines
+          - de-101-arch
+        project:
+          title:
+            pt: Dimensão histórica de clientes
+            en: Historical customer dimension
+          summary:
+            pt: >-
+              Modele dim_customers em SCD tipo 2 com valid_from, valid_to e is_current, carregue-a
+              de forma incremental e prove que uma venda antiga continua apontando para a versão
+              correta do cadastro.
+            en: >-
+              Model dim_customers as SCD type 2 with valid_from, valid_to and is_current, load it
+              incrementally and prove an old sale still points at the right customer version.
+      - id: de-201-transform
+        title:
+          pt: Transformação de Dados
+          en: Data Transformation
+        summary:
+          pt: >-
+            Apache Spark para volume e dbt para disciplina: modelos versionados, testes de dados
+            e linhagem declarada. Onde cada ferramenta para de ajudar.
+          en: >-
+            Apache Spark for volume and dbt for discipline: versioned models, data tests and
+            declared lineage. Where each tool stops helping.
+        requires:
+          - de-101-dev
+          - de-101-pipelines
+      - id: de-201-sql-adv
+        title:
+          pt: SQL Avançado e Performance
+          en: Advanced SQL and Performance Tuning
+        summary:
+          pt: >-
+            Plano de execução, índices, particionamento, pruning e as window functions que
+            substituem self-joins caros. Ler EXPLAIN antes de reescrever a query.
+          en: >-
+            Execution plans, indexes, partitioning, pruning and the window functions that replace
+            expensive self-joins. Read EXPLAIN before rewriting the query.
+        requires:
+          - de-101-dev
+      - id: de-201-cloud-dataops
+        title:
+          pt: Cloud Computing e DataOps
+          en: Cloud Computing and DataOps
+        summary:
+          pt: >-
+            Contêineres, CI/CD para dados, infraestrutura como código e alertas que acordam
+            alguém. DataOps é o que impede o pipeline de virar folclore tribal.
+          en: >-
+            Containers, CI/CD for data, infrastructure as code and alerts that wake someone up.
+            DataOps is what keeps a pipeline from becoming tribal folklore.
+        requires:
+          - de-101-arch
+      - id: de-201-orchestrators
+        title:
+          pt: Orquestradores
+          en: Orchestrators
+        summary:
+          pt: >-
+            Airflow, Dagster, Prefect e os workflows gerenciados das nuvens: DAGs, dependências,
+            retries, backfills e idempotência como requisito, não como bônus.
+          en: >-
+            Airflow, Dagster, Prefect and the clouds' managed workflows: DAGs, dependencies,
+            retries, backfills and idempotency as a requirement rather than a bonus.
+        requires:
+          - de-201-transform
+      - id: de-201-soft-skills
+        title:
+          pt: Soft Skills e Gestão de Projetos
+          en: Soft Skills and Project Management
+        summary:
+          pt: >-
+            Escrever o documento de uma linha antes do código, negociar escopo com quem pede o
+            relatório, e explicar um trade-off técnico para uma audiência não técnica.
+          en: >-
+            Write the one-page doc before the code, negotiate scope with whoever asked for the
+            report, and explain a technical trade-off to a non-technical audience.
+        requires: []
+  - id: de-301
+    code: '301'
+    title:
+      pt: Avançado
+      en: Advanced
+    modules:
+      - id: de-301-streaming
+        title:
+          pt: Streaming e Tempo Real
+          en: Streaming and Real Time
+        summary:
+          pt: >-
+            Flink, Kafka Streams e Spark Structured Streaming: janelas, watermarks, semântica de
+            entrega e o custo real de operar estado distribuído.
+          en: >-
+            Flink, Kafka Streams and Spark Structured Streaming: windows, watermarks, delivery
+            semantics and the real cost of operating distributed state.
+        requires:
+          - de-201-transform
+      - id: de-301-observability
+        title:
+          pt: Observabilidade e Linhagem
+          en: Observability and Data Lineage
+        summary:
+          pt: >-
+            OpenTelemetry, métricas, tracing e catálogos de dados. A pergunta que a área precisa
+            responder sem deploy: por que este número mudou?
+          en: >-
+            OpenTelemetry, metrics, tracing and data catalogs. The question the area must answer
+            without a deploy: why did this number change?
+        requires:
+          - de-201-cloud-dataops
+          - de-201-orchestrators
+      - id: de-301-quality
+        title:
+          pt: Qualidade, Governança e LGPD/GDPR
+          en: Data Quality, Governance and LGPD/GDPR
+        summary:
+          pt: >-
+            Contratos de dados, testes de qualidade, classificação de PII, retenção e base legal.
+            Governança que existe no schema, não só no slide.
+          en: >-
+            Data contracts, quality tests, PII classification, retention and lawful basis.
+            Governance that lives in the schema, not only in the slide deck.
+        requires:
+          - de-201-modeling
+      - id: de-301-swe-dist
+        title:
+          pt: Sistemas Distribuídos e Engenharia de Software para Dados
+          en: Distributed Systems and Software Engineering for Data
+        summary:
+          pt: >-
+            Consistência, partições, idempotência, desenho de API e revisão de código aplicados a
+            pipelines — o que muda quando o artefato é um dataset e não um binário.
+          en: >-
+            Consistency, partitions, idempotency, API design and code review applied to pipelines —
+            what changes when the artifact is a dataset instead of a binary.
+        requires:
+          - de-201-cloud-dataops
+      - id: de-301-messaging
+        title:
+          pt: Mensageria e Integração em Tempo Real
+          en: Messaging and Real-Time Integration
+        summary:
+          pt: >-
+            Kafka, Pub/Sub, SQS e RabbitMQ: ordenação, fan-out, dead letters e o que cada modelo de
+            consumo impõe ao produtor.
+          en: >-
+            Kafka, Pub/Sub, SQS and RabbitMQ: ordering, fan-out, dead letters and what each
+            consumption model imposes on the producer.
+        requires:
+          - de-301-streaming
+      - id: de-301-mlops
+        title:
+          pt: MLOps e Feature Pipelines
+          en: MLOps and Feature Pipelines
+        summary:
+          pt: >-
+            Feature stores, treino reproduzível, versionamento de modelo e serving. A ponte entre
+            o pipeline de dados e o modelo que depende dele.
+          en: >-
+            Feature stores, reproducible training, model versioning and serving. The bridge between
+            the data pipeline and the model that depends on it.
+        requires:
+          - de-201-orchestrators
+branches:
+  - fromTier: '201'
+    toTrack: analytics-engineer
+    label:
+      pt: Analytics Engineering
+      en: Analytics Engineering
+    description:
+      pt: >-
+        Depois da modelagem dimensional, siga para a trilha de Analytics Engineering: dbt, testes
+        e a camada semântica que o time de negócio consome.
+      en: >-
+        After dimensional modeling, continue into the Analytics Engineering track: dbt, tests and
+        the semantic layer the business team actually queries.
+  - fromTier: '301'
+    toTrack: ai-ml-engineer
+    label:
+      pt: AI / ML Engineer
+      en: AI / ML Engineer
+    description:
+      pt: >-
+        Streaming, MLOps e feature pipelines são o alicerce da trilha de AI/ML Engineering. Siga
+        para lá quando servir modelos passar a ser parte do seu trabalho.
+      en: >-
+        Streaming, MLOps and feature pipelines are the bedrock of the AI/ML Engineering track.
+        Move there once serving models becomes part of your job.

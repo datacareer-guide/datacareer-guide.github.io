@@ -1,0 +1,18 @@
+---
+/** The quiz of a lesson, as its own step: only the quiz, nothing else. */
+import type { GetStaticPaths } from 'astro';
+
+import { listLessons } from '@/lib/content-loader';
+import LessonView from "@/views/LessonView.astro";
+
+export const getStaticPaths = (async () => {
+  const lessons = await listLessons("en");
+  return lessons
+    .filter((lesson) => (lesson.entry.data.quiz?.questions.length ?? 0) > 0)
+    .map((lesson) => ({ params: { lesson: lesson.slug } }));
+}) satisfies GetStaticPaths;
+
+const slug = Astro.params.lesson ?? '';
+---
+
+<LessonView locale="en" slug={slug} step="quiz" />

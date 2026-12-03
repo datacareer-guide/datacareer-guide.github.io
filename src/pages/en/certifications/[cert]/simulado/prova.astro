@@ -1,0 +1,17 @@
+---
+/**
+ * The run itself: no site chrome, no cards, no nav. During a simulado only the
+ * simulado matters; the way out is one link at the top.
+ */
+import { loadSiteData } from '@/lib/content-loader';
+import SimuladoRunView from '@/views/SimuladoRunView.astro';
+
+export async function getStaticPaths() {
+  const data = await loadSiteData();
+  return [...data.certRecords.keys()].map((cert) => ({ params: { cert } }));
+}
+
+const { cert } = Astro.params;
+---
+
+<SimuladoRunView locale="en" certId={cert ?? ''} />

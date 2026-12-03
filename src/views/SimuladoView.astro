@@ -1,0 +1,208 @@
+---
+/**
+ * One simulado. It is the course's closing assessment, not a lesson quiz: it
+ * samples from a bank organised by exam domain, may carry a time limit, and is
+ * judged against the vendor's published cut score.
+ */
+import ComingSoon from '@/components/ds/ComingSoon.svelte';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getExamByCert, loadSiteData } from '@/lib/content-loader';
+import { certHref } from '@/lib/graph';
+import { documentTitle, getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+  certId: string;
+}
+
+const { locale, certId } = Astro.props;
+const isEn = locale === 'en';
+
+const data = await loadSiteData();
+const record = data.certRecords.get(certId);
+
+if (record === undefined) {
+  throw new Error(`SimuladoView: unknown certification "${certId}". Check getStaticPaths.`);
+}
+
+const { cert } = record;
+const exam = await getExamByCert(certId);
+const questions = (exam?.data.domains ?? []).flatMap((domain) => domain.questions ?? []);
+const hasBank = questions.length > 0;
+const runHref = isEn
+  ? `/en/certifications/${certId}/simulado/prova`
+  : `/certifications/${certId}/simulado/prova`;
+
+const copy = isEn
+  ? {
+      home: 'Home',
+      certifications: 'Certifications',
+      title: 'Mock exam',
+      intro:
+        'A sample of the exam domains, judged against the score the vendor publishes. The real exam belongs to the vendor.',
+      questions: 'Questions',
+      domains: 'Domains',
+      time: 'Time',
+      pass: 'Pass score',
+      noTime: 'Untimed',
+      noPass: 'Not published',
+      minutes: 'min',
+      start: 'Start the mock exam',
+      empty: 'Question bank',
+      emptyNote: 'The bank is written from the official domains; until it exists there is nothing to sit.',
+      back: 'Back to the certification',
+    }
+  : {
+      home: 'Início',
+      certifications: 'Certificações',
+      title: 'Simulado',
+      intro:
+        'Uma amostra dos domínios da prova, julgada pela nota de corte que o fornecedor publica. A prova real é do fornecedor.',
+      questions: 'Questões',
+      domains: 'Domínios',
+      time: 'Tempo',
+      pass: 'Nota de corte',
+      noTime: 'Sem limite',
+      noPass: 'Não publicada',
+      minutes: 'min',
+      start: 'Começar o simulado',
+      empty: 'Banco de questões',
+      emptyNote: 'O banco é escrito a partir dos domínios oficiais; enquanto não existir, não há o que responder.',
+      back: 'Voltar para a certificação',
+    };
+
+const facts = [
+  { label: copy.questions, value: String(questions.length) },
+  { label: copy.domains, value: String(exam?.data.domains.length ?? cert.domains?.length ?? 0) },
+  {
+    label: copy.time,
+    value: exam?.data.timeLimitMinutes ? `${exam.data.timeLimitMinutes} ${copy.minutes}` : copy.noTime,
+  },
+  {
+    label: copy.pass,
+    value: exam?.data.passScore ? String(exam.data.passScore) : copy.noPass,
+  },
+];
+
+const url = isEn ? `/en/certifications/${certId}/simulado` : `/certifications/${certId}/simulado`;
+---
+
+<BaseLayout title={documentTitle(`${copy.title}: ${pickLocalized(cert.title, locale)}`, locale)} description={copy.intro} locale={locale} currentPath={url}>
+  <div class="wrap">
+    <nav class="crumbs t-small" aria-label={copy.certifications}>
+      <a href={getLocalizedPath('/', locale)}>{copy.home}</a>
+      <span aria-hidden="true">/</span>
+      <a href={certHref(locale, certId)}>{pickLocalized(cert.title, locale)}</a>
+    </nav>
+
+    <header class="head">
+      <p class="t-small eyebrow">{cert.code} · {copy.title}</p>
+      <h1 class="t-display">{pickLocalized(cert.title, locale)}</h1>
+      <p class="t-lead intro">{copy.intro}</p>
+
+      <dl class="facts">
+        {
+          facts.map((fact) => (
+            <div>
+              <dt>{fact.label}</dt>
+              <dd class="tabular-nums">{fact.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </header>
+
+    {
+      hasBank ? (
+        <p class="start">
+          <a class="start-link" href={runHref}>{copy.start}</a>
+        </p>
+      ) : (
+        <section class="empty" aria-labelledby="dcg-simulado-empty">
+          <h2 id="dcg-simulado-empty" class="t-head">{copy.empty}</h2>
+          <ComingSoon label={copy.empty} note={copy.emptyNote} tone="accent" />
+        </section>
+      )
+    }
+
+    <p class="back t-small">
+      <a class="link-prose" href={certHref(locale, certId)}>{copy.back}</a>
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .crumbs {
+    display: flex;
+    gap: 0.5rem;
+    padding-block: clamp(0.75rem, 2vw, 1.25rem) 0;
+    color: var(--ink-muted);
+  }
+
+  .crumbs a:hover {
+    color: var(--accent);
+  }
+
+  .head {
+    padding-block: clamp(1rem, 2.5vw, 2rem) 0;
+    max-inline-size: 48rem;
+  }
+
+  .eyebrow {
+    margin: 0;
+    color: var(--ink-muted);
+  }
+
+  .intro {
+    margin-block-start: 0.75rem;
+    color: var(--ink-secondary);
+    max-inline-size: 44ch;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, max-content));
+    gap: 0.75rem 2.5rem;
+    margin: 1.5rem 0 0;
+  }
+
+  .facts dt {
+    font-size: var(--step-small);
+    color: var(--ink-muted);
+  }
+
+  .facts dd {
+    margin: 0;
+    font-size: var(--step-small);
+  }
+
+  .start {
+    margin-block-start: var(--block-gap);
+  }
+
+  .start-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 1.25rem;
+    background-color: var(--accent);
+    color: var(--accent-fg);
+    font-weight: 500;
+  }
+
+  .start-link:hover {
+    opacity: 0.9;
+  }
+
+  .empty {
+    margin-block-start: var(--section-gap);
+  }
+
+  .empty :global(.coming) {
+    margin-block-start: 0.75rem;
+  }
+
+  .back {
+    margin-block-start: var(--section-gap);
+  }
+</style>

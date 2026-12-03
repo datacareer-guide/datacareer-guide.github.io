@@ -1,0 +1,54 @@
+---
+/**
+ * Static 404. One page serves both locales, so the heading and the way back are
+ * stated once, in both languages, instead of making the reader choose before
+ * they can leave.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="404 · Linhagem, carreira em dados"
+  description="Página não encontrada. Page not found. Volte ao início do Linhagem."
+  locale="pt"
+  currentPath="/"
+  pagefindBody={false}
+>
+  <div class="wrap notfound">
+    <h1 class="t-display">Página não encontrada</h1>
+
+    <p class="t-body notfound-text">
+      O endereço que você abriu não existe. O índice de notas é a lista completa do que existe
+      hoje.
+    </p>
+
+    <p class="t-small notfound-text-en">
+      The address you opened does not exist. The note index is the complete list of what is
+      published today.
+    </p>
+
+    <p class="notfound-back">
+      <a class="link-prose" href="/">Voltar ao início</a>
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .notfound {
+    padding-block: clamp(3rem, 10vw, 8rem);
+  }
+
+  .notfound-text {
+    margin-block-start: var(--block-gap);
+    color: var(--ink-secondary);
+  }
+
+  .notfound-text-en {
+    margin-block-start: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .notfound-back {
+    margin-block-start: var(--block-gap);
+  }
+</style>

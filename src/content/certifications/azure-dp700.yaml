@@ -1,0 +1,102 @@
+id: azure-dp700
+provider: azure
+code: DP-700
+title:
+  pt: 'Microsoft Certified: Fabric Data Engineer Associate'
+  en: 'Microsoft Certified: Fabric Data Engineer Associate'
+summary:
+  pt: >-
+    A prova cobre a solução analítica no Microsoft Fabric: implementar e operar, ingerir e
+    transformar com SQL, PySpark e KQL, e monitorar o desempenho.
+  en: >-
+    The exam covers the analytics solution in Microsoft Fabric: implement and operate it, ingest and
+    transform with SQL, PySpark and KQL, and monitor performance.
+officialGuideUrl: https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-700
+certificationUrl: https://learn.microsoft.com/en-us/credentials/certifications/fabric-data-engineer-associate/
+registrationUrl: https://learn.microsoft.com/en-us/credentials/certifications/register-schedule-exam
+sampleQuestionsUrl: https://aka.ms/DP700-LearnPA
+status: active
+exam:
+  length: 100 min
+  price: varies by country
+  format: proctored, interactive components possible
+  validity: 1 year, renewable
+  languages: English, with localised versions
+domains:
+  # Three domains, each 30-35%: the weights overlap by design, so they are copied
+  # as published. Sub-areas transcribed from the official study guide, fetched
+  # 2026-12-02: learn.microsoft.com/.../resources/study-guides/dp-700
+  - id: dp700-solution
+    weight: 30-35%
+    title:
+      pt: Implementar e gerenciar uma solução analítica
+      en: Implement and manage an analytics solution
+    objectives:
+      - pt: Configurar ajustes de workspace do Fabric, Spark, domínio, OneLake e fluxo de dados.
+        en: Configure Microsoft Fabric, Spark, domain, OneLake and data workflow workspace settings.
+      - pt: Implementar gestão de ciclo de vida no Fabric.
+        en: Implement lifecycle management in Fabric.
+      - pt: Configurar controle de versão.
+        en: Configure version control.
+      - pt: Implementar projetos de banco de dados.
+        en: Implement database projects.
+      - pt: Criar e configurar deployment pipelines.
+        en: Create and configure deployment pipelines.
+      - pt: Configurar segurança e governança, do nível de workspace ao de arquivo.
+        en: Configure security and governance, from workspace-level to file-level access.
+      - pt: Orquestrar processos com pipelines e notebooks, incluindo gatilhos.
+        en: Orchestrate processes with pipelines and notebooks, including triggers.
+    notes: []
+    officialDocs:
+      - title: Data engineering in Microsoft Fabric
+        url: https://learn.microsoft.com/en-us/fabric/data-engineering/
+      - title: Security in Microsoft Fabric
+        url: https://learn.microsoft.com/en-us/fabric/security/
+
+  - id: dp700-ingest
+    weight: 30-35%
+    title:
+      pt: Ingerir e transformar dados
+      en: Ingest and transform data
+    objectives:
+      - pt: Desenhar e implementar padrões de carga, completos e incrementais.
+        en: Design and implement loading patterns, full and incremental.
+      - pt: Preparar dados para um modelo dimensional.
+        en: Prepare data for loading into a dimensional model.
+      - pt: Ingerir dados em lote escolhendo entre dataflows, notebooks e T-SQL.
+        en: Ingest batch data, choosing between dataflows, notebooks and T-SQL.
+      - pt: Transformar com PySpark, SQL e KQL, incluindo agregação e desnormalização.
+        en: Transform with PySpark, SQL and KQL, including aggregation and denormalization.
+      - pt: Tratar duplicados, ausentes e dados que chegam atrasados.
+        en: Handle duplicate, missing and late-arriving data.
+      - pt: Ingerir e processar streaming com eventstreams, Spark e KQL.
+        en: Ingest and process streaming with eventstreams, Spark and KQL.
+    notes: []
+    officialDocs:
+      - title: Data Factory in Microsoft Fabric
+        url: https://learn.microsoft.com/en-us/fabric/data-factory/
+      - title: OneLake documentation
+        url: https://learn.microsoft.com/en-us/fabric/onelake/
+      - title: Data warehouse in Microsoft Fabric
+        url: https://learn.microsoft.com/en-us/fabric/data-warehouse/
+
+  - id: dp700-monitor
+    weight: 30-35%
+    title:
+      pt: Monitorar e otimizar uma solução analítica
+      en: Monitor and optimize an analytics solution
+    objectives:
+      - pt: Monitorar itens do Fabric, ingestão, transformação e refresh do modelo semântico.
+        en: Monitor Fabric items, ingestion, transformation and semantic model refresh.
+      - pt: Configurar alertas.
+        en: Configure alerts.
+      - pt: Identificar e resolver erros de pipeline, dataflow, notebook, eventhouse, eventstream e T-SQL.
+        en: Identify and resolve pipeline, dataflow, notebook, eventhouse, eventstream and T-SQL errors.
+      - pt: Otimizar tabela de lakehouse, pipeline, data warehouse, eventstreams, Spark e consulta.
+        en: Optimize a lakehouse table, pipeline, data warehouse, eventstreams, Spark and query performance.
+    notes: []
+    officialDocs:
+      - title: Data engineering in Microsoft Fabric
+        url: https://learn.microsoft.com/en-us/fabric/data-engineering/
+      - title: Data warehouse in Microsoft Fabric
+        url: https://learn.microsoft.com/en-us/fabric/data-warehouse/

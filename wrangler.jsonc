@@ -1,0 +1,44 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "linhagem",
+  "compatibility_date": "2026-11-30",
+  "compatibility_flags": ["nodejs_compat"],
+  // The domain is a route on the Worker; Cloudflare issues the certificate.
+  "routes": [
+    {
+      "pattern": "linhagem.dev.br",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // The dynamic routes must reach the Worker before the asset handler
+    // decides there is no file and serves 404.html.
+    "run_worker_first": ["/api/*", "/conta", "/en/account"]
+  },
+  // Public values only. The client secret is a Worker secret, never here.
+  "vars": {
+    "GITHUB_CLIENT_ID": "Ov23liUmUbijiTXUSA9e"
+  },
+  "observability": {
+    "enabled": true
+  },
+  // The waitlist is the first table; progress follows when login exists.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "linhagem",
+      "database_id": "b13860ce-ae2f-43c3-9d04-a7922fed39ec",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Sessions: a signed cookie in KV. Needed from the login feature onwards.
+  "kv_namespaces": [
+    {
+      "binding": "SESSION",
+      "id": "1842f0eaced74cbfbd6d9ddfaa2c14f0"
+    }
+  ]
+}

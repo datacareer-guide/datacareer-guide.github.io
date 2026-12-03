@@ -1,0 +1,405 @@
+@import 'tailwindcss';
+
+@import '@fontsource/jost/400.css';
+@import '@fontsource/jost/500.css';
+@import '@fontsource/jost/600.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/newsreader/400.css';
+@import '@fontsource/newsreader/400-italic.css';
+@import '@fontsource/newsreader/600.css';
+
+@import './themes.css';
+
+/* Touch devices get the larger 44px hit target; fine pointers get 40px. */
+@custom-variant coarse (@media (pointer: coarse));
+
+/*
+ * Expose the semantic tokens of themes.css as Tailwind v4 utilities.
+ * `inline` keeps the generated utility as `var(--bg)` (not a resolved literal),
+ * so a token change repaints without regenerating any class.
+ */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-strong: var(--surface-strong);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-border: var(--accent-border);
+  --color-accent-fg: var(--accent-fg);
+
+  --color-done: var(--status-done);
+  --color-done-soft: var(--status-done-soft);
+  --color-done-border: var(--status-done-border);
+
+  --color-progress: var(--status-progress);
+  --color-progress-soft: var(--status-progress-soft);
+  --color-progress-border: var(--status-progress-border);
+
+  --color-branch: var(--branch);
+  --color-branch-soft: var(--branch-soft);
+  --color-branch-border: var(--branch-border);
+
+  --color-cert: var(--cert);
+  --color-cert-soft: var(--cert-soft);
+  --color-cert-border: var(--cert-border);
+
+  --color-code-bg: var(--code-bg);
+  --color-code-fg: var(--code-fg);
+
+  /* Two faces, decided once: serif for display and figures, Jost for the rest. */
+  --font-sans: 'Jost', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Square corners; the plate and the stop are the only round things. */
+  --radius-chip: 0.0625rem;
+  --radius-control: 0.0625rem;
+  --radius-card: 0.125rem;
+  --radius-panel: 0.125rem;
+}
+
+/* --------------------------------------------------------------- tokens */
+:root {
+  /* five size steps, no more: display, head, lead, body, small */
+  --step-display: clamp(2.75rem, 6.4vw, 4.75rem);
+  --step-head: clamp(1.75rem, 3.4vw, 2.5rem);
+  --step-lead: clamp(1.125rem, 2.2vw, 1.3125rem);
+  --step-body: 1rem;
+  --step-small: 0.8125rem;
+
+  --leading-display: 0.98;
+  --leading-head: 1.1;
+  --leading-body: 1.55;
+
+  /* one pair of outer margins, one rhythm */
+  --margin: clamp(1rem, 5vw, 4rem);
+  --measure: 62ch;
+  --section-gap: clamp(2.5rem, 7vw, 6rem);
+  --block-gap: clamp(1.75rem, 3vw, 3.5rem);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  html,
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+  }
+
+  body {
+    font-family: var(--font-sans), sans-serif;
+    font-size: var(--step-body);
+    line-height: var(--leading-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--accent-fg);
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono), monospace;
+    font-variant-ligatures: none;
+  }
+
+  /* Feedback only: no entrance animation on a static document. */
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  [role='tab'],
+  [role='button'] {
+    transition-property: color, background-color, border-color, opacity;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+  }
+}
+
+/* ----------------------------------------------------------- components */
+@layer components {
+  .wrap {
+    margin-inline: auto;
+    max-width: 78rem;
+    padding-inline: var(--margin);
+  }
+
+  /* Type scale */
+  .t-display {
+    font-family: var(--font-serif), serif;
+    font-size: var(--step-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: var(--leading-display);
+  }
+
+  .t-head {
+    font-family: var(--font-serif), serif;
+    font-size: var(--step-head);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: var(--leading-head);
+  }
+
+  .t-lead {
+    font-size: var(--step-lead);
+    line-height: 1.45;
+  }
+
+  .t-body {
+    font-size: var(--step-body);
+    line-height: var(--leading-body);
+    max-width: var(--measure);
+  }
+
+  .t-small {
+    font-size: var(--step-small);
+    line-height: 1.4;
+  }
+
+  .t-caption {
+    font-family: var(--font-serif), serif;
+    font-style: italic;
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+  }
+
+  /* Primary action: filled accent, square, one per screen. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: 2.75rem;
+    padding-inline: 1.25rem;
+    border-radius: var(--radius-control);
+    background-color: var(--accent);
+    color: var(--accent-fg);
+    font-size: var(--step-body);
+    font-weight: 500;
+    transition: background-color 150ms ease-out;
+  }
+
+  .btn:hover {
+    background-color: color-mix(in oklab, var(--accent) 88%, black);
+  }
+
+  /* Link inside prose: ink with an accent underline below the baseline. */
+  .link-prose {
+    color: var(--ink);
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 1px;
+  }
+
+  .link-prose:hover {
+    color: var(--accent);
+  }
+
+  /* Long-form pages (privacy, contributing): one measure, one rhythm. */
+  .longform {
+    margin-block-start: var(--section-gap);
+    max-inline-size: var(--measure);
+  }
+
+  .longform section + section {
+    margin-block-start: var(--section-gap);
+  }
+
+  .longform p {
+    margin-block-start: 0.9rem;
+  }
+
+  .longform h2 + p {
+    margin-block-start: 0.6rem;
+  }
+
+  .longform strong {
+    font-weight: 600;
+  }
+
+  .longform .manage-action {
+    margin-block-start: clamp(1.25rem, 3vw, 1.75rem);
+  }
+
+  /* ------------------------------------------------------------- prose */
+  .note-prose {
+    color: var(--ink);
+    font-size: var(--step-body);
+    line-height: 1.65;
+  }
+
+  .note-prose > * + * {
+    margin-block-start: 1rem;
+  }
+
+  .note-prose p,
+  .note-prose ul,
+  .note-prose ol,
+  .note-prose blockquote,
+  .note-prose figure,
+  .note-prose table {
+    max-width: var(--measure);
+  }
+
+  .note-prose h2,
+  .note-prose h3,
+  .note-prose h4 {
+    font-family: var(--font-serif), serif;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    scroll-margin-block-start: 5rem;
+  }
+
+  .note-prose h2 {
+    margin-block-start: 2.75rem;
+    font-size: clamp(1.5rem, 2.4vw, 1.875rem);
+  }
+
+  .note-prose h3 {
+    margin-block-start: 2rem;
+    font-size: 1.375rem;
+  }
+
+  .note-prose h4 {
+    margin-block-start: 1.5rem;
+    font-size: 1.125rem;
+  }
+
+  .note-prose a {
+    color: var(--ink);
+    border-bottom: 2px solid var(--accent);
+  }
+
+  .note-prose a:hover {
+    color: var(--accent);
+  }
+
+  .note-prose ul,
+  .note-prose ol {
+    padding-inline-start: 1.4rem;
+  }
+
+  .note-prose ul {
+    list-style: disc;
+  }
+
+  .note-prose ol {
+    list-style: decimal;
+  }
+
+  .note-prose li + li {
+    margin-block-start: 0.4rem;
+  }
+
+  .note-prose li::marker {
+    color: var(--accent);
+  }
+
+  .note-prose blockquote {
+    background-color: var(--surface);
+    padding: 1.25rem 1.5rem;
+    color: var(--ink);
+  }
+
+  .note-prose hr {
+    border: 0;
+    height: 3rem;
+  }
+
+  .note-prose table {
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    width: 100%;
+  }
+
+  .note-prose thead th {
+    font-family: var(--font-serif), serif;
+    font-weight: 600;
+    padding: 0.5rem 0.75rem;
+    text-align: start;
+  }
+
+  .note-prose tbody td {
+    padding: 0.5rem 0.75rem;
+    vertical-align: top;
+  }
+
+  .note-prose code:not(pre code) {
+    background-color: var(--surface-muted);
+    color: var(--ink);
+    font-size: 0.9em;
+    padding: 0.1em 0.34em;
+  }
+
+  .note-prose pre {
+    background-color: var(--code-bg);
+    color: var(--code-fg);
+    font-size: 0.875rem;
+    line-height: 1.65;
+    overflow-x: auto;
+    padding: 1.25rem 1.5rem;
+  }
+
+  .note-prose pre code {
+    background: none;
+    color: inherit;
+    font-size: inherit;
+    padding: 0;
+  }
+
+  /* Wikilink: an underlined name, the same as any other link in prose. */
+  .wikilink {
+    color: var(--ink);
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 1px;
+  }
+
+  .wikilink--unresolved {
+    color: var(--ink-muted);
+    border-bottom: 1px dotted var(--ink-muted);
+  }
+}
+
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+  }
+}
+
+@media print {
+  :root {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --ink: #000000;
+    --ink-secondary: #1f1f1f;
+    --ink-muted: #3d3d3d;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}

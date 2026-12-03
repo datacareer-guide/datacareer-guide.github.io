@@ -1,0 +1,118 @@
+id: aws-dea
+provider: aws
+code: DEA-C01
+title:
+  pt: AWS Certified Data Engineer — Associate
+  en: AWS Certified Data Engineer — Associate
+summary:
+  pt: >-
+    A prova cobra implementação em serviços AWS: ingerir e transformar dados, escolher o
+    armazenamento, operar e monitorar pipelines e aplicar autenticação, autorização e governança.
+  en: >-
+    The exam tests implementation on AWS services: ingest and transform data, choose the store,
+    operate and monitor pipelines, and apply authentication, authorization and governance.
+officialGuideUrl: https://d1.awsstatic.com/training-and-certification/docs-data-engineer-associate/AWS-Certified-Data-Engineer-Associate_Exam-Guide.pdf
+certificationUrl: https://aws.amazon.com/certification/certified-data-engineer-associate/
+registrationUrl: https://www.aws.training/certification
+sampleQuestionsUrl: https://skillbuilder.aws/category/exam-prep/data-engineer-associate-DEA-C01
+status: active
+exam:
+  length: 130 min
+  price: USD 150
+  format: 65 questions, multiple choice and multiple response
+  validity: 3 years
+  languages: English, Japanese, Korean, Simplified Chinese
+domains:
+  # Domains, weights and task statements transcribed from the official exam guide
+  # (19 pages, fetched 2026-12-02): AWS-Certified-Data-Engineer-Associate_Exam-Guide.pdf
+  - id: dea-ingestion
+    weight: '34%'
+    title:
+      pt: Ingestão e transformação de dados
+      en: Data Ingestion and Transformation
+    objectives:
+      - pt: Executar a ingestão de dados.
+        en: Perform data ingestion.
+      - pt: Transformar e processar dados.
+        en: Transform and process data.
+      - pt: Orquestrar pipelines de dados.
+        en: Orchestrate data pipelines.
+      - pt: Aplicar conceitos de programação.
+        en: Apply programming concepts.
+    notes: []
+    officialDocs:
+      - title: AWS Glue documentation
+        url: https://docs.aws.amazon.com/glue/
+      - title: Amazon EMR documentation
+        url: https://docs.aws.amazon.com/emr/
+      - title: Amazon MWAA documentation
+        url: https://docs.aws.amazon.com/mwaa/
+
+  - id: dea-store
+    weight: '26%'
+    title:
+      pt: Gestão do armazenamento de dados
+      en: Data Store Management
+    objectives:
+      - pt: Escolher um armazenamento de dados.
+        en: Choose a data store.
+      - pt: Entender sistemas de catálogo de dados.
+        en: Understand data cataloging systems.
+      - pt: Gerenciar o ciclo de vida dos dados.
+        en: Manage the lifecycle of data.
+      - pt: Desenhar modelos de dados e evolução de schema.
+        en: Design data models and schema evolution.
+    notes: []
+    officialDocs:
+      - title: Amazon S3 documentation
+        url: https://docs.aws.amazon.com/s3/
+      - title: Amazon Redshift documentation
+        url: https://docs.aws.amazon.com/redshift/
+      - title: AWS Glue Data Catalog
+        url: https://docs.aws.amazon.com/glue/
+
+  - id: dea-operations
+    weight: '22%'
+    title:
+      pt: Operações e suporte de dados
+      en: Data Operations and Support
+    objectives:
+      - pt: Automatizar o processamento com serviços AWS.
+        en: Automate data processing by using AWS services.
+      - pt: Analisar dados com serviços AWS.
+        en: Analyze data by using AWS services.
+      - pt: Manter e monitorar pipelines.
+        en: Maintain and monitor data pipelines.
+      - pt: Verificar a qualidade dos dados.
+        en: Check data quality.
+    notes: []
+    officialDocs:
+      - title: Amazon CloudWatch documentation
+        url: https://docs.aws.amazon.com/cloudwatch/
+      - title: AWS Step Functions documentation
+        url: https://docs.aws.amazon.com/step-functions/
+
+  - id: dea-security
+    weight: '18%'
+    title:
+      pt: Segurança e governança de dados
+      en: Data Security and Governance
+    objectives:
+      - pt: Aplicar mecanismos de autenticação.
+        en: Apply authentication mechanisms.
+      - pt: Aplicar mecanismos de autorização.
+        en: Apply authorization mechanisms.
+      - pt: Aplicar criptografia e mascaramento de dados.
+        en: Apply data encryption and masking.
+      - pt: Preparar logs para auditoria.
+        en: Prepare logs for audit.
+      - pt: Entender privacidade e governança de dados.
+        en: Understand data privacy and governance.
+    notes: []
+    officialDocs:
+      - title: AWS Identity and Access Management documentation
+        url: https://docs.aws.amazon.com/iam/
+      - title: AWS Key Management Service documentation
+        url: https://docs.aws.amazon.com/kms/
+      - title: AWS CloudTrail documentation
+        url: https://docs.aws.amazon.com/cloudtrail/

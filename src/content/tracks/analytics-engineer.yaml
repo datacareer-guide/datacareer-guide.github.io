@@ -1,0 +1,159 @@
+id: analytics-engineer
+order: 2
+title:
+  pt: Analytics Engineering
+  en: Analytics Engineering
+subtitle:
+  pt: Modelagem, dbt e a camada semântica
+  en: Modeling, dbt and the semantic layer
+description:
+  pt: >-
+    A trilha que fica entre o pipeline e a decisão. Fundamentos compartilhados com Engenharia de
+    Dados, uma camada de modelagem obrigatória e depois dois ramos explícitos: Core Analytics
+    (dbt e BI) e Digital Analytics (coleta e tracking).
+  en: >-
+    The track that sits between the pipeline and the decision. Foundations shared with Data
+    Engineering, one mandatory modeling layer, then two explicit branches: Core Analytics
+    (dbt and BI) and Digital Analytics (collection and tracking).
+accent: branch
+relatedCerts:
+  - gcp-pde
+tiers:
+  - id: ae-101
+    code: '101'
+    title:
+      pt: Fundamentos Compartilhados
+      en: Shared Foundations
+    modules:
+      - id: ae-101-sql-olap
+        title:
+          pt: SQL e Bancos Analíticos
+          en: SQL and Analytical Databases
+        summary:
+          pt: >-
+            Por que o time de analytics consulta OLAP e não o banco transacional, e o que muda no
+            SQL quando a tabela tem bilhões de linhas e partições.
+          en: >-
+            Why the analytics team queries OLAP instead of the transactional database, and what
+            changes in SQL when the table has billions of rows and partitions.
+        notes:
+          - databases-oltp-olap
+      - id: ae-101-elt
+        title:
+          pt: ELT na Prática
+          en: ELT in Practice
+        summary:
+          pt: >-
+            Extract e Load primeiro, transformar depois, dentro do warehouse. Por que o ELT venceu
+            o ETL analítico e o que ele exige em troca — storage barato e disciplina de modelagem.
+          en: >-
+            Extract and Load first, transform later, inside the warehouse. Why ELT won for
+            analytics and what it demands in return — cheap storage and modeling discipline.
+        notes:
+          - etl-vs-elt
+        requires:
+          - ae-101-sql-olap
+  - id: ae-201
+    code: '201'
+    title:
+      pt: Modelagem Compartilhada
+      en: Shared Modeling
+    modules:
+      - id: ae-201-modeling
+        title:
+          pt: Modelagem Dimensional e Cargas Incrementais
+          en: Dimensional Modeling and Incremental Loads
+        summary:
+          pt: >-
+            Fatos e dimensões, grão declarado, SCD tipo 2 e cargas incrementais por watermark.
+            O módulo que separa um dashboard confiável de uma planilha colorida.
+          en: >-
+            Facts and dimensions, declared grain, SCD type 2 and watermark-based incremental loads.
+            The module that separates a trustworthy dashboard from a colorful spreadsheet.
+        notes:
+          - dimensional-modeling
+          - scd-type-2
+          - incremental-load
+        requires:
+          - ae-101-elt
+        project:
+          title:
+            pt: Camada marts testada
+            en: A tested marts layer
+          summary:
+            pt: >-
+              Construa fct_orders e dim_customers com dbt, adicione testes de unicidade,
+              não-nulidade e relacionamento, e prove que o incremental não duplica linhas em duas
+              execuções.
+            en: >-
+              Build fct_orders and dim_customers with dbt, add unique, not-null and relationship
+              tests, then prove the incremental model does not duplicate rows across two runs.
+  - id: ae-branch
+    code: branch
+    title:
+      pt: Ramos de Carreira
+      en: Career Branches
+    modules:
+      - id: ae-branch-core
+        title:
+          pt: Core Analytics
+          en: Core Analytics
+        summary:
+          pt: >-
+            dbt, testes, documentação e BI: o caminho clássico de quem entrega modelo confiável
+            para o negócio consultar sozinho.
+          en: >-
+            dbt, tests, documentation and BI: the classic path for people who ship trustworthy
+            models so the business can self-serve.
+        branchTag:
+          pt: 'Ramo: Core Analytics (dbt & BI)'
+          en: 'Branch: Core Analytics (dbt & BI)'
+        notes:
+          - dimensional-modeling
+          - incremental-load
+        requires:
+          - ae-201-modeling
+      - id: ae-branch-digital
+        title:
+          pt: Digital Analytics e Coleta
+          en: Digital Analytics and Tracking
+        summary:
+          pt: >-
+            dataLayer, Consent Mode, taxonomia de eventos e governança de schema: coletar o evento
+            certo, com consentimento, antes de discutir dashboard.
+          en: >-
+            dataLayer, Consent Mode, event taxonomy and schema governance: collect the right event,
+            with consent, before arguing about dashboards.
+        branchTag:
+          pt: 'Ramo: Digital Analytics & Coleta'
+          en: 'Branch: Digital Analytics & Tracking'
+        notes:
+          - digital-analytics-data-layer
+          - etl-vs-elt
+        requires:
+          - ae-101-elt
+branches:
+  - fromTier: ae-201
+    toTrack: data-engineer
+    label:
+      pt: Engenharia de Dados
+      en: Data Engineering
+    description:
+      pt: >-
+        Precisa de ingestão própria, streaming ou orquestração? A trilha de Engenharia de Dados
+        continua a partir da modelagem que você já domina.
+      en: >-
+        Need your own ingestion, streaming or orchestration? The Data Engineering track continues
+        from the modeling you already know.
+  - fromTier: ae-branch
+    toTrack: ai-ml-engineer
+    label:
+      pt: AI / ML Engineer
+      en: AI / ML Engineer
+    description:
+      pt: >-
+        Se o próximo passo é servir modelos em cima dos seus marts, a trilha de AI/ML Engineering
+        assume a camada de features como ponto de partida.
+      en: >-
+        If the next step is serving models on top of your marts, the AI/ML Engineering track takes
+        the feature layer as its starting point.

@@ -1,0 +1,118 @@
+/*
+ * Semantic design tokens — linhagem.dev.br
+ *
+ * Direction B · Manual (see DESIGN.md): paper ground, ink black, one ink-red
+ * accent. Two palettes of the SAME token names: a light `:root` (the paper
+ * manual) and a dark `[data-theme='dark']` over the ink ground. No component
+ * knows a theme exists — it only reads the tokens.
+ *
+ * Contrast (WCAG 2.2 AA) is measured against each ground; the dark numbers
+ * are in the `[data-theme='dark']` block below and re-proven by the build.
+ *
+ * Contrast (light, measured against --bg #f6f1e7):
+ *   --ink                16.4:1
+ *   --ink-secondary       8.1:1
+ *   --ink-muted           5.4:1 on --bg, 4.9:1 on --surface, 4.9:1 on --surface-muted
+ *   --accent              6.4:1   (and --accent-fg on --accent: 6.4:1)
+ */
+
+:root {
+  color-scheme: light;
+
+  /* surfaces */
+  --bg: #f6f1e7;
+  --surface: #efe7d8;
+  --surface-muted: #e8dcc9;
+  --surface-strong: #ded0b8;
+
+  /* diagram strokes and captions only, never a divider between text blocks */
+  --border: #cfc0a8;
+  --border-strong: #7a6c5c;
+
+  /* ink */
+  --ink: #17130f;
+  --ink-secondary: #4b4238;
+  --ink-muted: #685a4b;
+
+  /* the one accent */
+  --accent: #a51c30;
+  --accent-soft: #f3e2e2;
+  --accent-border: #a51c30;
+  --accent-fg: #f6f1e7;
+
+  /* state, used only inside the study surfaces */
+  --status-done: #1d6b4a;
+  --status-done-soft: #e4efe6;
+  --status-done-border: #1d6b4a;
+
+  --status-progress: #8a5000;
+  --status-progress-soft: #f4e8d2;
+  --status-progress-border: #8a5000;
+
+  --branch: #6b4a2f;
+  --branch-soft: #efe4d5;
+  --branch-border: #6b4a2f;
+
+  --cert: #2c4a6b;
+  --cert-soft: #e2e8ef;
+  --cert-border: #2c4a6b;
+
+  --code-bg: #17130f;
+  --code-fg: #efe7d8;
+}
+
+/*
+ * Dark — the same tokens over the ink ground (#17150f, DESIGN.md §0.2). The
+ * surfaces step *lighter* than the ground to separate by tone; the ink steps
+ * are the bone ramp. No pure black, no pure white.
+ *
+ * The accent stays in the wine family (the brand owns it) but lifts from
+ * #c8465a — the reversed wine DESIGN.md names for the mark on ink, which lands
+ * at 3.89:1 — to #d4556a, the lightest wine that clears 4.5:1 on the ground
+ * (4.61:1). `--accent-fg` is the ground, so a filled action is ground-coloured
+ * in both palettes.
+ */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* surfaces */
+  --bg: #17150f;
+  --surface: #201c14;
+  --surface-muted: #29231a;
+  --surface-strong: #352d21;
+
+  /* diagram strokes and captions only, never a divider between text blocks */
+  --border: #7a6a52;
+  --border-strong: #a0937c;
+
+  /* ink */
+  --ink: #ece8de;
+  --ink-secondary: #c2b8a8;
+  --ink-muted: #96897a;
+
+  /* the one accent */
+  --accent: #d4556a;
+  --accent-soft: #3a2026;
+  --accent-border: #d4556a;
+  --accent-fg: #17150f;
+
+  /* state, used only inside the study surfaces */
+  --status-done: #4ca878;
+  --status-done-soft: #1e3228;
+  --status-done-border: #4ca878;
+
+  --status-progress: #d9a04a;
+  --status-progress-soft: #382a1c;
+  --status-progress-border: #d9a04a;
+
+  --branch: #c09570;
+  --branch-soft: #332a20;
+  --branch-border: #c09570;
+
+  --cert: #7fa6cc;
+  --cert-soft: #202c38;
+  --cert-border: #7fa6cc;
+
+  --code-bg: #12100b;
+  --code-fg: #ece8de;
+}

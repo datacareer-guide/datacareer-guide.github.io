@@ -1,0 +1,46 @@
+name: Bug
+description: Algo no site não faz o que deveria.
+title: '[Bug] '
+labels: ['bug']
+body:
+  - type: textarea
+    id: oque
+    attributes:
+      label: O que aconteceu
+      description: O comportamento observado, com a página ou o comando.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que deveria acontecer
+    validations:
+      required: true
+  - type: textarea
+    id: reproduzir
+    attributes:
+      label: Como reproduzir
+      description: Passos, URL, navegador. Se for build, o comando e a saída.
+      placeholder: |
+        1. abrir https://linhagem.dev.br/conta
+        2. clicar em Entrar
+        3. volta para a home em vez de ir ao GitHub
+    validations:
+      required: true
+  - type: dropdown
+    id: tema
+    attributes:
+      label: Tema
+      options:
+        - Claro
+        - Escuro
+        - Os dois
+        - Não se aplica
+    validations:
+      required: true
+  - type: input
+    id: ambiente
+    attributes:
+      label: Ambiente
+      description: Navegador e versão, ou "produção" / "local".
+      placeholder: Firefox 133, produção

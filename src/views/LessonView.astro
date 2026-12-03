@@ -1,0 +1,603 @@
+---
+/**
+ * One lesson, in the study layout the product was missing: a left sidebar with
+ * the track tree and per-lesson checkboxes, and the lesson itself as a short,
+ * honest page — goal, metadata, body (still a placeholder), quiz, sources
+ * and next/previous links inside the same module.
+ */
+import { render } from 'astro:content';
+
+import LessonSidebar from '@/components/islands/LessonSidebar.svelte';
+import CourseEnd from '@/components/course/CourseEnd.svelte';
+import LessonFooter from '@/components/course/LessonFooter.svelte';
+import Quiz from '@/components/quiz/Quiz.svelte';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {
+  getCourse,
+  getLessonBySlug,
+  listLessonsByCourse,
+  loadSiteData,
+} from '@/lib/content-loader';
+import { certHref, courseHref as coursePageHref, trackHref } from '@/lib/graph';
+import { documentTitle, getLocalizedPath, pickLocalized, t, type Locale } from '@/lib/i18n';
+import { REPO_URL } from '@/lib/site';
+import { breadcrumbNode, learningResourceNode, organizationNode, websiteNode } from '@/lib/structured-data';
+
+interface Props {
+  locale: Locale;
+  slug: string;
+  /** Which step of the lesson the shell holds: the teaching text or its quiz. */
+  step?: 'content' | 'quiz';
+}
+
+const { locale, slug, step = 'content' } = Astro.props;
+const isEn = locale === 'en';
+
+const lessonHref = (targetSlug: string): string =>
+  isEn ? `/en/lessons/${targetSlug}` : `/lessons/${targetSlug}`;
+
+const lesson = await getLessonBySlug(slug, locale);
+
+if (lesson === undefined) {
+  throw new Error(`LessonView: unknown lesson "${slug}". Check getStaticPaths.`);
+}
+
+const { entry } = lesson;
+const courseId = entry.data.courseId;
+const { Content } = await render(entry);
+
+const course = await getCourse(courseId, locale);
+if (course === undefined) {
+  throw new Error(`LessonView: lesson "${slug}" points at unknown course "${courseId}".`);
+}
+
+const siteData = await loadSiteData();
+const lessonsByCourse = await listLessonsByCourse(locale);
+const courseLessons = lessonsByCourse.get(courseId) ?? [];
+const lessonIndex = courseLessons.findIndex((candidate) => candidate.slug === slug);
+const previous = lessonIndex > 0 ? courseLessons[lessonIndex - 1] : undefined;
+const next =
+  lessonIndex >= 0 && lessonIndex < courseLessons.length - 1
+    ? courseLessons[lessonIndex + 1]
+    : undefined;
+
+const sidebarLessons = courseLessons.map((item) => ({
+  slug: item.slug,
+  title: item.entry.data.title,
+  href: lessonHref(item.slug),
+  minutes: item.entry.data.minutes,
+  ready: item.entry.data.bodyStatus === 'ready',
+}));
+
+/* A track course also knows its track, its tier and its neighbours. */
+const trackRecord = course.kind === 'track' ? siteData.trackRecords.get(course.trackId) : undefined;
+const trackModules =
+  trackRecord?.track.tiers.flatMap((tier) => tier.modules.map((module) => ({ tier, module }))) ?? [];
+const currentModule = trackModules.find((candidate) => candidate.module.id === courseId);
+
+const coursesWithLessons = trackModules.filter(
+  (candidate) => (lessonsByCourse.get(candidate.module.id) ?? []).length > 0,
+);
+const coursePosition = coursesWithLessons.findIndex(
+  (candidate) => candidate.module.id === courseId,
+);
+const toCourseLink = (candidate: (typeof coursesWithLessons)[number] | undefined) => {
+  if (!candidate) return null;
+  const first = (lessonsByCourse.get(candidate.module.id) ?? [])[0];
+  if (!first) return null;
+  return { title: pickLocalized(candidate.module.title, locale), href: lessonHref(first.slug) };
+};
+const previousCourse =
+  coursePosition > 0 ? toCourseLink(coursesWithLessons[coursePosition - 1]) : null;
+const nextCourse =
+  coursePosition >= 0 && coursePosition < coursesWithLessons.length - 1
+    ? toCourseLink(coursesWithLessons[coursePosition + 1])
+    : null;
+
+const courseHref =
+  course.kind === 'track'
+    ? trackHref(locale, course.trackId)
+    : certHref(locale, course.id);
+
+/* What closes this course: a project for a track course, the exam for a certification. */
+const courseNotes = currentModule ? (currentModule.module.notes ?? []) : [];
+const coveringCerts = [...siteData.certRecords.values()]
+  .filter(({ cert }) =>
+    (cert.domains ?? []).some((domain) =>
+      (domain.notes ?? []).some((noteSlug) => courseNotes.includes(noteSlug)),
+    ),
+  )
+  .map(({ cert }) => ({
+    code: cert.code,
+    title: pickLocalized(cert.title, locale),
+    href: certHref(locale, cert.id),
+  }));
+
+const certification = course.kind === 'certification' ? siteData.certRecords.get(course.id) : undefined;
+const examEnding = certification
+  ? {
+      title: pickLocalized(certification.cert.title, locale),
+      guideLabel: isEn ? 'Official guide' : 'Guia oficial',
+      guideUrl: certification.cert.officialGuideUrl,
+      domains: (certification.cert.domains ?? []).map((domain) => ({
+        title: pickLocalized(domain.title, locale),
+        weight: domain.weight ?? '',
+      })),
+    }
+  : null;
+
+const courseProject = currentModule?.module.project;
+const lastLesson = courseLessons[courseLessons.length - 1];
+const lastLessonHref = lastLesson ? `${lessonHref(lastLesson.slug)}#dcg-course-end` : null;
+
+const courseEndData = {
+  courseTitle: course.title,
+  lessonCount: courseLessons.length,
+  project: courseProject
+    ? {
+        title: pickLocalized(courseProject.title, locale),
+        scenario: pickLocalized(courseProject.summary, locale),
+        deliverable: courseProject.deliverable
+          ? pickLocalized(courseProject.deliverable, locale)
+          : '',
+        criteria: (courseProject.criteria ?? []).map((item) => pickLocalized(item, locale)),
+      }
+    : null,
+  exam: examEnding,
+  certs: coveringCerts,
+  nextCourse,
+  trackHref: courseHref,
+  trackTitle: course.kind === 'track' ? course.trackTitle : course.title,
+};
+
+const trackHrefHere = courseHref;
+
+/** Reference kinds in the page's language; `kind` is schema vocabulary, not UI. */
+const refKindLabel = (kind: string): string =>
+  isEn
+    ? ({ 'official-docs': 'official docs', book: 'book', article: 'article', video: 'video', repo: 'repository' } as Record<string, string>)[kind] ?? kind
+    : ({ 'official-docs': 'documentação oficial', book: 'livro', article: 'artigo', video: 'vídeo', repo: 'repositório' } as Record<string, string>)[kind] ?? kind;
+
+const copy = isEn
+  ? {
+      home: 'Home',
+      tracks: 'Tracks',
+      certifications: 'Certifications',
+      minutes: 'min',
+      sources: 'Sources',
+      quiz: 'Quiz',
+      quizTitle: (lesson: string) => `Quiz: ${lesson}`,
+      noQuiz: 'This lesson has no quiz.',
+      prevNext: 'Lessons in this course',
+      previous: 'Previous',
+      next: 'Next',
+    }
+  : {
+      home: 'Início',
+      tracks: 'Trilhas',
+      certifications: 'Certificações',
+      minutes: 'min',
+      sources: 'Fontes',
+      quiz: 'Quiz',
+      quizTitle: (lesson: string) => `Quiz: ${lesson}`,
+      noQuiz: 'Esta lição não tem quiz.',
+      prevNext: 'Lições deste curso',
+      previous: 'Anterior',
+      next: 'Próxima',
+    };
+
+const footerLinks = [
+  { label: 'MIT License', href: `${REPO_URL}/blob/main/LICENSE`, external: true },
+  { label: t(locale, 'footer.contribute'), href: getLocalizedPath('/contributing', locale) },
+  {
+    label: isEn ? 'Privacy' : 'Privacidade',
+    href: getLocalizedPath('/privacy', locale),
+  },
+];
+
+const quizUrl = isEn ? `/en/lessons/${slug}/quiz` : `/lessons/${slug}/quiz`;
+
+const pageDescription = entry.data.goal;
+
+const lessonUrl = lessonHref(slug);
+const parentLabel = course.kind === 'track' ? course.trackTitle : course.title;
+const jsonLd = [
+  organizationNode(),
+  websiteNode(locale),
+  breadcrumbNode([
+    { name: copy.home, url: getLocalizedPath('/', locale) },
+    course.kind === 'track'
+      ? { name: copy.tracks, url: getLocalizedPath('/tracks', locale) }
+      : { name: copy.certifications, url: getLocalizedPath('/certifications', locale) },
+    { name: parentLabel, url: trackHrefHere },
+    { name: entry.data.title, url: lessonUrl },
+  ]),
+  learningResourceNode({
+    name: entry.data.title,
+    description: entry.data.goal,
+    url: lessonUrl,
+    locale,
+    timeRequired: entry.data.minutes,
+    isPartOf: coursePageHref(locale, courseId),
+  }),
+];
+---
+
+<BaseLayout
+  title={documentTitle(step === 'quiz' ? copy.quizTitle(entry.data.title) : entry.data.title, locale)}
+  description={pageDescription}
+  locale={locale}
+  currentPath={lessonHref(slug)}
+  jsonLd={jsonLd}
+>
+  <div class="wrap lesson-wrap">
+    <nav class="crumbs t-small" aria-label={isEn ? 'Breadcrumb' : 'Trilha de navegação'} data-pagefind-ignore>
+      <ol>
+        <li>
+          <a href={getLocalizedPath('/', locale)}>{copy.home}</a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li>
+          <a href={getLocalizedPath('/tracks', locale)}>{copy.tracks}</a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li>
+          <a href={trackHrefHere}>{(course.kind === 'track' ? course.trackTitle : course.title)}</a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page" class="crumbs-current">{entry.data.title}</li>
+      </ol>
+    </nav>
+
+    <div class="lesson-layout">
+      <aside class="lesson-sidebar" data-pagefind-ignore>
+        <LessonSidebar
+          client:load
+          locale={locale}
+          trackTitle={course.kind === 'track' ? course.trackTitle : course.title}
+          trackHref={trackHrefHere}
+          courseTitle={course.title}
+          courseCode={course.code}
+          lessons={sidebarLessons}
+          currentSlug={slug}
+          previousCourse={previousCourse}
+          nextCourse={nextCourse}
+          courseEndHref={courseProject ? lastLessonHref : null}
+          courseEndLabel={courseProject ? pickLocalized(courseProject.title, locale) : null}
+          courseEndKey={courseProject ? `project:${courseId}` : null}
+        />
+      </aside>
+
+      <article class="lesson">
+        <header class="lesson-head">
+          <h1 class="t-head lesson-title">{entry.data.title}</h1>
+          <p class="t-lead lesson-goal">{entry.data.goal}</p>
+          <p class="t-small lesson-meta">
+            {course.title}
+            <span aria-hidden="true"> · </span>
+            <span class="tabular-nums">{entry.data.minutes} {copy.minutes}</span>
+          </p>
+        </header>
+
+        {step === 'quiz' ? (
+          entry.data.quiz ? (
+            <Quiz client:load locale={locale} title={copy.quiz} quiz={entry.data.quiz} completionKey={slug} autostart />
+          ) : (
+            <p class="t-small">{copy.noQuiz}</p>
+          )
+        ) : (
+          <section class="lesson-body note-prose" aria-label={entry.data.title}>
+            <Content />
+          </section>
+        )}
+
+        {
+          step === 'content' && entry.data.refs.length > 0 && (
+            <section class="lesson-sources" aria-labelledby="dcg-lesson-sources">
+              <h2 id="dcg-lesson-sources" class="t-head">{copy.sources}</h2>
+              <ul>
+                {entry.data.refs.map((ref) => (
+                  <li>
+                    <a href={ref.url} rel="noreferrer noopener" target="_blank" class="link-prose">
+                      {ref.title}
+                    </a>
+                    <span class="t-small lesson-ref-kind">{refKindLabel(ref.kind)}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        {step === 'content' && next === undefined && (
+          <CourseEnd client:visible data={courseEndData} locale={locale} />
+        )}
+      </article>
+      {entry.data.refs.length > 0 && (
+        <aside class="lesson-rail" aria-label={copy.sources}>
+          <h2 class="t-small rail-title">{copy.sources}</h2>
+          <ul class="rail-list">
+            {entry.data.refs.map((ref) => (
+              <li>
+                <a class="link-prose" href={ref.url} rel="noreferrer noopener" target="_blank">
+                  {ref.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+    </div>
+
+    <LessonFooter
+      client:load
+      lessonKey={slug}
+      quizHref={step === 'content' && entry.data.quiz ? quizUrl : null}
+      nextHref={next ? lessonHref(next.slug) : null}
+      nextTitle={next ? next.entry.data.title : null}
+      endHref={courseId ? coursePageHref(locale, courseId) : null}
+      previousHref={step === 'quiz' ? lessonHref(slug) : previous ? lessonHref(previous.slug) : null}
+      variant={step}
+      links={footerLinks}
+      locale={locale}
+    />
+  </div>
+</BaseLayout>
+
+<style>
+  /*
+   * A lesson is a fixed shell: the nav stays pinned at the top, the action bar
+   * is fixed at the bottom, the sidebar sits pinned under the nav, and only the
+   * article scrolls. The document itself never scrolls.
+   */
+  :global(html),
+  :global(body) {
+    block-size: 100dvh;
+    /* `clip` (not `hidden`) so the document never becomes a scroll container:
+       no scrollbar, and wheel/keyboard/scrollTo cannot scroll it. Only the
+       article (or the collapsed layout on a phone) scrolls. */
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  /* The action bar is the lesson's bottom chrome; the site footer steps aside
+     rather than collide with it. */
+  :global(body footer[data-pagefind-ignore]) {
+    display: none;
+  }
+
+  /* main fills the height between the pinned nav and the viewport edge. */
+  :global(main#main-content) {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+    overflow: hidden;
+  }
+
+  .lesson-wrap {
+    flex: 1;
+    min-block-size: 0;
+    display: flex;
+    flex-direction: column;
+    padding-block-start: clamp(0.75rem, 2vw, 1.25rem);
+    /* Room for the fixed action bar lives on the scrollers, not the shell. */
+    --lesson-action-clear: 5.5rem;
+  }
+
+  .crumbs {
+    flex: none;
+    color: var(--ink-muted);
+  }
+
+  .crumbs ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem;
+  }
+
+  .crumbs a:hover {
+    color: var(--accent);
+  }
+
+  .crumbs-current {
+    color: var(--ink-secondary);
+    max-width: 40ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Sidebar first = the left rail; it separates by tone, never a border. */
+  /* The lesson is the one screen with three columns, so it is the one that
+     claims a monitor's width; reading pages keep the manual's 78rem. */
+  :global(main > .wrap) {
+    max-width: min(100rem, 100%);
+  }
+
+  .lesson-layout {
+    flex: 1;
+    min-block-size: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 17.5rem) minmax(0, 1fr);
+    gap: clamp(1.5rem, 3vw, 3rem);
+    align-items: stretch;
+    margin-block-start: var(--block-gap);
+  }
+
+  /* The rail only exists when the screen can hold three columns without
+     squeezing the reading measure. */
+  .lesson-rail {
+    display: none;
+  }
+
+  @media (min-width: 90rem) {
+    /* The lesson is the one screen with three columns, so it is the one that
+     claims a monitor's width; reading pages keep the manual's 78rem. */
+  :global(main > .wrap) {
+    max-width: min(100rem, 100%);
+  }
+
+  .lesson-layout {
+      grid-template-columns: minmax(0, 17.5rem) minmax(0, 1fr) minmax(0, 18rem);
+    }
+
+    .lesson-rail {
+      display: block;
+      min-block-size: 0;
+      overflow-y: auto;
+      padding-block-end: var(--lesson-action-clear);
+    }
+
+    .lesson-sources {
+      display: none;
+    }
+  }
+
+  .rail-title {
+    margin: 0;
+    color: var(--ink-muted);
+  }
+
+  .rail-list {
+    list-style: none;
+    margin: 0.6rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: var(--step-small);
+  }
+
+  .lesson-sidebar {
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-block-end: var(--lesson-action-clear);
+    scroll-padding-block-end: var(--lesson-action-clear);
+  }
+
+  .lesson {
+    /* The manual reads wider than a note: 72ch instead of 62ch. */
+    --measure: 72ch;
+    min-width: 0;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-block-end: var(--lesson-action-clear);
+    scroll-padding-block-end: var(--lesson-action-clear);
+  }
+
+  .lesson-head {
+    max-width: var(--measure);
+  }
+
+  .lesson-title {
+    margin: 0;
+  }
+
+  .lesson-goal {
+    margin-block-start: 0.75rem;
+    color: var(--ink-secondary);
+  }
+
+  .lesson-meta {
+    margin-block-start: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .lesson-body {
+    margin-block-start: var(--block-gap);
+  }
+
+  .lesson-sources {
+    margin-block-start: var(--section-gap);
+  }
+
+  .lesson-sources ul {
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .lesson-ref-kind {
+    margin-inline-start: 0.5rem;
+    color: var(--ink-muted);
+  }
+
+  .lesson-nav {
+    margin-block-start: var(--section-gap);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .lesson-nav-link {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    color: var(--ink);
+  }
+
+  .lesson-nav-link:hover .lesson-nav-title {
+    color: var(--accent);
+  }
+
+  .lesson-nav-next {
+    text-align: end;
+    justify-content: flex-end;
+  }
+
+  .lesson-nav-label {
+    font-size: var(--step-small);
+    color: var(--ink-muted);
+  }
+
+  .lesson-nav-title {
+    font-family: var(--font-serif), serif;
+    font-size: var(--step-lead);
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 1px;
+  }
+
+  @media (max-width: 63.99rem) {
+    /* On a narrow viewport the layout itself becomes the one scroller: the
+       article and the collapsed sidebar (drawer) stack inside it. */
+    /* The lesson is the one screen with three columns, so it is the one that
+     claims a monitor's width; reading pages keep the manual's 78rem. */
+  :global(main > .wrap) {
+    max-width: min(100rem, 100%);
+  }
+
+  .lesson-layout {
+      grid-template-columns: 1fr;
+      align-items: start;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-block-end: var(--lesson-action-clear);
+      scroll-padding-block-end: var(--lesson-action-clear);
+    }
+
+    .lesson-sidebar {
+      order: 2;
+      margin-block-start: var(--block-gap);
+      min-block-size: auto;
+      overflow: visible;
+      padding-block-end: 0;
+    }
+
+    .lesson {
+      min-block-size: auto;
+      overflow: visible;
+      padding-block-end: 0;
+    }
+  }
+</style>

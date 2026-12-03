@@ -1,0 +1,314 @@
+---
+/**
+ * Tracks index, in the manual's voice: each track is a chapter — title, what it
+ * is for, its tiers, and the modules inside them. No cards, no badges: the page
+ * is a table of contents with real counts.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { loadSiteData } from '@/lib/content-loader';
+import { certHref, noteHref, trackHref } from '@/lib/graph';
+import { documentTitle, getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEn = locale === 'en';
+
+const data = await loadSiteData();
+
+const tracks = [...data.trackRecords.values()]
+  .sort((a, b) => (a.track.order ?? 0) - (b.track.order ?? 0))
+  .map(({ track }) => {
+    const modules = track.tiers.flatMap((tier) => tier.modules);
+    const noteSlugs = new Set(modules.flatMap((module) => module.notes ?? []));
+
+    return {
+      id: track.id,
+      href: trackHref(locale, track.id),
+      title: pickLocalized(track.title, locale),
+      subtitle: track.subtitle ? pickLocalized(track.subtitle, locale) : '',
+      description: track.description ? pickLocalized(track.description, locale) : '',
+      moduleCount: modules.length,
+      noteCount: noteSlugs.size,
+      documented: modules.filter((module) => module.outcome?.can).length,
+      tiers: track.tiers.map((tier) => ({
+        id: tier.id,
+        code: tier.code,
+        title: pickLocalized(tier.title, locale),
+        modules: tier.modules.map((module) => ({
+          id: module.id,
+          title: pickLocalized(module.title, locale),
+          line: module.outcome?.can
+            ? pickLocalized(module.outcome.can, locale)
+            : pickLocalized(module.summary, locale),
+          documented: Boolean(module.outcome?.can),
+          note: module.notes?.[0]
+            ? {
+                slug: module.notes[0],
+                title: data.graph.nodes.get(`${locale}/${module.notes[0]}`)?.title ?? module.notes[0],
+                href: noteHref(locale, module.notes[0]),
+              }
+            : null,
+        })),
+      })),
+      branches: (track.branches ?? []).map((branch) => ({
+        href: trackHref(locale, branch.toTrack),
+        label: pickLocalized(branch.label, locale),
+      })),
+      certs: (track.relatedCerts ?? []).flatMap((id) => {
+        const record = data.certRecords.get(id);
+        return record
+          ? [{ id, href: certHref(locale, id), code: record.cert.code }]
+          : [];
+      }),
+    };
+  });
+
+const copy = isEn
+  ? {
+      title: 'Tracks',
+      description:
+        'Data career tracks in explicit tiers. Every module declares its prerequisites and points at atomic notes.',
+      lead: 'Each track is a set of tiers whose modules declare prerequisites and point at atomic notes. Start at 101 and follow the branch that solves the problem in front of you.',
+      modules: 'modules',
+      notes: 'notes',
+      documented: 'with a written outcome',
+      open: 'Open the track',
+      branches: 'Branches',
+      certs: 'Related certifications',
+      undefinedOutcome: 'Outcome not written yet',
+    }
+  : {
+      title: 'Trilhas',
+      description:
+        'Trilhas de carreira em dados, em níveis explícitos. Todo módulo declara pré-requisitos e aponta para notas atômicas.',
+      lead: 'Cada trilha é um conjunto de níveis cujos módulos declaram pré-requisitos e apontam para notas atômicas. Comece pelo 101 e siga o ramo que resolve o problema de agora.',
+      modules: 'módulos',
+      notes: 'notas',
+      documented: 'com resultado escrito',
+      open: 'Abrir a trilha',
+      branches: 'Ramos',
+      certs: 'Certificações ligadas',
+      undefinedOutcome: 'Resultado ainda não escrito',
+    };
+
+const tracksHref = getLocalizedPath('/tracks', locale);
+---
+
+<BaseLayout
+  title={documentTitle(copy.title, locale)}
+  description={copy.description}
+  locale={locale}
+  currentPath={tracksHref}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="t-display">{copy.title}</h1>
+      <p class="t-lead page-lead">{copy.lead}</p>
+    </header>
+
+    <div class="chapters">
+      {
+        tracks.map((track) => (
+          <section class="chapter" aria-labelledby={`track-${track.id}`}>
+            <div class="chapter-head">
+              <h2 id={`track-${track.id}`} class="t-head">
+                <a class="chapter-link" href={track.href}>
+                  {track.title}
+                </a>
+              </h2>
+              <p class="t-small chapter-meta tabular-nums">
+                {track.moduleCount} {copy.modules} · {track.noteCount} {copy.notes} ·{' '}
+                {track.documented} {copy.documented}
+              </p>
+            </div>
+
+            <p class="chapter-subtitle">{track.subtitle}</p>
+            <p class="t-body chapter-description">{track.description}</p>
+
+            {track.tiers.map((tier) => (
+              <div class="tier">
+                <p class="t-small tier-label">
+                  {tier.code} · {tier.title}
+                </p>
+                <ul class="tier-modules">
+                  {tier.modules.map((module) => (
+                    <li>
+                      <p class={module.documented ? 'module-line' : 'module-line is-empty'}>
+                        <span class="module-name">{module.title}</span>
+                        <span class="module-text">
+                          {module.documented ? module.line : copy.undefinedOutcome}
+                        </span>
+                      </p>
+                      {module.note && (
+                        <a class="t-small module-note" href={module.note.href}>
+                          {module.note.title}
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+
+            <p class="chapter-foot">
+              <a class="link-prose" href={track.href}>
+                {copy.open}
+              </a>
+              {track.certs.length > 0 && (
+                <span class="chapter-certs">
+                  <span class="t-small chapter-certs-label">{copy.certs}:</span>
+                  {track.certs.map((cert, index) => (
+                    <span>
+                      {index > 0 && <span class="chapter-sep">, </span>}
+                      <a class="t-small" href={cert.href}>
+                        {cert.code}
+                      </a>
+                    </span>
+                  ))}
+                </span>
+              )}
+            </p>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-block: clamp(1rem, 2.5vw, 2rem) 0;
+  }
+
+  .page-lead {
+    max-width: 52ch;
+    margin-block-start: 0.75rem;
+    color: var(--ink-secondary);
+  }
+
+  .chapters {
+    margin-block-start: var(--section-gap);
+    display: flex;
+    flex-direction: column;
+    gap: var(--section-gap);
+  }
+
+  .chapter-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .chapter-link:hover {
+    color: var(--accent);
+  }
+
+  .chapter-meta {
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .chapter-subtitle {
+    font-family: var(--font-serif), serif;
+    font-style: italic;
+    font-size: 1.0625rem;
+    color: var(--ink-secondary);
+    margin-block-start: 0.35rem;
+  }
+
+  .chapter-description {
+    margin-block-start: 0.75rem;
+    color: var(--ink-secondary);
+  }
+
+  .tier {
+    margin-block-start: clamp(1.25rem, 3vw, 2rem);
+  }
+
+  .tier-label {
+    color: var(--ink-muted);
+    margin: 0 0 0.4rem;
+  }
+
+  .tier-modules {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .module-line {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 0.35rem;
+  }
+
+  .module-line.is-empty {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .module-name {
+    font-weight: 500;
+  }
+
+  .module-text {
+    font-size: var(--step-small);
+    line-height: 1.4;
+    color: var(--ink-muted);
+  }
+
+  .module-note {
+    display: inline-block;
+    margin-block-start: 0.25rem;
+    color: var(--ink-secondary);
+    font-family: var(--font-serif), serif;
+    font-style: italic;
+  }
+
+  .module-note:hover {
+    color: var(--accent);
+  }
+
+  .chapter-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 2rem;
+    margin-block-start: clamp(1.25rem, 3vw, 1.75rem);
+  }
+
+  .chapter-certs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem;
+  }
+
+  .chapter-certs-label {
+    color: var(--ink-muted);
+  }
+
+  .chapter-certs a:hover {
+    color: var(--accent);
+  }
+
+  @media (max-width: 63.99rem) {
+    .chapter-head {
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .tier-modules {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

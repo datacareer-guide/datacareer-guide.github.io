@@ -1,3 +1,0 @@
-# Dúvidas Frequentes
-
-Lorem ipsum

@@ -1,0 +1,21 @@
+---
+/**
+ * Thin route: one standalone note per unique slug across both locales, so a
+ * missing translation resolves to the other locale behind a fallback banner
+ * instead of a 404.
+ */
+import type { GetStaticPaths } from 'astro';
+
+import { loadSiteData } from '@/lib/content-loader';
+import NoteView from '@/views/NoteView.astro';
+
+export const getStaticPaths = (async () => {
+  const data = await loadSiteData();
+  const slugs = [...new Set([...data.graph.nodes.values()].map((node) => node.slug))].sort();
+  return slugs.map((slug) => ({ params: { slug } }));
+}) satisfies GetStaticPaths;
+
+const slug = Astro.params.slug ?? '';
+---
+
+<NoteView locale="pt" slug={slug} />

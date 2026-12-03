@@ -1,0 +1,18 @@
+---
+/** Thin route: one track atlas per track id. */
+import type { GetStaticPaths } from 'astro';
+
+import { loadSiteData } from '@/lib/content-loader';
+import TrackAtlasView from '@/views/TrackAtlasView.astro';
+
+export const getStaticPaths = (async () => {
+  const data = await loadSiteData();
+  return [...data.trackRecords.values()].map(({ track }) => ({
+    params: { track: track.id },
+  }));
+}) satisfies GetStaticPaths;
+
+const trackId = Astro.params.track ?? '';
+---
+
+<TrackAtlasView locale="pt" trackId={trackId} />

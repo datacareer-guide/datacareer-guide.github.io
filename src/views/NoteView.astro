@@ -1,0 +1,536 @@
+---
+/**
+ * Standalone Zettelkasten note: the same note body as the workspace, without a
+ * track checklist beside it. Study tabs, local graph and backlinks travel with
+ * the note so a note read out of context still shows where it is used.
+ */
+import { render } from 'astro:content';
+
+import LocalGraph from '@/components/islands/LocalGraph.svelte';
+import NoteStudyTabs from '@/components/islands/NoteStudyTabs.svelte';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getNoteBySlug, loadSiteData } from '@/lib/content-loader';
+import { getLocalGraph, getStudyForNote, noteHref, trackHref } from '@/lib/graph';
+import { documentTitle, getLocalizedPath, t, type Locale } from '@/lib/i18n';
+import { repoFileUrl } from '@/lib/site';
+import { breadcrumbNode, noteNode, organizationNode, websiteNode } from '@/lib/structured-data';
+
+interface Props {
+  locale: Locale;
+  slug: string;
+}
+
+const { locale, slug } = Astro.props;
+const isEn = locale === 'en';
+
+const data = await loadSiteData();
+const note = await getNoteBySlug(slug, locale);
+
+if (note === undefined) {
+  throw new Error(`NoteView: unknown note "${slug}". Check getStaticPaths.`);
+}
+
+const { entry } = note;
+const noteTitle = entry.data.title;
+const { Content } = await render(entry);
+
+const studyCollection = getStudyForNote(data.graph.study, { slug: note.slug, locale }, locale);
+const localGraph = getLocalGraph(data.graph, note.slug, locale);
+
+const editUrl = repoFileUrl(`src/content/notes/${note.locale}/${note.slug}.md`);
+
+const updatedLabel = entry.data.updatedAt
+  ? new Intl.DateTimeFormat(isEn ? 'en-GB' : 'pt-BR', {
+      dateStyle: 'medium',
+      timeZone: 'UTC',
+    }).format(entry.data.updatedAt)
+  : undefined;
+
+const backlinks = note.node?.backlinks ?? [];
+const usedInTracks = note.node?.usedInTracks ?? [];
+const usedInCerts = note.node?.usedInCerts ?? [];
+
+/** Reference kinds in the page's language; `kind` is schema vocabulary. */
+const refKindLabel = (kind: string): string =>
+  isEn
+    ? ({ 'official-docs': 'official docs', book: 'book', article: 'article', video: 'video', repo: 'repository' } as Record<string, string>)[kind] ?? kind
+    : ({ 'official-docs': 'documentação oficial', book: 'livro', article: 'artigo', video: 'vídeo', repo: 'repositório' } as Record<string, string>)[kind] ?? kind;
+
+const copy = isEn
+  ? {
+      home: 'Home',
+      notes: 'Notes',
+      updatedLabel: 'Updated',
+      tagsLabel: 'Tags',
+      refsLabel: 'Official docs',
+      studyTitle: 'Study material',
+      backlinksTitle: 'Backlinks',
+      graphTitle: 'This note in the graph',
+      usedInTitle: 'Used in',
+      inTracks: 'Tracks',
+      inCerts: 'Certifications',
+      emptyBacklinks: 'No note links here yet.',
+      emptyUsedIn: 'Not referenced by a track or certification yet.',
+      fallbackTitle: 'Translation pending',
+      fallbackNotice:
+        'This page has not been translated to English yet, so the Portuguese note is shown.',
+      fallbackCta: 'Help translate on GitHub',
+    }
+  : {
+      home: 'Início',
+      notes: 'Notas',
+      updatedLabel: 'Atualizada em',
+      tagsLabel: 'Tags',
+      refsLabel: 'Documentação oficial',
+      studyTitle: 'Material de estudo',
+      backlinksTitle: 'Backlinks',
+      graphTitle: 'Esta nota no grafo',
+      usedInTitle: 'Usado em',
+      inTracks: 'Trilhas',
+      inCerts: 'Certificações',
+      emptyBacklinks: 'Nenhuma nota aponta para cá ainda.',
+      emptyUsedIn: 'Ainda não é referenciada por trilha ou certificação.',
+      fallbackTitle: 'Tradução pendente',
+      fallbackNotice:
+        'Esta nota ainda não foi traduzida para o inglês, então a versão em português é servida.',
+      fallbackCta: 'Ajude a traduzir no GitHub',
+    };
+
+const noteUrl = noteHref(locale, slug);
+const jsonLd = [
+  organizationNode(),
+  websiteNode(locale),
+  breadcrumbNode([
+    { name: copy.home, url: getLocalizedPath('/', locale) },
+    { name: copy.notes, url: getLocalizedPath('/notes', locale) },
+    { name: noteTitle, url: noteUrl },
+  ]),
+  noteNode({
+    name: noteTitle,
+    description: entry.data.summary,
+    url: noteUrl,
+    locale,
+    dateModified: entry.data.updatedAt,
+  }),
+];
+---
+
+<BaseLayout
+  title={documentTitle(noteTitle, locale)}
+  description={entry.data.summary}
+  locale={locale}
+  currentPath={noteHref(locale, note.slug)}
+  jsonLd={jsonLd}
+>
+  <div class="wrap note-wrap">
+    <nav class="crumbs t-small" aria-label={isEn ? 'Breadcrumb' : 'Trilha de navegação'} data-pagefind-ignore>
+      <ol>
+        <li>
+          <a href={getLocalizedPath('/', locale)}>{copy.home}</a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li>
+          <a href={getLocalizedPath('/notes', locale)}>{copy.notes}</a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page" class="crumbs-current">{noteTitle}</li>
+      </ol>
+    </nav>
+
+    <div class="note-layout">
+      <article class="note">
+        {
+          note.isFallback && (
+            <div class="note-fallback">
+              <p class="t-small note-fallback-title">{copy.fallbackTitle}</p>
+              <p class="t-body note-fallback-text">{copy.fallbackNotice}</p>
+              <p class="note-fallback-link">
+                <a href={editUrl} rel="noreferrer noopener" target="_blank" class="link-prose">
+                  {copy.fallbackCta}
+                </a>
+              </p>
+            </div>
+          )
+        }
+
+        <header class="note-head">
+          <h1 class="t-head note-title">{noteTitle}</h1>
+          <p class="t-lead note-summary">{entry.data.summary}</p>
+          <p class="t-small note-meta tabular-nums">
+            {
+              updatedLabel !== undefined
+                ? `${entry.data.level} · ${copy.updatedLabel} ${updatedLabel}`
+                : entry.data.level
+            }
+          </p>
+        </header>
+
+        <section id="dcg-study" class="note-study" aria-labelledby="dcg-study-title">
+          <h2 id="dcg-study-title" class="sr-only">{copy.studyTitle}</h2>
+          <NoteStudyTabs
+            client:load
+            locale={locale}
+            flashcards={studyCollection.flashcards}
+            quiz={studyCollection.quiz}
+          >
+            <div class="note-prose">
+              <Content />
+            </div>
+
+            {
+              (entry.data.tags.length > 0 || entry.data.refs.length > 0) && (
+                <dl class="note-rows">
+                  {entry.data.tags.length > 0 && (
+                    <div>
+                      <dt class="t-small">{copy.tagsLabel}</dt>
+                      <dd class="note-tags">
+                        {entry.data.tags.map((tag) => (
+                          <span class="t-small">#{tag}</span>
+                        ))}
+                      </dd>
+                    </div>
+                  )}
+
+                  {entry.data.refs.length > 0 && (
+                    <div>
+                      <dt class="t-small">{copy.refsLabel}</dt>
+                      <dd>
+                        <ul class="note-refs">
+                          {entry.data.refs.map((ref) => (
+                            <li>
+                              <a
+                                href={ref.url}
+                                rel="noreferrer noopener"
+                                target="_blank"
+                                class="link-prose"
+                              >
+                                {ref.title}
+                              </a>
+                              <span class="t-small note-ref-kind">{refKindLabel(ref.kind)}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              )
+            }
+
+            <p class="note-edit">
+              <a href={editUrl} rel="noreferrer noopener" target="_blank" class="link-prose">
+                {t(locale, 'workspace.editOnGitHub')}
+              </a>
+            </p>
+          </NoteStudyTabs>
+        </section>
+        <section class="note-graph" aria-labelledby="dcg-note-graph">
+          <h2 id="dcg-note-graph" class="aside-title">{copy.graphTitle}</h2>
+          <LocalGraph client:visible data={localGraph} locale={locale} />
+        </section>
+      </article>
+
+      <aside class="note-aside" data-pagefind-ignore aria-label={copy.backlinksTitle}>
+
+        <section class="aside-block" aria-labelledby="dcg-note-backlinks">
+          <h2 id="dcg-note-backlinks" class="aside-title">{copy.backlinksTitle}</h2>
+          {
+            backlinks.length === 0 ? (
+              <p class="t-small aside-empty">{copy.emptyBacklinks}</p>
+            ) : (
+              <ul class="aside-list">
+                {backlinks.map((link) => (
+                  <li>
+                    <a class="aside-link" href={noteHref(link.locale, link.slug)}>
+                      {link.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+        </section>
+
+        <section class="aside-block" aria-labelledby="dcg-note-used-in">
+          <h2 id="dcg-note-used-in" class="aside-title">{copy.usedInTitle}</h2>
+
+          {
+            usedInTracks.length === 0 && usedInCerts.length === 0 ? (
+              <p class="t-small aside-empty">{copy.emptyUsedIn}</p>
+            ) : (
+              <dl class="aside-meta">
+                {usedInTracks.length > 0 && (
+                  <div>
+                    <dt class="t-small">{copy.inTracks}</dt>
+                    <dd>
+                      <ul class="aside-list">
+                        {usedInTracks.map((usage) => (
+                          <li>
+                            <a class="aside-link" href={trackHref(locale, usage.trackId)}>
+                              <span class="t-small aside-code tabular-nums">{usage.tierCode}</span>
+                              {usage.moduleTitle}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </dd>
+                  </div>
+                )}
+
+                {usedInCerts.length > 0 && (
+                  <div>
+                    <dt class="t-small">{copy.inCerts}</dt>
+                    <dd>
+                      <ul class="aside-list">
+                        {usedInCerts.map((usage) => (
+                          <li>
+                            <a
+                              class="aside-link"
+                              href={getLocalizedPath(`/certifications/${usage.certId}`, locale)}
+                            >
+                              <span class="t-small aside-code tabular-nums">{usage.code}</span>
+                              {usage.domainTitle}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            )
+          }
+        </section>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  // `#flashcards` / `#quiz` open the matching study tab once hydrated.
+  (function () {
+    const hash = window.location.hash;
+    const targetId =
+      hash === '#flashcards' ? 'dcg-tab-flashcards' : hash === '#quiz' ? 'dcg-tab-quiz' : undefined;
+    if (targetId === undefined) return;
+
+    let attempts = 0;
+    const timer = window.setInterval(function () {
+      const trigger = document.getElementById(targetId);
+      if (trigger instanceof HTMLButtonElement) {
+        window.clearInterval(timer);
+        trigger.click();
+        trigger.focus({ preventScroll: true });
+        return;
+      }
+      attempts += 1;
+      if (attempts > 25) window.clearInterval(timer);
+    }, 120);
+  })();
+</script>
+
+<style>
+  .note-wrap {
+    padding-block-start: clamp(0.75rem, 2vw, 1.25rem);
+  }
+
+  .crumbs {
+    color: var(--ink-muted);
+  }
+
+  .crumbs ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem;
+  }
+
+  .crumbs a:hover {
+    color: var(--accent);
+  }
+
+  .crumbs-current {
+    color: var(--ink-secondary);
+    max-width: 40ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .note-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+    margin-block-start: var(--block-gap);
+  }
+
+  .note {
+    min-width: 0;
+  }
+
+  .note-fallback {
+    background-color: var(--surface);
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+    margin-block-end: var(--block-gap);
+  }
+
+  .note-fallback-title {
+    margin: 0;
+    color: var(--accent);
+  }
+
+  .note-fallback-text {
+    margin-block-start: 0.35rem;
+    color: var(--ink-secondary);
+  }
+
+  .note-fallback-link {
+    margin-block-start: 0.5rem;
+  }
+
+  .note-head {
+    max-width: var(--measure);
+  }
+
+  .note-title {
+    margin: 0;
+  }
+
+  .note-summary {
+    margin-block-start: 0.75rem;
+    color: var(--ink-secondary);
+  }
+
+  .note-meta {
+    margin-block-start: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .note-study {
+    margin-block-start: var(--block-gap);
+  }
+
+  .note-rows {
+    margin-block-start: var(--block-gap);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .note-rows dt {
+    color: var(--ink-muted);
+  }
+
+  .note-rows dd {
+    margin: 0.25rem 0 0;
+  }
+
+  .note-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    color: var(--ink-secondary);
+  }
+
+  .note-refs {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .note-ref-kind {
+    margin-inline-start: 0.5rem;
+    color: var(--ink-muted);
+  }
+
+  .note-edit {
+    margin-block-start: var(--block-gap);
+  }
+
+  /* --------------------------------------------------------------- aside */
+  .note-aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--block-gap);
+  }
+
+  .note-graph {
+    margin-block-start: var(--section-gap);
+    max-width: 40rem;
+  }
+
+  .aside-title {
+    font-family: var(--font-serif), serif;
+    font-size: var(--step-body);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    margin: 0;
+  }
+
+  .aside-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .aside-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .aside-link {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    color: var(--ink);
+    font-size: var(--step-small);
+    line-height: 1.4;
+  }
+
+  .aside-link:hover {
+    color: var(--accent);
+  }
+
+  .aside-code {
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .aside-empty {
+    color: var(--ink-muted);
+    margin: 0;
+  }
+
+  .aside-meta {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .aside-meta dt {
+    color: var(--ink-muted);
+  }
+
+  .aside-meta dd {
+    margin: 0.25rem 0 0;
+  }
+
+  @media (max-width: 63.99rem) {
+    .note-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

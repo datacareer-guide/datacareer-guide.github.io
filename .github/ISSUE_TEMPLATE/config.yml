@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: O site
+    url: https://linhagem.dev.br
+    about: Antes de abrir uma issue, veja se o problema já aparece resolvido no site.
+  - name: Como contribuir
+    url: https://linhagem.dev.br/contributing
+    about: O que o conteúdo aceita e como uma nota, lição ou curso é escrito.

@@ -1,0 +1,209 @@
+---
+/**
+ * Account page. Shows the signed-in GitHub session — or, in credential-less
+ * mode, the local development identity, clearly labelled as such — and is
+ * honest that progress sync does not exist yet. Signed out, it is a prompt.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import type { SessionUser } from '@/lib/auth';
+import { documentTitle, type Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+  user: SessionUser | null;
+  development: boolean;
+}
+
+const { locale, user, development } = Astro.props;
+const isEn = locale === 'en';
+
+// The two routes use different slugs (`/conta` vs `/en/account`), so the
+// automatic `getLocalizedPath` alternates are overridden here, exactly like
+// the waitlist page.
+const currentPath = isEn ? '/en/account' : '/conta';
+const alternatePt = '/conta';
+const alternateEn = '/en/account';
+
+const copy = isEn
+  ? {
+      title: 'Account',
+      description:
+        'Your GitHub account and what Linhagem keeps from it. Progress sync is not built yet, and the page says so.',
+      signedOutLead: 'Sign in with GitHub to sync your progress across devices.',
+      signIn: 'Sign in with GitHub',
+      development: 'Development identity',
+      developmentNote:
+        'This is a local development identity, signed without contacting GitHub. It will be replaced by the real account once the OAuth app is configured.',
+      syncNotice:
+        'Progress sync is not built yet. Your study progress still lives in this browser; nothing is sent to GitHub.',
+      signOut: 'Sign out',
+    }
+  : {
+      title: 'Conta',
+      description:
+        'Sua conta no GitHub e o que o Linhagem guarda dela. A sincronização de progresso ainda não existe, e a página diz isso.',
+      signedOutLead: 'Entre com o GitHub para sincronizar seu progresso entre dispositivos.',
+      signIn: 'Entrar com o GitHub',
+      development: 'Identidade de desenvolvimento',
+      developmentNote:
+        'Esta é uma identidade de desenvolvimento local, criada sem contato com o GitHub. Ela será substituída pela conta real assim que o app OAuth estiver configurado.',
+      syncNotice:
+        'A sincronização de progresso ainda não foi construída. Seu progresso de estudo continua neste navegador; nada é enviado ao GitHub.',
+      signOut: 'Sair',
+    };
+---
+
+<BaseLayout
+  title={documentTitle(copy.title, locale)}
+  description={copy.description}
+  locale={locale}
+  currentPath={currentPath}
+  alternatePt={alternatePt}
+  alternateEn={alternateEn}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="t-display">{copy.title}</h1>
+    </header>
+
+    {
+      user ? (
+        <section class="account" aria-labelledby="account-session">
+          <div class="identity">
+            {user.avatarUrl ? (
+              <img
+                src={user.avatarUrl}
+                alt={user.login}
+                width="48"
+                height="48"
+                class="avatar"
+              />
+            ) : (
+              <span class="avatar avatar-fallback" aria-hidden="true">dev</span>
+            )}
+
+            <div class="identity-meta">
+              <p class="identity-name">{user.name}</p>
+              <p class="identity-login">@{user.login}</p>
+
+              {development && (
+                <p class="dev-badge">
+                  <span class="dev-dot" aria-hidden="true" />
+                  {copy.development}
+                </p>
+              )}
+            </div>
+          </div>
+
+          {development && <p class="dev-note">{copy.developmentNote}</p>}
+
+          <p class="sync-notice">{copy.syncNotice}</p>
+
+          <form method="post" action="/api/auth/logout">
+            <button type="submit" class="btn">{copy.signOut}</button>
+          </form>
+        </section>
+      ) : (
+        <section class="account" aria-labelledby="account-prompt">
+          <p class="t-lead page-lead">{copy.signedOutLead}</p>
+          <p class="signin-action">
+            <a class="btn" href="/api/auth/github">{copy.signIn}</a>
+          </p>
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-block: clamp(1rem, 2.5vw, 2rem) 0;
+  }
+
+  .page-lead {
+    max-width: 58ch;
+    color: var(--ink-secondary);
+  }
+
+  .account {
+    margin-block-start: clamp(1.5rem, 3vw, 2.5rem);
+    max-width: 40rem;
+  }
+
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    flex: none;
+    border-radius: 9999px;
+    border: 1px solid var(--border-strong, var(--border));
+    object-fit: cover;
+  }
+
+  .avatar-fallback {
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .identity-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .identity-name {
+    margin-block-start: 0;
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    line-height: 1.2;
+  }
+
+  .identity-login {
+    margin-block-start: 0;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+  }
+
+  .dev-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-block-start: 0.25rem;
+    color: var(--ink-muted);
+    font-size: 0.8125rem;
+  }
+
+  .dev-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: var(--accent);
+  }
+
+  .dev-note,
+  .sync-notice {
+    margin-block-start: 1.25rem;
+    color: var(--ink-secondary);
+    max-width: 58ch;
+  }
+
+  .signin-action {
+    margin-block-start: 1.5rem;
+  }
+
+  form {
+    margin-block-start: 1.5rem;
+  }
+</style>

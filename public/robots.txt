@@ -1,0 +1,26 @@
+# Search engines: crawl everything. The site is meant to be found.
+User-agent: *
+Allow: /
+Disallow: /api/
+
+# Answer engines: the same pages feed live answers, with the source attached.
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: meta-externalagent
+User-agent: CCBot
+Allow: /
+Disallow: /api/
+
+# What the content may be used for once fetched. Flip ai-train to `yes` to allow
+# training; the rest stays as it is.
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+
+Sitemap: https://linhagem.dev.br/sitemap-index.xml

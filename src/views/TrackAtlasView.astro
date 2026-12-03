@@ -1,0 +1,535 @@
+---
+/**
+ * One track, in the manual's voice: the plate carries the tier spine, the page
+ * carries the modules. `outcome` is the contract field the owner writes; until
+ * it exists the module says so instead of hiding the gap behind a paragraph.
+ */
+import ComingSoon from '@/components/ds/ComingSoon.svelte';
+import Plate from '@/components/ds/Plate.svelte';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { loadSiteData, listLessonsByCourse } from '@/lib/content-loader';
+import { certHref, noteHref } from '@/lib/graph';
+import { documentTitle, getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
+import { breadcrumbNode, organizationNode, websiteNode } from '@/lib/structured-data';
+
+interface Props {
+  locale: Locale;
+  trackId: string;
+}
+
+const { locale, trackId } = Astro.props;
+const isEn = locale === 'en';
+
+const data = await loadSiteData();
+const record = data.trackRecords.get(trackId);
+
+if (record === undefined) {
+  throw new Error(`TrackAtlasView: unknown track "${trackId}". Check getStaticPaths.`);
+}
+
+const { track } = record;
+const trackTitle = pickLocalized(track.title, locale);
+const subtitle = track.subtitle ? pickLocalized(track.subtitle, locale) : '';
+const description = track.description ? pickLocalized(track.description, locale) : '';
+
+const lessonHref = (slug: string): string =>
+  isEn ? `/en/lessons/${slug}` : `/lessons/${slug}`;
+
+const lessonsByModule = await listLessonsByCourse(locale);
+
+const moduleHref = (id: string): string => (isEn ? `/en/courses/${id}` : `/courses/${id}`);
+
+const moduleTitle = (id: string): string => {
+  for (const tier of track.tiers) {
+    const found = tier.modules.find((module) => module.id === id);
+    if (found) return pickLocalized(found.title, locale);
+  }
+  return id;
+};
+
+const tiers = track.tiers.map((tier) => ({
+  id: tier.id,
+  code: tier.code,
+  title: pickLocalized(tier.title, locale),
+  modules: tier.modules.map((module) => ({
+    id: module.id,
+    title: pickLocalized(module.title, locale),
+    hasOutcome: Boolean(module.outcome?.can),
+    outcome: module.outcome?.can ? pickLocalized(module.outcome.can, locale) : '',
+    summary: pickLocalized(module.summary, locale),
+    deliverable: module.outcome?.deliverable
+      ? pickLocalized(module.outcome.deliverable, locale)
+      : '',
+    effort: module.outcome?.effort ?? '',
+    requires: (module.requires ?? []).map(moduleTitle),
+    branch: module.branchTag ? pickLocalized(module.branchTag, locale) : '',
+    lessons: (lessonsByModule.get(module.id) ?? []).map((lesson) => ({
+      slug: lesson.slug,
+      title: lesson.entry.data.title,
+      href: lessonHref(lesson.slug),
+    })),
+    note: module.notes?.[0]
+      ? {
+          href: noteHref(locale, module.notes[0]),
+          title: data.graph.nodes.get(`${locale}/${module.notes[0]}`)?.title ?? module.notes[0],
+        }
+      : null,
+  })),
+}));
+
+const allModules = track.tiers.flatMap((tier) => tier.modules);
+const documented = allModules.filter((module) => module.outcome?.can).length;
+const noteCount = new Set(allModules.flatMap((module) => module.notes ?? [])).size;
+
+/* Plate: one rail per tier, one stop per module, the entry module in focus. */
+const PLATE_WIDTH = 620;
+const RAIL_GAP = 64;
+const PLATE_PAD = 52;
+
+const plateRails = tiers.map((tier, index) => {
+  const y = PLATE_PAD + index * RAIL_GAP;
+  const count = Math.max(tier.modules.length, 1);
+  const step = (PLATE_WIDTH - PLATE_PAD * 2) / Math.max(count - 1, 1);
+  const stops = tier.modules.map((_, stopIndex) => ({
+    x: count === 1 ? PLATE_PAD : PLATE_PAD + stopIndex * step,
+    y,
+  }));
+
+  return {
+    id: tier.id,
+    label: `${tier.code} · ${tier.title}`,
+    path:
+      stops.length > 1
+        ? `M${stops[0].x} ${y} ${stops.slice(1).map((stop) => `H${stop.x}`).join(' ')}`
+        : `M${PLATE_PAD} ${y} H${PLATE_WIDTH - PLATE_PAD}`,
+    stops,
+  };
+});
+
+const entryIndex = track.tiers.findIndex((tier) =>
+  tier.modules.some((module) => (module.notes ?? []).length > 0),
+);
+const entryStop = plateRails[Math.max(entryIndex, 0)]?.stops.at(-1);
+const entryModule = allModules.find((module) => (module.notes ?? []).length > 0) ?? allModules[0];
+
+const plateStopCount = plateRails.reduce((count, rail) => count + rail.stops.length, 0);
+
+const plateFocus = entryStop
+  ? { x: entryStop.x, y: entryStop.y, label: pickLocalized(entryModule.title, locale) }
+  : null;
+
+const relatedCerts = (track.relatedCerts ?? []).flatMap((id) => {
+  const cert = data.certRecords.get(id);
+  return cert
+    ? [
+        {
+          id,
+          code: cert.cert.code,
+          title: pickLocalized(cert.cert.title, locale),
+          href: certHref(locale, id),
+        },
+      ]
+    : [];
+});
+
+const copy = isEn
+  ? {
+      home: 'Home',
+      tracks: 'Tracks',
+      plate: 'The tiers of this track. Each stop is a module. The filled stop is where a note already exists.',
+      modules: 'modules',
+      moduleSingular: 'module',
+      noteSingular: 'note',
+      notes: 'notes',
+      documented: 'with a written outcome',
+      requires: 'Prerequisites',
+      noRequires: 'None',
+      note: 'Study note',
+      noNote: 'None yet',
+      lessons: 'Lessons',
+      noneWritten: 'None yet',
+      pending: 'Outcome',
+      deliverable: 'Deliverable',
+      effort: 'Time budget',
+      branch: 'Branch',
+      certs: 'Related certifications',
+      otherTracks: 'Other tracks',
+    }
+  : {
+      home: 'Início',
+      tracks: 'Trilhas',
+      plate: 'Os níveis desta trilha. Cada parada é um módulo. A parada preenchida é onde já existe nota.',
+      modules: 'módulos',
+      moduleSingular: 'módulo',
+      noteSingular: 'nota',
+      notes: 'notas',
+      documented: 'com resultado escrito',
+      requires: 'Pré-requisitos',
+      noRequires: 'Nenhum',
+      note: 'Nota de estudo',
+      noNote: 'Nenhuma ainda',
+      lessons: 'Lições',
+      noneWritten: 'Nenhuma ainda',
+      pending: 'Resultado',
+      deliverable: 'Entrega',
+      effort: 'Tempo estimado',
+      branch: 'Ramo',
+      certs: 'Certificações ligadas',
+      otherTracks: 'Outras trilhas',
+    };
+
+const trackHrefHere = getLocalizedPath(`/tracks/${trackId}`, locale);
+const otherTracks = [...data.trackRecords.values()].filter(
+  (candidate) => candidate.track.id !== trackId,
+);
+
+const jsonLd = [
+  organizationNode(),
+  websiteNode(locale),
+  breadcrumbNode([
+    { name: copy.home, url: getLocalizedPath('/', locale) },
+    { name: copy.tracks, url: getLocalizedPath('/tracks', locale) },
+    { name: trackTitle, url: trackHrefHere },
+  ]),
+];
+---
+
+<BaseLayout
+  title={documentTitle(trackTitle, locale)}
+  description={[subtitle, description].filter(Boolean).join('. ')}
+  locale={locale}
+  currentPath={trackHrefHere}
+  jsonLd={jsonLd}
+>
+  <div class="wrap">
+    <nav class="crumbs t-small" aria-label={copy.tracks}>
+      <a href={getLocalizedPath('/', locale)}>{copy.home}</a>
+      <span aria-hidden="true">/</span>
+      <a href={getLocalizedPath('/tracks', locale)}>{copy.tracks}</a>
+    </nav>
+
+    <header class="track-head">
+      <div class="track-intro">
+        <h1 class="t-display">{trackTitle}</h1>
+        {subtitle && <p class="track-subtitle">{subtitle}</p>}
+        <p class="t-small track-counts tabular-nums">
+          {allModules.length} {allModules.length === 1 ? copy.moduleSingular : copy.modules} ·{' '}
+          {noteCount} {noteCount === 1 ? copy.noteSingular : copy.notes} · {documented} {copy.documented}
+        </p>
+      </div>
+
+      {plateStopCount > 1 ? (
+      <Plate
+        rails={plateRails}
+        focus={plateFocus}
+        caption={copy.plate}
+        label={trackTitle}
+        viewBox={`0 0 ${PLATE_WIDTH + 170} ${PLATE_PAD * 2 + (plateRails.length - 1) * RAIL_GAP}`}
+      />
+      ) : (
+        <div />
+      )}
+    </header>
+
+    {description && <p class="t-body track-description">{description}</p>}
+
+    {
+      tiers.map((tier) => (
+        <section class="tier" aria-labelledby={`tier-${tier.id}`}>
+          <h2 id={`tier-${tier.id}`} class="tier-title">
+            <span class="tier-code tabular-nums">{tier.code}</span>
+            {tier.title}
+          </h2>
+
+          <ul class="modules">
+            {tier.modules.map((module) => (
+              <li class="module">
+                <h3 class="module-title">
+                  <a href={moduleHref(module.id)}>{module.title}</a>
+                </h3>
+
+                {module.hasOutcome ? (
+                  <p class="module-outcome">{module.outcome}</p>
+                ) : (
+                  <ComingSoon label={copy.pending} tone="accent" />
+                )}
+
+                <p class="t-small module-summary">{module.summary}</p>
+
+                <dl class="module-meta">
+                  <div>
+                    <dt>{copy.requires}</dt>
+                    <dd>
+                      {module.requires.length ? module.requires.join(', ') : copy.noRequires}
+                    </dd>
+                  </div>
+
+                  {module.deliverable && (
+                    <div>
+                      <dt>{copy.deliverable}</dt>
+                      <dd>{module.deliverable}</dd>
+                    </div>
+                  )}
+
+                  {module.effort && (
+                    <div>
+                      <dt>{copy.effort}</dt>
+                      <dd class="tabular-nums">{module.effort}</dd>
+                    </div>
+                  )}
+
+                  {module.branch && (
+                    <div>
+                      <dt>{copy.branch}</dt>
+                      <dd>{module.branch}</dd>
+                    </div>
+                  )}
+
+                  <div>
+                    <dt>{copy.lessons}</dt>
+                    <dd class="tabular-nums">
+                      {module.lessons.length > 0 ? module.lessons.length : copy.noneWritten}
+                    </dd>
+                  </div>
+
+                  <div>
+                    <dt>{copy.note}</dt>
+                    <dd>
+                      {module.note ? (
+                        <a class="link-prose" href={module.note.href}>
+                          {module.note.title}
+                        </a>
+                      ) : (
+                        <ComingSoon label={copy.note} />
+                      )}
+                    </dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+
+    {
+      relatedCerts.length > 0 && (
+        <section class="certs" aria-labelledby="track-certs">
+          <h2 id="track-certs" class="t-head">
+            {copy.certs}
+          </h2>
+          <ul class="certs-list">
+            {relatedCerts.map((cert) => (
+              <li>
+                <a class="link-prose" href={cert.href}>
+                  {cert.code}
+                </a>
+                <span class="t-small certs-title">{cert.title}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <nav class="others" aria-label={copy.otherTracks}>
+      <p class="t-small others-label">{copy.otherTracks}</p>
+      <ul>
+        {
+          otherTracks.map((candidate) => (
+            <li>
+              <a
+                class="t-head others-link"
+                href={getLocalizedPath(`/tracks/${candidate.track.id}`, locale)}
+              >
+                {pickLocalized(candidate.track.title, locale)}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  .crumbs {
+    display: flex;
+    gap: 0.5rem;
+    padding-block: clamp(0.75rem, 2vw, 1.25rem) 0;
+    color: var(--ink-muted);
+  }
+
+  .crumbs a:hover {
+    color: var(--accent);
+  }
+
+  .track-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: end;
+    padding-block: clamp(1rem, 2.5vw, 2rem) 0;
+  }
+
+  .track-subtitle {
+    font-family: var(--font-serif), serif;
+    font-style: italic;
+    font-size: 1.1875rem;
+    color: var(--ink-secondary);
+    margin-block-start: 0.5rem;
+  }
+
+  .track-counts {
+    margin-block-start: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .track-description {
+    max-width: 62ch;
+    margin-block-start: clamp(1.5rem, 3vw, 2.5rem);
+    color: var(--ink-secondary);
+  }
+
+  .track-pending {
+    margin-block-start: 1rem;
+    color: var(--accent);
+  }
+
+  .tier {
+    margin-block-start: var(--section-gap);
+  }
+
+  .tier-title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    font-family: var(--font-serif), serif;
+    font-size: var(--step-head);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .tier-code {
+    font-family: var(--font-sans), sans-serif;
+    font-size: var(--step-small);
+    font-weight: 400;
+    color: var(--ink-muted);
+  }
+
+  .modules {
+    list-style: none;
+    margin: clamp(1rem, 2.5vw, 1.75rem) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.5rem, 4vw, 2.5rem) clamp(2rem, 6vw, 4rem);
+  }
+
+  .module-title {
+    font-family: var(--font-serif), serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .module-outcome {
+    margin-block-start: 0.35rem;
+    font-weight: 500;
+  }
+
+  .module-pending {
+    margin-block-start: 0.35rem;
+    color: var(--accent);
+    font-size: var(--step-small);
+    font-family: var(--font-serif), serif;
+    font-style: italic;
+  }
+
+  .module-summary {
+    margin-block-start: 0.35rem;
+    color: var(--ink-secondary);
+  }
+
+  .module-lessons {
+    margin-block-start: 0.5rem;
+    color: var(--ink-secondary);
+  }
+
+  .module-meta {
+    margin-block-start: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .module-meta div {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  .module-meta dt {
+    font-size: var(--step-small);
+    color: var(--ink-muted);
+  }
+
+  .module-meta dd {
+    margin: 0;
+    font-size: var(--step-small);
+  }
+
+  .module-missing {
+    color: var(--ink-muted);
+  }
+
+  .certs {
+    margin-block-start: var(--section-gap);
+  }
+
+  .certs-list {
+    list-style: none;
+    margin: clamp(1rem, 2.5vw, 1.5rem) 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .certs-title {
+    margin-inline-start: 0.5rem;
+    color: var(--ink-muted);
+  }
+
+  .others {
+    margin-block-start: var(--section-gap);
+  }
+
+  .others-label {
+    color: var(--ink-muted);
+  }
+
+  .others ul {
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .others-link:hover {
+    color: var(--accent);
+  }
+
+  @media (max-width: 63.99rem) {
+    .track-head {
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+
+    .modules {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

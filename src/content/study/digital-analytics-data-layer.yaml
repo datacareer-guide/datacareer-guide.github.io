@@ -1,0 +1,101 @@
+noteId: digital-analytics-data-layer
+flashcards:
+  - id: dal-f01
+    difficulty: easy
+    front:
+      pt: O que é a camada de dados de digital analytics?
+      en: What is the digital analytics data layer?
+    back:
+      pt: >-
+        A camada intermediária onde o front-end empurra eventos para um objeto global (dataLayer),
+        as ferramentas de tag transformam esses eventos em chamadas, e o warehouse recebe a cópia.
+      en: >-
+        The intermediary layer where the front end pushes events into a global object (dataLayer),
+        tag tools turn those events into calls, and the warehouse receives the copy.
+  - id: dal-f02
+    difficulty: medium
+    front:
+      pt: O que o Consent Mode v2 separa e por que isso importa?
+      en: What does Consent Mode v2 separate and why does it matter?
+    back:
+      pt: >-
+        Separa `analytics_storage` de `ad_storage`, além de `ad_user_data` e
+        `ad_personalization`. Permite medir analytics negando personalização, e manter o default
+        negado até a decisão do usuário.
+      en: >-
+        It separates `analytics_storage` from `ad_storage`, plus `ad_user_data` and
+        `ad_personalization`. That lets you measure analytics while denying personalization, and
+        keep the default denied until the user decides.
+  - id: dal-f03
+    difficulty: hard
+    front:
+      pt: Para que serve o event_id no evento de dataLayer?
+      en: What is the event_id in a dataLayer event for?
+    back:
+      pt: >-
+        Para deduplicar. O mesmo evento pode chegar pelo client-side e pelo server-side; sem um
+        identificador comum, as duas fontes são somadas e a receita dobra.
+      en: >-
+        Deduplication. The same event may arrive from client side and server side; without a shared
+        identifier the two sources are summed and revenue doubles.
+quiz:
+  retake: false
+  questions:
+  - id: dal-q01
+    question:
+      pt: Qual é a ordem correta das preocupações antes de publicar um novo evento?
+      en: What is the correct order of concerns before shipping a new event?
+    options:
+      - id: a
+        text:
+          pt: 'Dashboard, tag, consentimento, schema'
+          en: 'Dashboard, tag, consent, schema'
+      - id: b
+        text:
+          pt: 'Consentimento, schema, tag, contrato com o negócio'
+          en: 'Consent, schema, tag, business contract'
+      - id: c
+        text:
+          pt: 'Tag, dashboard, consentimento, schema'
+          en: 'Tag, dashboard, consent, schema'
+      - id: d
+        text:
+          pt: 'Schema, dashboard, tag, consentimento'
+          en: 'Schema, dashboard, tag, consent'
+    answers: [b]
+    explanation:
+      pt: >-
+        Consentimento precede a coleta por requisito legal; o schema precede a tag porque a tag só
+        lê o que existe; o contrato precede o dashboard porque define o significado.
+      en: >-
+        Consent precedes collection for legal reasons; schema precedes the tag because the tag only
+        reads what exists; the contract precedes the dashboard because it defines meaning.
+  - id: dal-q02
+    question:
+      pt: O campo cart_value é string em uma release e número na seguinte. Qual é a consequência?
+      en: The cart_value field is a string in one release and a number in the next. What follows?
+    options:
+      - id: a
+        text:
+          pt: 'Nada, o dataLayer converte tipos automaticamente'
+          en: 'Nothing, dataLayer converts types automatically'
+      - id: b
+        text:
+          pt: 'A agregação a jusante quebra ou soma errado, porque o tipo não é estável'
+          en: 'Downstream aggregation breaks or sums incorrectly because the type is not stable'
+      - id: c
+        text:
+          pt: 'O Consent Mode bloqueia o evento automaticamente'
+          en: 'Consent Mode blocks the event automatically'
+      - id: d
+        text:
+          pt: 'O GA4 descarta o evento e registra um alerta'
+          en: 'GA4 drops the event and raises an alert'
+    answers: [b]
+    explanation:
+      pt: >-
+        Sem contrato de tipos, o schema muda silenciosamente e a agregação no warehouse falha ou
+        produz números errados. Tipos fixos fazem parte da governança de schema.
+      en: >-
+        Without a type contract the schema changes silently and warehouse aggregation fails or
+        produces wrong numbers. Fixed types are part of schema governance.

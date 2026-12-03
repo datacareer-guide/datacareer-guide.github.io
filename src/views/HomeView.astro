@@ -1,0 +1,462 @@
+---
+/**
+ * Home. Direction B · Manual: serif headline, the prerequisite plate beside it,
+ * then one specimen entry and the module index. Every label, count and title
+ * comes from the Content Layer.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Plate from '@/components/ds/Plate.svelte';
+import WaitlistForm from '@/components/waitlist/WaitlistForm.svelte';
+import { loadSiteData } from '@/lib/content-loader';
+import { certHref, noteHref, trackHref } from '@/lib/graph';
+import { getLocalizedPath, homeTitle, pickLocalized, type Locale } from '@/lib/i18n';
+import { launchLabel } from '@/lib/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEn = locale === 'en';
+
+const data = await loadSiteData();
+const tracks = [...data.trackRecords.values()].sort(
+  (a, b) => (a.track.order ?? 0) - (b.track.order ?? 0),
+);
+const primary = data.trackRecords.get('data-engineer')?.track ?? tracks[0].track;
+
+const modules = primary.tiers.flatMap((tier) =>
+  tier.modules.map((module) => ({
+    id: module.id,
+    title: pickLocalized(module.title, locale),
+    summary: pickLocalized(module.summary, locale),
+    level: tier.code,
+    requires: module.requires ?? [],
+    notes: module.notes ?? [],
+  })),
+);
+
+const specimen = modules.find((module) => module.level === '201' && module.requires.length > 0) ?? modules[0];
+const specimenRequires = specimen.requires
+  .map((id) => modules.find((module) => module.id === id))
+  .filter((module): module is (typeof modules)[number] => Boolean(module));
+const specimenNote = specimen.notes[0] ? data.graph.nodes.get(`${locale}/${specimen.notes[0]}`) : undefined;
+const specimenCert = specimenNote
+  ? [...data.certRecords.values()].find(({ cert }) =>
+      (cert.domains ?? []).some((domain) => (domain.notes ?? []).includes(specimenNote.slug)),
+    )
+  : undefined;
+
+const index = primary.tiers.map((tier) => ({
+  code: tier.code,
+  title: pickLocalized(tier.title, locale),
+  modules: tier.modules.map((module) => ({
+    id: module.id,
+    title: pickLocalized(module.title, locale),
+    notes: (module.notes ?? []).length,
+  })),
+}));
+
+const plateRails = [
+  {
+    id: 'data-engineer',
+    label: tracks[0].track.title[locale],
+    path: 'M28 76 H360 L420 112 H592',
+    stops: [
+      { x: 28, y: 76 },
+      { x: 150, y: 76 },
+      { x: 360, y: 76 },
+      { x: 592, y: 112 },
+    ],
+  },
+  {
+    id: 'analytics-engineer',
+    label: tracks[1].track.title[locale],
+    path: 'M28 160 H280 L360 76',
+    stops: [
+      { x: 28, y: 160 },
+      { x: 280, y: 160 },
+    ],
+  },
+  {
+    id: 'ai-ml',
+    label: tracks[2].track.title[locale],
+    path: 'M28 214 H200 L260 178 H420',
+    stops: [
+      { x: 28, y: 214 },
+      { x: 120, y: 214 },
+      { x: 420, y: 178 },
+    ],
+  },
+];
+
+const plateFocus = { x: 240, y: 76, label: specimen.title };
+
+const copy = isEn
+  ? {
+      bandTitle: 'In development',
+      bandText:
+        'The site opens in pieces, starting with the Data Engineering and Analytics Engineering tracks. The waitlist opens together with e-mail confirmation; until then the field stays off.',
+      bandDate: (date: string) => `Target: presentable by ${date}.`,
+      title: 'A career in data',
+      description:
+        'Data career tracks laid out in tiers. Each module says what it needs first, which note covers it, and which exam domain it prepares.',
+      hero: ['A career in', 'data'],
+      heroSentence:
+        'Each track lists its modules in order. Each module names the note that explains it and the exam that asks for it.',
+      cta: 'See the tracks',
+      figure:
+        'Every node is a module; every segment is a prerequisite the track declares.',
+      specimen: {
+        requires: 'Needs first',
+        notes: 'Note',
+        cert: 'Exam',
+        none: 'No prerequisites.',
+        noNote: 'This module has no note yet.',
+        noCert: 'No exam domain yet.',
+        cards: 'cards',
+        questions: 'questions',
+      },
+      indexTitle: 'Module index',
+      noteSingular: 'note',
+      notePlural: 'notes',
+      noNote: 'no note',
+    }
+  : {
+      bandTitle: 'Em desenvolvimento',
+      bandText:
+        'O site abre aos poucos, começando pelas trilhas de Engenharia de Dados e Analytics Engineering. A lista de espera abre junto com a confirmação por e-mail; até lá, o campo fica desligado.',
+      bandDate: (date: string) => `Meta: apresentável até ${date}.`,
+      title: 'Carreira em dados',
+      description:
+        'Trilhas de carreira em dados divididas em níveis. Cada módulo diz o que exige antes, qual nota o explica e para qual prova ele prepara.',
+      hero: ['Carreira em', 'dados'],
+      heroSentence:
+        'Cada trilha lista seus módulos em ordem. Cada módulo diz qual nota o explica e qual prova o cobra.',
+      cta: 'Ver as trilhas',
+      figure:
+        'Cada nó é um módulo; cada trecho, um pré-requisito declarado na trilha.',
+      specimen: {
+        requires: 'Exige antes',
+        notes: 'Nota ligada',
+        cert: 'Prova',
+        none: 'Nenhum pré-requisito.',
+        noNote: 'Este módulo ainda não tem nota.',
+        noCert: 'Sem domínio de prova ligado.',
+        cards: 'cartões',
+        questions: 'perguntas',
+      },
+      indexTitle: 'Índice de módulos',
+      noteSingular: 'nota',
+      notePlural: 'notas',
+      noNote: 'sem nota',
+    };
+
+const homeHref = getLocalizedPath('/', locale);
+---
+
+<BaseLayout
+  title={homeTitle(locale)}
+  description={copy.description}
+  locale={locale}
+  currentPath={homeHref}
+>
+  <!-- The waitlist is the first thing on the page, not a page of its own: the
+       project is unfinished and the reader should know before reading. -->
+  <section class="waitlist-band" id="lista-de-espera" aria-labelledby="dcg-waitlist-title">
+    <div class="wrap waitlist-band-inner">
+      <div class="waitlist-band-copy">
+        <h2 id="dcg-waitlist-title" class="waitlist-band-title">{copy.bandTitle}</h2>
+        <p class="waitlist-band-text">{copy.bandText}</p>
+        <p class="waitlist-band-date">{copy.bandDate(launchLabel(locale))}</p>
+      </div>
+      <WaitlistForm client:load layout="inline" {locale} />
+    </div>
+  </section>
+
+  <!-- Hero: the plate beside the headline; the text sits low in the frame. -->
+  <section class="hero" aria-labelledby="dcg-hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1 id="dcg-hero-title" class="t-display">
+          {copy.hero[0]}<br />{copy.hero[1]}
+        </h1>
+        <p class="t-lead hero-sentence">{copy.heroSentence}</p>
+        <a class="btn hero-cta" href={getLocalizedPath('/tracks', locale)}>{copy.cta}</a>
+      </div>
+
+      <Plate
+        rails={plateRails}
+        focus={plateFocus}
+        caption={copy.figure}
+        label={copy.figure}
+      />
+    </div>
+  </section>
+
+  <!-- Specimen: one real module, completely described. -->
+  <section class="wrap specimen" aria-labelledby="dcg-specimen-title">
+    <p class="t-small specimen-tag">{specimen.level} · {primary.title[locale]}</p>
+    <h2 id="dcg-specimen-title" class="t-head">{specimen.title}</h2>
+    <p class="t-lead specimen-lead">{specimen.summary}</p>
+
+    <div class="specimen-grid">
+      <div>
+        <p class="t-small specimen-label">{copy.specimen.requires}</p>
+        {
+          specimenRequires.length ? (
+            <ul class="specimen-list">
+              {specimenRequires.map((module) => (
+                <li>{module.title}</li>
+              ))}
+            </ul>
+          ) : (
+            <p class="t-small specimen-empty">{copy.specimen.none}</p>
+          )
+        }
+      </div>
+
+      <div>
+        <p class="t-small specimen-label">{copy.specimen.notes}</p>
+        {specimenNote ? (
+          <>
+            <p class="specimen-value">
+              <a class="link-prose" href={noteHref(locale, specimenNote.slug)}>{specimenNote.title}</a>
+            </p>
+            <p class="t-small specimen-empty tabular-nums">
+              {specimenNote.flashcardsCount} {copy.specimen.cards} · {specimenNote.quizCount}{' '}
+              {copy.specimen.questions}
+            </p>
+          </>
+        ) : (
+          <p class="t-small specimen-empty">{copy.specimen.noNote}</p>
+        )}
+      </div>
+
+      <div>
+        <p class="t-small specimen-label">{copy.specimen.cert}</p>
+        {specimenCert ? (
+          <>
+            <p class="specimen-value">
+              <a class="link-prose" href={certHref(locale, specimenCert.cert.id)}>
+                {specimenCert.cert.code}
+              </a>
+            </p>
+            <p class="t-small specimen-empty">{specimenCert.cert.title[locale]}</p>
+          </>
+        ) : (
+          <p class="t-small specimen-empty">{copy.specimen.noCert}</p>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- Module index: the whole track, named, with what each module holds. -->
+  <section class="wrap index" aria-labelledby="dcg-index-title">
+    <h2 id="dcg-index-title" class="t-head">{copy.indexTitle}</h2>
+
+    {
+      index.map((tier) => (
+        <div class="tier">
+          <p class="t-small specimen-label">{tier.code} · {tier.title}</p>
+          <ul class="tier-list">
+            {tier.modules.map((module) => (
+              <li>
+                <span class="tier-title">{module.title}</span>
+                <span class="t-small tier-meta tabular-nums">
+                  {module.notes
+                    ? `${module.notes} ${module.notes > 1 ? copy.notePlural : copy.noteSingular}`
+                    : copy.noNote}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+
+    <a class="link-prose index-link" href={trackHref(locale, primary.id)}>
+      {primary.title[locale]}
+    </a>
+  </section>
+</BaseLayout>
+
+<style>
+  /* ---------------------------------------------------------------- hero */
+  .hero {
+    padding-block: clamp(0.75rem, 1.5vw, 1.25rem) 0;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: end;
+  }
+
+  .hero-copy {
+    padding-block-end: clamp(1rem, 3vw, 2.5rem);
+  }
+
+  .hero-sentence {
+    color: var(--ink-secondary);
+    max-width: 30ch;
+    margin-block-start: clamp(1rem, 2vw, 1.5rem);
+  }
+
+  .hero-cta {
+    margin-block-start: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  /* ------------------------------------------------------------ specimen */
+  .specimen {
+    margin-block-start: var(--section-gap);
+  }
+
+  .specimen-tag {
+    color: var(--ink-muted);
+    margin: 0 0 0.5rem;
+  }
+
+  .specimen-lead {
+    max-width: 44ch;
+    margin-block-start: 0.75rem;
+    color: var(--ink-secondary);
+  }
+
+  .specimen-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.5rem, 4vw, 3rem);
+    margin-block-start: clamp(1.75rem, 4vw, 3rem);
+  }
+
+  .specimen-label {
+    color: var(--ink-muted);
+    margin: 0 0 0.4rem;
+  }
+
+  .specimen-list {
+    margin: 0;
+    padding-inline-start: 1.1rem;
+    font-size: var(--step-body);
+  }
+
+  .specimen-value {
+    font-family: var(--font-serif), serif;
+    font-size: 1.25rem;
+    margin: 0;
+  }
+
+  .specimen-empty {
+    color: var(--ink-muted);
+    margin: 0.25rem 0 0;
+  }
+
+  /* ---------------------------------------------------------------- index */
+  .index {
+    margin-block-start: var(--section-gap);
+  }
+
+  .tier {
+    margin-block-start: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .tier-list {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .tier-list li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.2rem;
+  }
+
+  .tier-title {
+    font-size: var(--step-body);
+  }
+
+  .tier-meta {
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .index-link {
+    display: inline-block;
+    margin-block-start: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  /* --------------------------------------------------------------- phone */
+  @media (max-width: 63.99rem) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+      min-height: 0;
+      align-items: start;
+    }
+
+    .hero-copy {
+      padding-block-end: 0;
+    }
+
+    .plate {
+      padding-block-end: 0;
+    }
+
+    .specimen-grid {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .tier-list {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .waitlist-band {
+    background-color: var(--surface);
+    padding-block: clamp(0.9rem, 2vw, 1.35rem);
+  }
+
+  .waitlist-band-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 2.5rem;
+  }
+
+  .waitlist-band-copy {
+    flex: 1 1 26rem;
+    min-width: 0;
+  }
+
+  .waitlist-band-title {
+    margin: 0;
+    font-family: var(--font-serif), serif;
+    font-size: 1.0625rem;
+    letter-spacing: -0.01em;
+  }
+
+  .waitlist-band-text {
+    margin: 0.2rem 0 0;
+    font-size: var(--step-small);
+    color: var(--ink-muted);
+    max-inline-size: 62ch;
+  }
+
+  .waitlist-band-date {
+    margin: 0.25rem 0 0;
+    font-size: var(--step-small);
+    color: var(--ink-secondary);
+  }
+
+  .waitlist-band :global(form) {
+    flex: 1 1 24rem;
+  }
+</style>

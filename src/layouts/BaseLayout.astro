@@ -1,0 +1,136 @@
+---
+/**
+ * Document shell. Owns the head, the theme/consent bootstraps that must run
+ * before first paint, and the page chrome (nav, main landmark, footer, consent
+ * banner). Pages only supply metadata and content.
+ */
+import '../styles/global.css';
+
+import Footer from '@/components/Footer.astro';
+import TopNav from '@/components/TopNav.astro';
+import ConsentBanner from '@/components/islands/ConsentBanner.svelte';
+import { buildConsentInitScript } from '@/lib/analytics';
+import { getLocalizedPath, t, type Locale } from '@/lib/i18n';
+import { buildThemeInitScript } from '@/lib/theme';
+
+interface Props {
+  title: string;
+  description: string;
+  locale: Locale;
+  /** Path used for canonical/hreflang and nav highlighting. */
+  currentPath?: string;
+  /** Mark the main region as a Pagefind document. */
+  pagefindBody?: boolean;
+  /**
+   * Render the site chrome (nav, footer, consent). A focused surface such as a
+   * timed simulado turns it off, because during the run only the run matters.
+   */
+  chrome?: boolean;
+  /** Override the automatic hreflang alternate for routes whose slug differs between locales. */
+  alternatePt?: string;
+  alternateEn?: string;
+  /**
+   * The address this page should be indexed under, when it is a second view of
+   * the same content (a note inside a track is the note). Defaults to its own.
+   */
+  canonicalPath?: string;
+  /** JSON-LD graph nodes rendered as `<script type="application/ld+json">`. */
+  jsonLd?: Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  locale,
+  currentPath = Astro.url.pathname,
+  pagefindBody = true,
+  chrome = true,
+  alternatePt,
+  alternateEn,
+  canonicalPath,
+  jsonLd,
+} = Astro.props;
+
+const site = Astro.site ?? new URL(Astro.url.origin);
+const canonical = new URL(canonicalPath ?? currentPath, site).href;
+
+/**
+ * Result snippets show roughly 160 characters. Cut the description there, on a
+ * word boundary, instead of letting an engine cut it mid-word.
+ */
+function clipDescription(text: string, limit = 158): string {
+  if (text.length <= limit) return text;
+  const cut = text.slice(0, limit);
+  const space = cut.lastIndexOf(' ');
+  return `${(space > 100 ? cut.slice(0, space) : cut).replace(/[.,;:]$/, '')}…`;
+}
+
+const metaDescription = clipDescription(description);
+const ptHref = new URL(alternatePt ?? getLocalizedPath(currentPath, 'pt'), site).href;
+const enHref = new URL(alternateEn ?? getLocalizedPath(currentPath, 'en'), site).href;
+const htmlLang = locale === 'en' ? 'en' : 'pt-BR';
+
+const jsonLdScript =
+  jsonLd && jsonLd.length > 0
+    ? JSON.stringify({ '@context': 'https://schema.org', '@graph': jsonLd }).replace(
+        /</g,
+        '\\u003c',
+      )
+    : undefined;
+---
+
+<html lang={htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Theme: paint `data-theme` on <html> before first paint (no flash). -->
+    <script is:inline set:html={buildThemeInitScript()}></script>
+
+    <!-- Consent Mode v2: every storage category starts denied. -->
+    <script is:inline set:html={buildConsentInitScript()}></script>
+
+    <title>{title}</title>
+    <meta name="description" content={metaDescription} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="pt-BR" href={ptHref} />
+    <link rel="alternate" hreflang="en" href={enHref} />
+    <link rel="alternate" hreflang="x-default" href={ptHref} />
+    <link rel="icon" type="image/svg+xml" href="/brand/linhagem-favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={`${site}brand/og-card.png`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Linhagem, guia de carreira em dados" />
+    <meta property="og:locale" content={locale === 'en' ? 'en' : 'pt_BR'} />
+    <meta property="og:locale:alternate" content={locale === 'en' ? 'pt_BR' : 'en'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={`${site}brand/og-card.png`} />
+
+    {jsonLdScript && <script type="application/ld+json" set:html={jsonLdScript} />}
+  </head>
+
+  <body class="flex min-h-dvh flex-col bg-bg text-ink antialiased" data-chrome={chrome ? 'full' : 'focus'}>
+    <a
+      href="#main-content"
+      class="sr-only rounded-control bg-surface px-4 py-2 text-sm font-medium text-ink focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:border focus:border-border-strong"
+    >
+      {t(locale, 'nav.skipToContent')}
+    </a>
+
+    {chrome && <TopNav locale={locale} currentPath={currentPath} alternatePt={alternatePt} alternateEn={alternateEn} />}
+
+    <main id="main-content" class="flex-1" data-pagefind-body={pagefindBody ? '' : undefined}>
+      <slot />
+    </main>
+
+    {chrome && <Footer locale={locale} />}
+
+    {chrome && <ConsentBanner client:idle locale={locale} />}
+  </body>
+</html>

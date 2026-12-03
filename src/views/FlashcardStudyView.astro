@@ -1,0 +1,127 @@
+---
+/**
+ * Flashcard study session: one deck at a time, one card at a time.
+ *
+ * The deck is a single `src/content/study/*.yaml` entry (`studyId` is its
+ * filename). The view resolves the owning note for the heading and the back
+ * link, then hands the interactive pass to the `FlashcardSession` island.
+ */
+import FlashcardSession from '@/components/islands/FlashcardSession.svelte';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { loadSiteData } from '@/lib/content-loader';
+import { certHref, flashcardHref, noteHref, resolveNoteNode } from '@/lib/graph';
+import { documentTitle, getLocalizedPath, type Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+  studyId: string;
+}
+
+const { locale, studyId } = Astro.props;
+const isEn = locale === 'en';
+
+const data = await loadSiteData();
+const entry = data.study.find((item) => item.id === studyId);
+
+if (entry === undefined) {
+  throw new Error(`FlashcardStudyView: unknown deck "${studyId}". Check getStaticPaths.`);
+}
+
+const cards = entry.data.flashcards ?? [];
+
+// The deck belongs to one note (or, rarely, a certification). Resolve a title
+// and a back link from whichever the author pinned.
+const noteSlug = entry.data.noteId?.trim();
+const noteNode = noteSlug ? resolveNoteNode(data.graph, noteSlug, locale).node : undefined;
+
+const deckTitle =
+  noteNode?.title ??
+  (entry.data.certId
+    ? data.certRecords.get(entry.data.certId)?.cert.title[locale] ??
+      data.certRecords.get(entry.data.certId)?.cert.title.pt
+    : undefined) ??
+  studyId;
+
+const deckHref =
+  noteNode !== undefined
+    ? `${noteHref(noteNode.locale, noteNode.slug)}#flashcards`
+    : entry.data.certId !== undefined
+      ? `${certHref(locale, entry.data.certId)}#flashcards`
+      : getLocalizedPath('/flashcards', locale);
+
+const copy = isEn
+  ? {
+      title: (deck: string) => `Flashcards: ${deck}`,
+      description: (deck: string) =>
+        `Study the ${deck} deck one card at a time: reveal the answer, judge it, move on.`,
+      lead: 'One card at a time: reveal the answer, judge it, move on. Verdicts are saved to this browser.',
+      cardLabel: 'cards',
+      sessionTitle: 'Flashcard session',
+    }
+  : {
+      title: (deck: string) => `Flashcards: ${deck}`,
+      description: (deck: string) =>
+        `Estude o baralho ${deck} uma carta por vez: revele a resposta, julgue e siga.`,
+      lead: 'Uma carta por vez: revele a resposta, julgue e siga. Os vereditos ficam salvos neste navegador.',
+      cardLabel: 'cartas',
+      sessionTitle: 'Sessão de flashcards',
+    };
+---
+
+<BaseLayout
+  title={documentTitle(copy.title(deckTitle), locale)}
+  description={copy.description(deckTitle)}
+  locale={locale}
+  currentPath={flashcardHref(locale, studyId)}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="t-display">{deckTitle}</h1>
+      <p class="t-lead page-lead">{copy.lead}</p>
+      <p class="t-small page-counts tabular-nums">
+        {cards.length} {copy.cardLabel}
+      </p>
+    </header>
+
+    <section class="block session" aria-labelledby="dcg-session-title">
+      <h2 id="dcg-session-title" class="sr-only">{copy.sessionTitle}</h2>
+      <FlashcardSession
+        client:load
+        studyId={studyId}
+        cards={cards}
+        locale={locale}
+        deckHref={deckHref}
+      />
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-block: clamp(1rem, 2.5vw, 2rem) 0;
+  }
+
+  .page-lead {
+    max-width: 56ch;
+    margin-block-start: 0.75rem;
+    color: var(--ink-secondary);
+  }
+
+  .page-counts {
+    margin-block-start: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .block {
+    margin-block-start: var(--section-gap);
+  }
+
+  .session {
+    max-width: 40rem;
+  }
+
+  /* A session is one card: the column is the measure, not the page. */
+  .session {
+    max-inline-size: 44rem;
+  }
+</style>

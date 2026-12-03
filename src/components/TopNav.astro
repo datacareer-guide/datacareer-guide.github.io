@@ -1,0 +1,195 @@
+---
+/**
+ * Plain top bar in the manual's voice: serif wordmark, four destinations, the
+ * controls a reader needs on every page, and the language switch as text.
+ * No border, no blur, no pill. Below `lg` the destinations collapse into a
+ * native `<details>` drawer, so the menu works with the keyboard and without
+ * a byte of JavaScript.
+ */
+import ProgressExportMenu from '@/components/islands/ProgressExportMenu.svelte';
+import SearchDialog from '@/components/islands/SearchDialog.svelte';
+import AuthButton from '@/components/islands/AuthButton.svelte';
+import ThemeToggle from '@/components/islands/ThemeToggle.svelte';
+import {
+  getLocalizedPath,
+  stripLocalePrefix,
+  t,
+  type Locale,
+  type TranslationKey,
+} from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+  currentPath?: string;
+  /** Override the locale-switch target for routes whose slug differs between locales. */
+  alternatePt?: string;
+  alternateEn?: string;
+}
+
+const { locale, currentPath = Astro.url.pathname, alternatePt, alternateEn } = Astro.props;
+
+const barePath = stripLocalePrefix(currentPath);
+const homeHref = getLocalizedPath('/', locale);
+const otherLocale: Locale = locale === 'en' ? 'pt' : 'en';
+const switchHref = (target: Locale): string =>
+  (target === 'en' ? alternateEn : alternatePt) ?? getLocalizedPath(currentPath, target);
+
+const destinations = [
+  { key: 'nav.tracks', path: '/tracks' },
+  { key: 'nav.certifications', path: '/certifications' },
+  { key: 'nav.notes', path: '/notes' },
+  { key: 'nav.flashcards', path: '/flashcards' },
+] as const satisfies readonly { key: TranslationKey; path: string }[];
+
+const hrefFor = (path: string): string => getLocalizedPath(path, locale);
+const isActive = (path: string): boolean =>
+  barePath === path || barePath.startsWith(`${path}/`);
+---
+
+<header data-pagefind-ignore class="bg-bg">
+  <div class="wrap flex items-center gap-8 py-5">
+    <a href={homeHref} class="flex shrink-0 flex-col text-ink">
+      <span
+        class="mb-1 hidden w-fit bg-accent px-1.5 py-[0.1rem] font-sans text-[0.625rem] font-semibold uppercase tracking-[0.12em] text-accent-fg sm:block"
+        title={t(locale, 'nav.previewNote')}
+      >
+        {t(locale, 'nav.preview')}
+      </span>
+      <span class="flex items-center gap-[0.6em]">
+        <img
+          src="/brand/linhagem-mark.svg"
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+          class="mark mark-light h-[1.35em] w-auto shrink-0"
+        />
+        <img
+          src="/brand/linhagem-mark-reversed.svg"
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+          class="mark mark-dark h-[1.35em] w-auto shrink-0"
+        />
+        <span class="font-serif text-[1.125rem] tracking-[-0.02em]">Linhagem</span>
+      </span>
+    </a>
+
+    <nav aria-label={locale === 'en' ? 'Main' : 'Principal'} class="hidden lg:block">
+      <ul class="flex items-center gap-7">
+        {
+          destinations.map((destination) => (
+            <li>
+              <a
+                href={hrefFor(destination.path)}
+                aria-current={isActive(destination.path) ? 'page' : undefined}
+                class:list={[
+                  'inline-flex min-h-10 items-center text-[0.9375rem] transition-colors',
+                  isActive(destination.path) ? 'text-ink' : 'text-ink-muted hover:text-ink',
+                ]}
+              >
+                {t(locale, destination.key)}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="ml-auto flex items-center gap-5">
+      <SearchDialog client:idle locale={locale} />
+      <ProgressExportMenu client:idle locale={locale} />
+      <AuthButton client:idle locale={locale} />
+      <ThemeToggle client:idle locale={locale} />
+
+      <span class="hidden items-center gap-1.5 text-[0.9375rem] sm:flex">
+        <a
+          href={switchHref('pt')}
+          hreflang="pt-BR"
+          aria-current={locale === 'pt' ? 'true' : undefined}
+          class:list={[locale === 'pt' ? 'text-ink' : 'text-ink-muted hover:text-ink']}
+        >
+          PT
+        </a>
+        <span class="text-ink-muted" aria-hidden="true">·</span>
+        <a
+          href={switchHref('en')}
+          hreflang="en"
+          aria-current={locale === 'en' ? 'true' : undefined}
+          class:list={[locale === 'en' ? 'text-ink' : 'text-ink-muted hover:text-ink']}
+        >
+          EN
+        </a>
+      </span>
+
+      <details class="relative lg:hidden">
+        <summary
+          class="inline-flex size-11 cursor-pointer list-none items-center justify-center text-ink marker:hidden [&::-webkit-details-marker]:hidden"
+          aria-label={t(locale, 'nav.menu')}
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            class="size-5"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M4 7h16" />
+            <path d="M4 17h16" />
+          </svg>
+        </summary>
+
+        <div
+          class="absolute right-0 top-full z-50 mt-2 w-[min(calc(100vw-2rem),18rem)] bg-surface p-4"
+        >
+          <nav aria-label={locale === 'en' ? 'Main' : 'Principal'}>
+            <ul class="flex flex-col gap-1">
+              {
+                destinations.map((destination) => (
+                  <li>
+                    <a
+                      href={hrefFor(destination.path)}
+                      aria-current={isActive(destination.path) ? 'page' : undefined}
+                      class:list={[
+                        'flex min-h-12 items-center text-[1.0625rem]',
+                        isActive(destination.path) ? 'text-accent' : 'text-ink',
+                      ]}
+                    >
+                      {t(locale, destination.key)}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </nav>
+
+          <a
+            href={switchHref(otherLocale)}
+            hreflang={otherLocale === 'en' ? 'en' : 'pt-BR'}
+            class="mt-3 flex min-h-12 items-center text-[0.9375rem] text-ink-muted"
+          >
+            {otherLocale === 'en' ? 'English' : 'Português'}
+          </a>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+
+<style>
+  /* The mark keeps its light polarity and its reversed twin; the ground picks. */
+  .mark-dark {
+    display: none;
+  }
+
+  :global([data-theme='dark']) .mark-light {
+    display: none;
+  }
+
+  :global([data-theme='dark']) .mark-dark {
+    display: block;
+  }
+</style>

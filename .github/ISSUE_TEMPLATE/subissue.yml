@@ -1,0 +1,63 @@
+name: Subissue
+description: Uma parte de um épico. Entrega um artefato verificável numa sessão de trabalho.
+title: '[Subissue] '
+labels: ['subissue']
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      description: Vira o prefixo do título. Use a mesma área do épico quando fizer parte de um.
+      options:
+        - Conta
+        - Progresso
+        - Sincronização
+        - API
+        - Conteúdo
+        - Lançamento
+        - Documentação
+        - Repositório
+    validations:
+      required: true
+  - type: input
+    id: epico
+    attributes:
+      label: Épico
+      description: Número da issue pai, se houver. Ligue pela interface em **Sub-issues**.
+      placeholder: '#26'
+  - type: textarea
+    id: problema
+    attributes:
+      label: Problema
+      description: O que está errado ou faltando hoje. Sintoma observável, não desejo.
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Proposta
+      description: O que muda, em que arquivo, e por quê. Se houver duas leituras possíveis, diga qual você escolheu.
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Critérios de aceite
+      description: "Cada linha um comando ou comportamento observável. 'Funciona' não é critério."
+      placeholder: |
+        - [ ] `bunx wrangler d1 migrations apply linhagem --local` passa
+        - [ ] `curl -s /api/progress` sem cookie devolve 401
+    validations:
+      required: true
+  - type: textarea
+    id: dependencias
+    attributes:
+      label: Dependências
+      description: Issues que precisam fechar antes. "Nenhuma" é uma resposta válida.
+    validations:
+      required: true
+  - type: textarea
+    id: fora
+    attributes:
+      label: Fora de escopo
+      description: O que parece relacionado e não entra aqui.

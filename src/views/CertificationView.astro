@@ -1,0 +1,585 @@
+---
+/**
+ * One certification: exam domains with their objectives, the atomic notes that
+ * cover them, official documentation per domain, and the flashcards/quiz
+ * aggregated from those notes inside the same study tabs as a note page.
+ */
+import NoteStudyTabs from '@/components/islands/NoteStudyTabs.svelte';
+import ComingSoon from '@/components/ds/ComingSoon.svelte';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { loadSiteData, listLessonsByCourse } from '@/lib/content-loader';
+import { certHref, getStudyForCert, noteHref, trackHref } from '@/lib/graph';
+import { documentTitle, getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
+import { breadcrumbNode, courseNode, organizationNode, websiteNode } from '@/lib/structured-data';
+
+interface Props {
+  locale: Locale;
+  certId: string;
+}
+
+const { locale, certId } = Astro.props;
+const isEn = locale === 'en';
+const other: Locale = isEn ? 'pt' : 'en';
+
+const data = await loadSiteData();
+const lessonsByCourse = await listLessonsByCourse(locale);
+const courseLessons = lessonsByCourse.get(certId) ?? [];
+const lessonHref = (slug: string): string => (isEn ? `/en/lessons/${slug}` : `/lessons/${slug}`);
+const domainLessons = (domainId: string) =>
+  courseLessons.filter((item) => item.entry.data.domainId === domainId);
+const record = data.certRecords.get(certId);
+
+if (record === undefined) {
+  throw new Error(`CertificationView: unknown certification "${certId}". Check getStaticPaths.`);
+}
+
+const { cert } = record;
+const certTitle = pickLocalized(cert.title, locale);
+const certSummary = cert.summary ? pickLocalized(cert.summary, locale) : '';
+
+const studyCollection = getStudyForCert(data.graph.study, cert, locale);
+
+const relatedNotes = [...data.graph.nodes.values()]
+  .filter(
+    (node) =>
+      node.locale === locale &&
+      node.usedInCerts.some((usage) => usage.certId === certId),
+  )
+  .map((node) => ({ slug: node.slug, title: node.title, level: node.level, href: noteHref(locale, node.slug) }));
+
+const hasStudyMaterial =
+  studyCollection.flashcards.length > 0 || (studyCollection.quiz?.questions.length ?? 0) > 0;
+
+
+const providerLabel: Record<string, string> = {
+  gcp: 'Google Cloud',
+  aws: 'AWS',
+  azure: 'Microsoft Azure',
+};
+
+const statusLabel: Record<string, string> = {
+  active: isEn ? 'active' : 'ativo',
+  planned: isEn ? 'planned' : 'planejado',
+};
+
+const domains = (cert.domains ?? []).map((domain) => {
+  const noteSlugs = [...new Set(domain.notes ?? [])];
+  return {
+    id: domain.id,
+    title: pickLocalized(domain.title, locale),
+    weight: domain.weight,
+    objectives: (domain.objectives ?? []).map((objective) => pickLocalized(objective, locale)),
+    officialDocs: domain.officialDocs ?? [],
+    notes: noteSlugs.flatMap((slug) => {
+      const node =
+        data.graph.nodes.get(`${locale}/${slug}`) ?? data.graph.nodes.get(`${other}/${slug}`);
+      return node === undefined
+        ? []
+        : [{ slug, href: noteHref(node.locale, slug), title: node.title, level: node.level }];
+    }),
+  };
+});
+
+// Which tracks send readers here, derived from the track data itself.
+const relatedTracks = data.tracks.flatMap((entry) =>
+  (entry.data.relatedCerts ?? []).includes(cert.id)
+    ? [
+        {
+          id: entry.data.id,
+          href: trackHref(locale, entry.data.id),
+          title: pickLocalized(entry.data.title, locale),
+        },
+      ]
+    : [],
+);
+
+const copy = isEn
+  ? {
+      home: 'Home',
+      certifications: 'Certifications',
+      guideLabel: 'Exam guide',
+      relatedNotesTitle: 'Related notes',
+      relatedNotesNote: 'Notes that cite this certification. They are reference entries, not lessons.',
+      registrationLabel: 'Register for the exam',
+      sampleLabel: 'Questions and prep',
+      pathLabel: 'Official learning path',
+      pageLabel: 'Certification page',
+      simuladoLabel: 'Mock exam',
+      lengthLabel: 'Length',
+      priceLabel: 'Price',
+      formatLabel: 'Format',
+      validityLabel: 'Valid for',
+      languagesLabel: 'Languages',
+      domainsTitle: 'Exam domains',
+      objectivesLabel: 'Objectives',
+      notesLabel: 'Atomic notes',
+      docsLabel: 'Official documentation',
+      tracksTitle: 'Tracks that lead here',
+      studyTitle: 'Study material for this certification',
+      summaryLabel: 'What the exam tests',
+      domainProgress: 'Coverage',
+      covered: 'notes',
+      uncovered: 'no note yet',
+      statusLabel: 'Status',
+      notesEmpty: 'No note covers this domain yet.',
+      syllabusNote: 'The sections, weights and sub-areas come from the official exam guide.',
+      studyNote: 'Flashcards and quizzes built from the notes of this certification.',
+      minutesLabel: 'min',
+      lessonsLabel: 'Lessons',
+    }
+  : {
+      home: 'Início',
+      certifications: 'Certificações',
+      guideLabel: 'Guia do exame',
+      relatedNotesTitle: 'Notas relacionadas',
+      relatedNotesNote: 'Notas que citam esta certificação. São verbetes de referência, não lições.',
+      registrationLabel: 'Inscreva-se no exame',
+      sampleLabel: 'Questões e preparação',
+      pathLabel: 'Trilha oficial',
+      pageLabel: 'Página da certificação',
+      simuladoLabel: 'Simulado',
+      lengthLabel: 'Duração',
+      priceLabel: 'Preço',
+      formatLabel: 'Formato',
+      validityLabel: 'Validade',
+      languagesLabel: 'Idiomas',
+      domainsTitle: 'Domínios de prova',
+      objectivesLabel: 'Objetivos',
+      notesLabel: 'Notas atômicas',
+      docsLabel: 'Documentação oficial',
+      tracksTitle: 'Trilhas que levam até aqui',
+      studyTitle: 'Material de estudo desta certificação',
+      summaryLabel: 'O que a prova cobra',
+      domainProgress: 'Cobertura',
+      covered: 'notas',
+      uncovered: 'sem nota ainda',
+      statusLabel: 'Situação',
+      notesEmpty: 'Nenhuma nota cobre este domínio ainda.',
+      syllabusNote: 'As seções, os pesos e as subáreas vêm do guia oficial do exame.',
+      studyNote: 'Flashcards e quiz montados a partir das notas desta certificação.',
+      minutesLabel: 'min',
+      lessonsLabel: 'Lições',
+    };
+
+const examFacts = [
+  { label: copy.lengthLabel, value: cert.exam?.length },
+  { label: copy.priceLabel, value: cert.exam?.price },
+  { label: copy.formatLabel, value: cert.exam?.format },
+  { label: copy.validityLabel, value: cert.exam?.validity },
+  { label: copy.languagesLabel, value: cert.exam?.languages },
+].filter((fact): fact is { label: string; value: string } => Boolean(fact.value));
+
+const simuladoHref = isEn
+  ? `/en/certifications/${certId}/simulado`
+  : `/certifications/${certId}/simulado`;
+
+const quickLinks = [
+  { label: copy.guideLabel, href: cert.officialGuideUrl },
+  { label: copy.registrationLabel, href: cert.registrationUrl },
+  { label: copy.sampleLabel, href: cert.sampleQuestionsUrl },
+  { label: copy.pathLabel, href: cert.learningPathUrl },
+  { label: copy.pageLabel, href: cert.certificationUrl },
+  { label: copy.simuladoLabel, href: simuladoHref, internal: true },
+].filter((link): link is { label: string; href: string; internal?: boolean } => Boolean(link.href));
+
+
+const objectiveTotal = domains.reduce((sum, domain) => sum + domain.objectives.length, 0);
+const noteTotal = relatedNotes.length;
+
+const certUrl = certHref(locale, cert.id);
+const jsonLd = [
+  organizationNode(),
+  websiteNode(locale),
+  breadcrumbNode([
+    { name: copy.home, url: getLocalizedPath('/', locale) },
+    { name: copy.certifications, url: getLocalizedPath('/certifications', locale) },
+    { name: certTitle, url: certUrl },
+  ]),
+  courseNode({
+    name: certTitle,
+    description: certSummary !== '' ? certSummary : certTitle,
+    url: certUrl,
+    locale,
+  }),
+];
+---
+
+<BaseLayout
+  title={documentTitle(certTitle, locale)}
+  description={certSummary !== '' ? certSummary : certTitle}
+  locale={locale}
+  currentPath={certHref(locale, cert.id)}
+  jsonLd={jsonLd}
+>
+  <div class="wrap">
+    <nav class="crumbs t-small" aria-label={isEn ? 'Breadcrumb' : 'Trilha de navegação'} data-pagefind-ignore>
+      <a href={getLocalizedPath('/', locale)}>{copy.home}</a>
+      <span aria-hidden="true">/</span>
+      <a href={getLocalizedPath('/certifications', locale)}>{copy.certifications}</a>
+      <span aria-hidden="true">/</span>
+      <span class="crumb-here" aria-current="page">{certTitle}</span>
+    </nav>
+
+    <header class="cert-head">
+      <p class="cert-code">
+        <span>{cert.code}</span>
+        <span aria-hidden="true"> · </span>
+        {providerLabel[cert.provider] ?? cert.provider}
+      </p>
+      <h1 class="t-display">{certTitle}</h1>
+      {certSummary !== '' && <p class="t-lead cert-summary">{certSummary}</p>}
+
+      <p class="t-small cert-meta tabular-nums">
+        {statusLabel[cert.status ?? 'active']}
+        <span aria-hidden="true"> · </span>
+        {domains.length} {copy.domainsTitle.toLowerCase()}
+        <span aria-hidden="true"> · </span>
+        {objectiveTotal} {copy.objectivesLabel.toLowerCase()}
+        <span aria-hidden="true"> · </span>
+        {noteTotal} {copy.notesLabel.toLowerCase()}
+      </p>
+
+      {examFacts.length > 0 && (
+        <dl class="exam-facts">
+          {examFacts.map((fact) => (
+            <div>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      {quickLinks.length > 0 && (
+        <ul class="quick-links">
+          {quickLinks.map((link) => (
+            <li>
+              {link.internal ? (
+                <a class="link-prose" href={link.href}>{link.label}</a>
+              ) : (
+                <a class="link-prose" href={link.href} rel="noreferrer noopener" target="_blank">
+                  {link.label}
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </header>
+
+    <section class="syllabus" aria-labelledby="dcg-cert-domains">
+      <h2 id="dcg-cert-domains" class="t-head">{copy.domainsTitle}</h2>
+      <p class="t-small study-note">{copy.syllabusNote}</p>
+      {courseLessons.length === 0 && <ComingSoon label={copy.lessonsLabel} />}
+
+      <ul class="domains" role="list">
+        {domains.map((domain) => (
+          <li class="domain" id={`domain-${domain.id}`}>
+            <h3 class="domain-title">{domain.title}</h3>
+            <p class="t-small domain-meta tabular-nums">
+              {domain.weight !== undefined && (
+                <span>
+                  {domain.weight}
+                  <span aria-hidden="true"> · </span>
+                </span>
+              )}
+              {domain.objectives.length} {copy.objectivesLabel.toLowerCase()}
+              <span aria-hidden="true"> · </span>
+              {domain.notes.length > 0 ? `${domain.notes.length} ${copy.covered}` : copy.uncovered}
+            </p>
+
+            {domainLessons(domain.id).length > 0 && (
+              <ul class="domain-lessons">
+                {domainLessons(domain.id).map((item) => (
+                  <li>
+                    <a class="link-prose" href={lessonHref(item.slug)}>{item.entry.data.title}</a>
+                    <span class="t-small domain-lesson-time tabular-nums">
+                      {item.entry.data.minutes} {copy.minutesLabel}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {domain.objectives.length > 0 && (
+              <ul class="objectives">
+                {domain.objectives.map((objective) => (
+                  <li>{objective}</li>
+                ))}
+              </ul>
+            )}
+
+            {domain.notes.length === 0 ? (
+              <p class="t-small domain-empty">{copy.notesEmpty}</p>
+            ) : (
+              <ul class="domain-notes" aria-label={copy.notesLabel}>
+                {domain.notes.map((note) => (
+                  <li>
+                    <a class="link-prose" href={note.href}>
+                      {note.title}
+                    </a>
+                    <span class="t-small note-level tabular-nums">{note.level}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {domain.officialDocs.length > 0 && (
+              <ul class="domain-docs" aria-label={copy.docsLabel}>
+                {domain.officialDocs.map((doc) => (
+                  <li>
+                    <a class="t-small doc-link" href={doc.url} rel="noreferrer noopener" target="_blank">
+                      {doc.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    {hasStudyMaterial && (
+    <section class="study" aria-labelledby="dcg-cert-study">
+      <h2 id="dcg-cert-study" class="t-head">{copy.studyTitle}</h2>
+      <p class="t-small study-note">{copy.studyNote}</p>
+
+      <NoteStudyTabs
+        client:load
+        locale={locale}
+        showNote={false}
+        flashcards={studyCollection.flashcards}
+        quiz={studyCollection.quiz}
+      />
+    </section>
+    )}
+
+    {relatedNotes.length > 0 && (
+    <section class="related-notes" aria-labelledby="dcg-cert-notes">
+      <h2 id="dcg-cert-notes" class="t-head">{copy.relatedNotesTitle}</h2>
+      <p class="t-small study-note">{copy.relatedNotesNote}</p>
+      <ul class="domain-notes">
+        {relatedNotes.map((note) => (
+          <li>
+            <a class="link-prose" href={note.href}>{note.title}</a>
+            <span class="t-small note-level tabular-nums">{note.level}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+    )}
+
+    {
+      relatedTracks.length > 0 && (
+        <section class="tracks" aria-labelledby="dcg-cert-tracks">
+          <h2 id="dcg-cert-tracks" class="t-head">
+            {copy.tracksTitle}
+          </h2>
+          <ul class="tracks-list">
+            {relatedTracks.map((track) => (
+              <li>
+                <a class="track-link" href={track.href}>
+                  {track.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-block: clamp(0.75rem, 2vw, 1.25rem) 0;
+    color: var(--ink-muted);
+  }
+
+  .crumbs a:hover {
+    color: var(--accent);
+  }
+
+  .crumb-here {
+    color: var(--ink-secondary);
+  }
+
+  .cert-head {
+    padding-block: clamp(1rem, 2.5vw, 2rem) 0;
+  }
+
+  .cert-code {
+    font-family: var(--font-serif), serif;
+    font-size: var(--step-small);
+    line-height: 1.3;
+    color: var(--ink-muted);
+    margin: 0 0 0.15rem;
+  }
+
+  .cert-summary {
+    max-width: 52ch;
+    margin-block-start: 0.75rem;
+    color: var(--ink-secondary);
+  }
+
+  .cert-meta {
+    margin-block-start: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .cert-guide {
+    margin-block-start: 0.75rem;
+  }
+
+  .study {
+    margin-block-start: var(--section-gap);
+  }
+
+  .study-note {
+    max-width: var(--measure);
+    margin-block-start: 0.5rem;
+    color: var(--ink-muted);
+  }
+
+  .domains {
+    list-style: none;
+    margin: 0;
+    margin-block-start: var(--block-gap);
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--block-gap);
+  }
+
+  .domain-title {
+    font-family: var(--font-serif), serif;
+    font-size: var(--step-lead);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+
+  .domain-meta {
+    margin-block-start: 0.35rem;
+    color: var(--ink-muted);
+  }
+
+  .objectives {
+    margin-block-start: 0.65rem;
+    padding-inline-start: 1.1rem;
+    max-width: var(--measure);
+    list-style: disc;
+    font-size: var(--step-body);
+    line-height: var(--leading-body);
+    color: var(--ink-secondary);
+  }
+
+  .objectives li + li {
+    margin-block-start: 0.2rem;
+  }
+
+  .objectives li::marker {
+    color: var(--accent);
+  }
+
+  .domain-notes {
+    list-style: none;
+    margin: 0;
+    margin-block-start: 0.65rem;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .note-level {
+    margin-inline-start: 0.5rem;
+    color: var(--ink-muted);
+  }
+
+  .domain-empty {
+    margin-block-start: 0.65rem;
+    color: var(--ink-muted);
+  }
+
+  .domain-docs {
+    list-style: none;
+    margin: 0;
+    margin-block-start: 0.5rem;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .doc-link {
+    color: var(--ink-secondary);
+  }
+
+  .doc-link:hover {
+    color: var(--accent);
+  }
+
+  .tracks {
+    margin-block-start: var(--section-gap);
+  }
+
+  .tracks-list {
+    list-style: none;
+    margin: 0;
+    margin-block-start: clamp(0.75rem, 2vw, 1.25rem);
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.75rem;
+  }
+
+  .track-link:hover {
+    color: var(--accent);
+  }
+
+  .exam-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, max-content));
+    gap: 0.75rem 2.5rem;
+    margin: 1.25rem 0 0;
+  }
+
+  .exam-facts div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .exam-facts dt {
+    font-size: var(--step-small);
+    color: var(--ink-muted);
+  }
+
+  .exam-facts dd {
+    margin: 0;
+    font-size: var(--step-small);
+    color: var(--ink);
+  }
+
+  .quick-links {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+  }
+
+  .related-notes {
+    margin-block-start: var(--section-gap);
+  }
+  .syllabus {
+    margin-block-start: var(--section-gap);
+  }
+
+</style>

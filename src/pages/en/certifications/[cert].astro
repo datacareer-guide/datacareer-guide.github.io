@@ -1,0 +1,18 @@
+---
+/** Thin route: one EN certification page per cert id. */
+import type { GetStaticPaths } from 'astro';
+
+import { loadSiteData } from '@/lib/content-loader';
+import CertificationView from '@/views/CertificationView.astro';
+
+export const getStaticPaths = (async () => {
+  const data = await loadSiteData();
+  return [...data.certRecords.values()].map(({ cert }) => ({
+    params: { cert: cert.id },
+  }));
+}) satisfies GetStaticPaths;
+
+const certId = Astro.params.cert ?? '';
+---
+
+<CertificationView locale="en" certId={certId} />

@@ -1,0 +1,244 @@
+---
+/**
+ * Certifications index. Each entry states what the exam actually tests, how many
+ * domains it has, and how many atomic notes already cover those domains — so a
+ * reader can see the study material before committing.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { loadSiteData } from '@/lib/content-loader';
+import { certHref, noteHref } from '@/lib/graph';
+import { documentTitle, getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEn = locale === 'en';
+
+const data = await loadSiteData();
+const other: Locale = isEn ? 'pt' : 'en';
+
+const providerLabel: Record<string, string> = {
+  gcp: 'Google Cloud',
+  aws: 'AWS',
+  azure: 'Microsoft Azure',
+};
+
+const statusLabel: Record<string, string> = {
+  active: isEn ? 'active' : 'ativo',
+  planned: isEn ? 'planned' : 'planejado',
+};
+
+const certs = [...data.certRecords.values()].map(({ cert }) => {
+  const noteSlugs = new Set((cert.domains ?? []).flatMap((domain) => domain.notes ?? []));
+
+  return {
+    id: cert.id,
+    href: certHref(locale, cert.id),
+    code: cert.code,
+    provider: cert.provider,
+    status: cert.status ?? 'active',
+    title: pickLocalized(cert.title, locale),
+    summary: cert.summary ? pickLocalized(cert.summary, locale) : '',
+    guideUrl: cert.officialGuideUrl,
+    domainCount: (cert.domains ?? []).length,
+    noteCount: noteSlugs.size,
+    domains: (cert.domains ?? []).map((domain) => ({
+      id: domain.id,
+      weight: domain.weight,
+      title: pickLocalized(domain.title, locale),
+      objectiveCount: (domain.objectives ?? []).length,
+      noteCount: (domain.notes ?? []).length,
+    })),
+    notes: [...noteSlugs].flatMap((slug) => {
+      const node = data.graph.nodes.get(`${locale}/${slug}`) ?? data.graph.nodes.get(`${other}/${slug}`);
+      return node === undefined ? [] : [{ slug, href: noteHref(node.locale, slug), title: node.title }];
+    }),
+  };
+});
+
+const providerCounts = certs.reduce<Record<string, number>>((counts, cert) => {
+  counts[cert.provider] = (counts[cert.provider] ?? 0) + 1;
+  return counts;
+}, {});
+
+const copy = isEn
+  ? {
+      title: 'Certifications',
+      description:
+        'Google Cloud, AWS and Microsoft Azure data certifications mapped domain by domain onto shared atomic notes, with aggregated flashcards and quiz material.',
+      lead: 'Each certification lists its exam domains, the objectives inside them and the atomic notes that cover them. Study material from those notes is aggregated on the certification page, so a domain is either covered or visibly missing.',
+      domainsLabel: 'domains',
+      notesLabel: 'notes',
+      guideLabel: 'Official exam guide',
+      openLabel: 'Open certification',
+      notesCoverage: 'Notes covering this certification',
+      statusLabel: 'Status',
+    }
+  : {
+      title: 'Certificações',
+      description:
+        'Certificações de dados do Google Cloud, AWS e Microsoft Azure mapeadas domínio a domínio sobre notas atômicas compartilhadas, com flashcards e quiz agregados.',
+      lead: 'Cada certificação lista seus domínios de prova, os objetivos dentro deles e as notas atômicas que os cobrem. O material de estudo dessas notas é agregado na página da certificação, então um domínio está coberto ou visivelmente em falta.',
+      domainsLabel: 'domínios',
+      notesLabel: 'notas',
+      guideLabel: 'Guia oficial do exame',
+      openLabel: 'Abrir certificação',
+      notesCoverage: 'Notas que cobrem esta certificação',
+      statusLabel: 'Situação',
+    };
+---
+
+<BaseLayout
+  title={documentTitle(copy.title, locale)}
+  description={copy.description}
+  locale={locale}
+  currentPath={getLocalizedPath('/certifications', locale)}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="t-display">{copy.title}</h1>
+      <p class="t-lead page-lead">{copy.lead}</p>
+      <p class="t-small page-counts tabular-nums">
+        {
+          Object.entries(providerCounts).map(([provider, count], index) => (
+            <span class="provider">
+              {index > 0 && (
+                <span class="provider-sep" aria-hidden="true">
+                  ·
+                </span>
+              )}
+              {providerLabel[provider] ?? provider} {count}
+            </span>
+          ))
+        }
+      </p>
+    </header>
+
+    <ul class="certs" role="list">
+      {
+        certs.map((cert) => (
+          <li class="cert">
+            <p class="cert-code">
+              <a href={cert.href}>{cert.code}</a>
+            </p>
+            <h2 class="t-head cert-title">
+              <a class="cert-link" href={cert.href}>
+                {cert.title}
+              </a>
+            </h2>
+            <p class="t-small cert-meta tabular-nums">
+              {providerLabel[cert.provider] ?? cert.provider}
+              <span aria-hidden="true"> · </span>
+              {statusLabel[cert.status]}
+              <span aria-hidden="true"> · </span>
+              {cert.domainCount} {copy.domainsLabel}
+              <span aria-hidden="true"> · </span>
+              {cert.noteCount} {copy.notesLabel}
+            </p>
+
+            {cert.summary !== '' && <p class="t-body cert-summary">{cert.summary}</p>}
+
+            <p class="cert-foot">
+              <a class="link-prose" href={cert.href}>
+                {copy.openLabel}
+              </a>
+              {cert.guideUrl !== undefined && (
+                <a
+                  class="t-small cert-guide"
+                  href={cert.guideUrl}
+                  rel="noreferrer noopener"
+                  target="_blank"
+                >
+                  {copy.guideLabel}
+                </a>
+              )}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-block: clamp(1rem, 2.5vw, 2rem) 0;
+  }
+
+  .page-lead {
+    max-width: 56ch;
+    margin-block-start: 0.75rem;
+    color: var(--ink-secondary);
+  }
+
+  .page-counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-block-start: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .provider {
+    display: inline-flex;
+    gap: 0.75rem;
+  }
+
+  .provider-sep {
+    color: var(--ink-muted);
+  }
+
+  .certs {
+    list-style: none;
+    margin: 0;
+    margin-block-start: var(--section-gap);
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--section-gap);
+  }
+
+  .cert-code {
+    font-family: var(--font-serif), serif;
+    font-size: var(--step-small);
+    line-height: 1.3;
+    color: var(--ink-muted);
+    margin: 0 0 0.15rem;
+  }
+
+  .cert-code a:hover {
+    color: var(--accent);
+  }
+
+  .cert-link:hover {
+    color: var(--accent);
+  }
+
+  .cert-meta {
+    margin-block-start: 0.4rem;
+    color: var(--ink-muted);
+  }
+
+  .cert-summary {
+    margin-block-start: 0.75rem;
+    color: var(--ink-secondary);
+  }
+
+  .cert-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 1.75rem;
+    margin-block-start: clamp(0.75rem, 2vw, 1.25rem);
+  }
+
+  .cert-guide {
+    color: var(--ink-muted);
+  }
+
+  .cert-guide:hover {
+    color: var(--accent);
+  }
+</style>

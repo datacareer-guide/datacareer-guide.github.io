@@ -1,0 +1,421 @@
+---
+/**
+ * Contributing guide. It documents the exact shapes the Content Layer accepts —
+ * a note with wikilinks, a track with tiers and modules, a certification with
+ * domains, a study file with flashcards and quiz — because those shapes are
+ * validated at build time and a mismatch fails the build rather than the reader.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { documentTitle, getLocalizedPath, type Locale } from '@/lib/i18n';
+import { REPO_URL } from '@/lib/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEn = locale === 'en';
+
+const notesDir = 'src/content/notes/pt/<slug>.md';
+const notesEnDir = 'src/content/notes/en/<slug>.md';
+
+const escapeHtml = (value: string): string =>
+  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+const samples = {
+  note: `---
+title: SCD tipo 2
+summary: Guardar o histórico de uma dimensão com valid_from, valid_to e is_current.
+level: '201'          # 101 | 201 | 301 | meta
+tags: [modelagem, scd]
+status: published
+updatedAt: 2026-12-01
+refs:
+  - title: Kimball Group — Slowly Changing Dimensions
+    url: https://www.kimballgroup.com/2008/02/slowly-changing-dimensions/
+    kind: official-docs   # official-docs | book | article | video | repo
+---
+
+Um cliente muda de plano. Se a dimensão sobrescreve o valor antigo, todo
+relatório histórico passa a mentir. Veja também [[dimensional-modeling]] e
+[[incremental-load|Carga incremental]].`,
+  track: `id: data-engineer
+order: 1
+title: { pt: Engenharia de Dados, en: Data Engineering }
+subtitle: { pt: Do ACID ao streaming, en: From ACID to streaming }
+accent: accent            # accent | branch | cert
+relatedCerts: [gcp-pde]
+tiers:
+  - id: de-201
+    code: '201'           # 101 | 201 | 301 | branch
+    title: { pt: Intermediário, en: Intermediate }
+    modules:
+      - id: de-201-modeling
+        title: { pt: Modelagem de Dados, en: Data Modeling }
+        summary: { pt: Normalização e SCD., en: Normalization and SCD. }
+        notes: [dimensional-modeling, scd-type-2]
+        requires: [de-101-pipelines]`,
+  cert: `id: gcp-pde
+provider: gcp              # gcp | aws | azure
+code: PDE
+title: { pt: Google Cloud Professional Data Engineer, en: Google Cloud Professional Data Engineer }
+summary: { pt: Prova de arquitetura., en: A design exam. }
+officialGuideUrl: https://cloud.google.com/learn/certification/data-engineer
+status: active             # active | planned
+domains:
+  - id: pde-store
+    weight: '~22%'
+    title: { pt: Armazenar os dados, en: Storing the data }
+    objectives:
+      - { pt: Modelar tabelas analíticas., en: Model analytical tables. }
+    notes: [dimensional-modeling, scd-type-2]
+    officialDocs:
+      - title: BigQuery table partitioning
+        url: https://cloud.google.com/bigquery/docs/partitioned-tables`,
+  study: `noteId: scd-type-2        # or certId: gcp-pde
+flashcards:
+  - id: scd2-f01
+    difficulty: easy       # easy | medium | hard
+    front: { pt: O que a SCD tipo 2 preserva?, en: What does SCD type 2 preserve? }
+    back: { pt: O histórico., en: The history. }
+quiz:
+  - id: scd2-q01
+    question: { pt: Qual intervalo evita sobreposição?, en: Which interval avoids overlap? }
+    options:
+      - { id: a, text: { pt: Fechado, en: Closed } }
+      - { id: b, text: { pt: Meio-aberto, en: Half-open } }
+    answer: b
+    explanation: { pt: >= valid_from AND < valid_to., en: >= valid_from AND < valid_to. }`,
+};
+
+const copy = isEn
+  ? {
+      title: 'Contributing',
+      description:
+        'How to contribute atomic notes with [[wikilinks]], tracks, certifications and flashcard/quiz decks to Linhagem through a GitHub pull request. Includes the exact YAML shapes the build validates.',
+      lead: 'Every page on this site is generated from files in the repository. A contribution is a pull request that adds or fixes one of four kinds of file: an atomic note, a track, a certification, or a study deck. If the shape is wrong, the build fails before anything is published.',
+      rulesTitle: 'What makes a note atomic',
+      rules: [
+        'One question per note. If the title needs an "and", it is two notes.',
+        'Under eight minutes of reading. Depth belongs in the references, not in the paragraph count.',
+        'Every claim about a tool links to its official documentation in refs, not in the prose.',
+        'Link to the neighbours with [[slug]] instead of repeating their content.',
+        'Write both locales, or the build serves the other one behind a "translation pending" banner. The English page never 404s.',
+      ],
+      layoutTitle: 'Where files live',
+      layoutRows: [
+        [notesDir, 'Atomic note, Portuguese. The file name is the wikilink slug.'],
+        [notesEnDir, 'The same note in English. Same slug, same structure.'],
+        ['src/content/tracks/<track>.yaml', 'Tiers, modules, prerequisites, branches and related certifications.'],
+        ['src/content/certifications/<cert>.yaml', 'Exam domains, objectives, note coverage and official docs.'],
+        ['src/content/study/<slug>.yaml', 'Flashcards and quiz for one note, or a deck pinned to a certification.'],
+      ],
+      noteTitle: 'An atomic note',
+      trackTitle: 'A track module',
+      certTitle: 'A certification domain',
+      studyTitle: 'A study deck',
+      linksTitle: 'Wikilinks',
+      linksBody:
+        '[[slug]] becomes a link to the same locale, and [[slug|Label]] keeps your label. Links are parsed out of Markdown text, never inside code fences, and they become graph edges: backlinks, the local graph and this site\'s search all derive from them. A link to a slug that does not exist yet still renders as a pill, so you can write the link before the note.',
+      processTitle: 'The pull request',
+      processSteps: [
+        'Fork the repository and branch from main: git switch -c feat/note-your-slug.',
+        'Add the files. Keep one logical change per pull request; a note plus the module that points at it is one change.',
+        'Run bun install once, then bun run check and bun run build. Both must exit 0.',
+        'Open the pull request and describe what a reader will be able to do after reading it.',
+        'A reviewer checks the claims against the references, the bilingual pair, and the accessibility of any new interactive element.',
+      ],
+      commandsTitle: 'Commands',
+      checklistTitle: 'Review checklist',
+      checklist: [
+        'The note answers exactly one question and states it in the first paragraph.',
+        'Every reference resolves, and the claim it supports is visible next to it.',
+        'Both locales exist, with the same slugs and the same wikilinks.',
+        'New track modules declare requires, so the atlas can draw the prerequisite.',
+        'Flashcard ids and quiz answer ids are unique across the whole study folder.',
+        'bun run check and bun run build exit 0, and dist contains the new routes.',
+      ],
+      translationTitle: 'Translations',
+      translationBody:
+        'Portuguese is the default locale and lives at the root; English lives under /en/. A missing translation falls back to Portuguese and shows a banner with a link to the file that needs translating, so an untranslated note is discoverable work rather than a broken page.',
+      conductTitle: 'Code of conduct',
+      conductBody:
+        'Be precise, be kind, and assume the reader is competent but new to this specific tool. Reports of inaccurate content are welcome and are handled in the open.',
+      repoLabel: 'Open the repository',
+      issuesLabel: 'Open an issue',
+      templatesNote:
+        'There are issue forms for an epic, a subissue and a bug. The subissue form asks for the area, the acceptance criteria and the dependencies, because an issue without a verifiable criterion is a wish.',
+    }
+  : {
+      title: 'Como contribuir',
+      description:
+        'Como contribuir com notas atômicas usando [[wikilinks]], trilhas, certificações e baralhos de flashcards e quiz para o Linhagem em um pull request no GitHub. Inclui os formatos YAML exatos que o build valida.',
+      lead: 'Toda página deste site é gerada a partir de arquivos no repositório. Uma contribuição é um pull request que adiciona ou corrige um dos quatro tipos de arquivo: uma nota atômica, uma trilha, uma certificação ou um baralho de estudo. Se o formato estiver errado, o build falha antes de qualquer publicação.',
+      rulesTitle: 'O que torna uma nota atômica',
+      rules: [
+        'Uma pergunta por nota. Se o título precisa de "e", são duas notas.',
+        'Menos de oito minutos de leitura. Profundidade mora nas referências, não na contagem de parágrafos.',
+        'Toda afirmação sobre uma ferramenta linka a documentação oficial em refs, não no meio do texto.',
+        'Linke as vizinhas com [[slug]] em vez de repetir o conteúdo delas.',
+        'Escreva os dois idiomas, ou o build serve o outro atrás de um aviso de "tradução pendente". A página em inglês nunca dá 404.',
+      ],
+      layoutTitle: 'Onde ficam os arquivos',
+      layoutRows: [
+        [notesDir, 'Nota atômica em português. O nome do arquivo é o slug do wikilink.'],
+        [notesEnDir, 'A mesma nota em inglês. Mesmo slug, mesma estrutura.'],
+        ['src/content/tracks/<track>.yaml', 'Níveis, módulos, pré-requisitos, ramos e certificações relacionadas.'],
+        ['src/content/certifications/<cert>.yaml', 'Domínios de prova, objetivos, cobertura por notas e docs oficiais.'],
+        ['src/content/study/<slug>.yaml', 'Flashcards e quiz de uma nota, ou um baralho preso a uma certificação.'],
+      ],
+      noteTitle: 'Uma nota atômica',
+      trackTitle: 'Um módulo de trilha',
+      certTitle: 'Um domínio de certificação',
+      studyTitle: 'Um baralho de estudo',
+      linksTitle: 'Wikilinks',
+      linksBody:
+        '[[slug]] vira um link para o mesmo idioma, e [[slug|Rótulo]] mantém o seu rótulo. Os links são extraídos do texto Markdown, nunca de dentro de blocos de código, e viram arestas do grafo: backlinks, grafo local e a busca do site derivam deles. Um link para um slug que ainda não existe continua renderizando como pílula, então você pode escrever o link antes da nota.',
+      processTitle: 'O pull request',
+      processSteps: [
+        'Faça um fork do repositório e crie um branch a partir da main: git switch -c feat/nota-seu-slug.',
+        'Adicione os arquivos. Uma mudança lógica por pull request; uma nota mais o módulo que aponta para ela é uma mudança.',
+        'Rode bun install uma vez, depois bun run check e bun run build. Os dois precisam sair com código 0.',
+        'Abra o pull request e descreva o que o leitor conseguirá fazer depois de ler.',
+        'A revisão confere as afirmações contra as referências, o par bilíngue e a acessibilidade de qualquer elemento interativo novo.',
+      ],
+      commandsTitle: 'Comandos',
+      checklistTitle: 'Checklist de revisão',
+      checklist: [
+        'A nota responde exatamente a uma pergunta e a enuncia no primeiro parágrafo.',
+        'Toda referência resolve, e a afirmação que ela sustenta está visível ao lado.',
+        'Os dois idiomas existem, com os mesmos slugs e os mesmos wikilinks.',
+        'Módulos novos de trilha declaram requires, para o atlas desenhar o pré-requisito.',
+        'Os ids de flashcard e de resposta do quiz são únicos em toda a pasta de estudo.',
+        'bun run check e bun run build saem com 0, e dist contém as rotas novas.',
+      ],
+      translationTitle: 'Traduções',
+      translationBody:
+        'O português é o idioma padrão e fica na raiz; o inglês fica em /en/. Uma tradução ausente cai para o português e mostra um aviso com link para o arquivo que precisa de tradução, então uma nota não traduzida é trabalho descoberto, não página quebrada.',
+      conductTitle: 'Código de conduta',
+      conductBody:
+        'Seja preciso, seja gentil, e assuma que o leitor é competente mas novo nesta ferramenta específica. Relatos de conteúdo impreciso são bem-vindos e tratados em público.',
+      repoLabel: 'Abrir o repositório',
+      issuesLabel: 'Abrir uma issue',
+      templatesNote:
+        'Existem formulários de issue para épico, subissue e bug. O de subissue pede a área, os critérios de aceite e as dependências, porque issue sem critério verificável é desejo.',
+    };
+
+const blocks = [
+  { key: 'note', title: copy.noteTitle, code: samples.note },
+  { key: 'track', title: copy.trackTitle, code: samples.track },
+  { key: 'cert', title: copy.certTitle, code: samples.cert },
+  { key: 'study', title: copy.studyTitle, code: samples.study },
+];
+---
+
+<BaseLayout
+  title={documentTitle(copy.title, locale)}
+  description={copy.description}
+  locale={locale}
+  currentPath={getLocalizedPath('/contributing', locale)}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="t-display">{copy.title}</h1>
+      <p class="t-lead page-lead">{copy.lead}</p>
+      <p class="head-links t-small">
+        <a class="link-prose" href={REPO_URL} rel="noreferrer noopener" target="_blank">
+          {copy.repoLabel}
+        </a>
+        <a class="link-prose" href={`${REPO_URL}/issues/new/choose`} rel="noreferrer noopener" target="_blank">
+          {copy.issuesLabel}
+        </a>
+      </p>
+      <p class="t-small templates-note">{copy.templatesNote}</p>
+    </header>
+
+    <div class="longform">
+      <section aria-labelledby="contributing-rules">
+        <h2 id="contributing-rules" class="t-head">{copy.rulesTitle}</h2>
+        <ul>
+          {copy.rules.map((rule) => (
+            <li>{rule}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="contributing-layout">
+        <h2 id="contributing-layout" class="t-head">{copy.layoutTitle}</h2>
+        <ul class="paths" role="list">
+          {
+            copy.layoutRows.map((row) => (
+              <li>
+                <p class="path">
+                  <code>{row[0]}</code>
+                </p>
+                <p class="path-purpose">{row[1]}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      {
+        blocks.map((block) => (
+          <section aria-labelledby={`contributing-${block.key}`}>
+            <h2 id={`contributing-${block.key}`} class="t-head">
+              {block.title}
+            </h2>
+            <pre tabindex="0">
+              <code set:html={escapeHtml(block.code)} />
+            </pre>
+          </section>
+        ))
+      }
+
+      <section aria-labelledby="contributing-wikilinks">
+        <h2 id="contributing-wikilinks" class="t-head">
+          {copy.linksTitle}
+        </h2>
+        <p>{copy.linksBody}</p>
+      </section>
+
+      <section aria-labelledby="contributing-process">
+        <h2 id="contributing-process" class="t-head">
+          {copy.processTitle}
+        </h2>
+        <ol>
+          {copy.processSteps.map((step) => (
+            <li>{step}</li>
+          ))}
+        </ol>
+      </section>
+
+      <section aria-labelledby="contributing-commands">
+        <h2 id="contributing-commands" class="t-head">
+          {copy.commandsTitle}
+        </h2>
+        <pre tabindex="0">
+          <code set:html={escapeHtml('bun install\nbun run check\nbun run build')} />
+        </pre>
+      </section>
+
+      <section aria-labelledby="contributing-checklist">
+        <h2 id="contributing-checklist" class="t-head">
+          {copy.checklistTitle}
+        </h2>
+        <ul>
+          {copy.checklist.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="contributing-translations">
+        <h2 id="contributing-translations" class="t-head">
+          {copy.translationTitle}
+        </h2>
+        <p>{copy.translationBody}</p>
+      </section>
+
+      <section aria-labelledby="contributing-conduct">
+        <h2 id="contributing-conduct" class="t-head">
+          {copy.conductTitle}
+        </h2>
+        <p>{copy.conductBody}</p>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-block: clamp(1rem, 2.5vw, 2rem) 0;
+  }
+
+  .page-lead {
+    max-width: 58ch;
+    margin-block-start: 0.75rem;
+    color: var(--ink-secondary);
+  }
+
+  .head-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    margin-block-start: 1rem;
+  }
+
+  .longform ul,
+  .longform ol {
+    padding-inline-start: 1.2rem;
+    font-size: var(--step-body);
+    line-height: 1.6;
+  }
+
+  .longform ul {
+    list-style: disc;
+  }
+
+  .longform ol {
+    list-style: decimal;
+  }
+
+  .longform li + li {
+    margin-block-start: 0.4rem;
+  }
+
+  .longform li::marker {
+    color: var(--accent);
+  }
+
+  .longform h2 + ul,
+  .longform h2 + ol,
+  .longform h2 + pre {
+    margin-block-start: 0.6rem;
+  }
+
+  .longform pre {
+    background-color: var(--code-bg);
+    color: var(--code-fg);
+    font-size: var(--step-small);
+    line-height: 1.6;
+    overflow-x: auto;
+    padding: 1rem 1.25rem;
+  }
+
+  .longform code {
+    font-size: 0.9em;
+  }
+
+  .longform pre code {
+    font-size: inherit;
+  }
+
+  .longform ul.paths {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .longform .paths p {
+    margin-block-start: 0;
+  }
+
+  .path {
+    word-break: break-word;
+  }
+
+  .paths .path-purpose {
+    margin-block-start: 0.15rem;
+    color: var(--ink-secondary);
+    font-size: var(--step-small);
+    line-height: 1.5;
+  }
+
+  .templates-note {
+    margin-block-start: 0.6rem;
+    color: var(--ink-muted);
+  }
+</style>

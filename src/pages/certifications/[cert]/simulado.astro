@@ -1,0 +1,18 @@
+---
+/**
+ * The simulado of a certification: the mock exam that closes the course. Until
+ * the question bank exists the page states that plainly, because a mock exam
+ * without questions is not a mock exam.
+ */
+import { loadSiteData } from '@/lib/content-loader';
+import SimuladoView from '@/views/SimuladoView.astro';
+
+export async function getStaticPaths() {
+  const data = await loadSiteData();
+  return [...data.certRecords.keys()].map((cert) => ({ params: { cert } }));
+}
+
+const { cert } = Astro.params;
+---
+
+<SimuladoView locale="pt" certId={cert ?? ''} />
