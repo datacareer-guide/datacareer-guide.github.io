@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "linhagem",
+  "compatibility_date": "2026-12-01",
+  // The site is static today: Workers serves the built files and nothing runs.
+  // The first dynamic route (the waitlist) turns this into a Worker with assets.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

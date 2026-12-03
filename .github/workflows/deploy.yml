@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Deploy to Cloudflare
 
 on:
   push:
@@ -8,51 +8,39 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+  deployments: write
 
 # One deploy at a time; a newer push to main supersedes an in-flight one.
 concurrency:
-  group: pages
+  group: deploy
   cancel-in-progress: true
 
 jobs:
-  build:
-    name: Build static site
+  deploy:
+    name: Build and deploy
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
 
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
 
-      - name: Install dependencies
+      - name: Install
         run: bun install --frozen-lockfile
 
-      # `bun run build` is `astro build && pagefind --site dist`, so the
-      # Pagefind index lands inside dist/ and ships with the artifact.
-      - name: Build (astro build + pagefind index)
+      - name: Check
+        run: |
+          bunx astro check
+          bunx svelte-check --tsconfig ./tsconfig.json
+          bun run test
+
+      - name: Build
         run: bun run build
 
-      - name: Verify the Pagefind index is inside dist
-        run: test -f dist/pagefind/pagefind.js
-
-      - uses: actions/upload-pages-artifact@v3
+      - name: Deploy
+        uses: cloudflare/wrangler-action@v3
         with:
-          path: dist
-
-  deploy:
-    name: Deploy to Pages
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy

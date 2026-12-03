@@ -6,8 +6,10 @@ original milestone plan, kept for the rationale; the status below says what actu
 
 ## 1. Goals and constraints
 
-- **Static first.** The whole site must be buildable to plain files and servable from GitHub Pages
-  with no runtime server. Search, routing, and filters must work without a backend.
+- **Static first.** Every page must build to plain files and work with no runtime server: search,
+  routing and filters run in the browser. Hosting is Cloudflare Workers with static assets, so a
+  server is available when a feature genuinely needs one (the waitlist, progress sync) without
+  changing the shape of the site.
 - **Content is the product.** Adding a note, track, certification, or study resource must require
   editing Markdown + frontmatter only — never Svelte or build code.
 - **Bilingual.** PT-BR is the default locale at `/`; English lives under `/en/`. Both locales share
@@ -338,9 +340,10 @@ network calls to Google are made beyond the container itself.
 ## 10. Build, quality gates, deploy
 
 `bun run check` → `astro sync && astro check && svelte-check`; `bun test` → Vitest; `bun run build`
-→ Astro build + Pagefind. Deploy is GitHub Pages publishing `dist/`, with `public/CNAME`
-(`datacareer.guide`) and `public/.nojekyll` copied verbatim so Pages serves `_astro/` assets.
-`main` is the deploy branch; `feat/*` branches are verified locally before merge.
+→ Astro build + Pagefind. Deploy is `wrangler deploy` against `wrangler.jsonc`, which serves
+`dist/` as static assets; the Worker script exists only when a dynamic route does. `main` is the
+deploy branch; `feat/*` branches are verified locally before merge. The GitHub Pages workflow is in
+the history if it is ever needed as a fallback.
 
 ## 11. Milestones
 
