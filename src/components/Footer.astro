@@ -18,6 +18,7 @@ const links = [
   { label: 'MIT License', href: `${REPO_URL}/blob/main/LICENSE`, external: true },
   { label: 'Contributors', href: `${REPO_URL}/blob/main/CONTRIBUTORS.md`, external: true },
   { label: t(locale, 'footer.contribute'), href: getLocalizedPath('/contributing', locale), external: false },
+  { label: locale === 'en' ? 'Progress' : 'Progresso', href: getLocalizedPath('/progresso', locale), external: false },
   {
     label: locale === 'en' ? 'Waitlist' : 'Lista de espera',
     href: locale === 'en' ? '/en/waitlist' : '/lista-de-espera',

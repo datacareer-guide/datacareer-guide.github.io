@@ -1,0 +1,169 @@
+---
+/**
+ * Where progress lives without an account. Every statement here is a fact about
+ * the code, not a plan: `dcg:study:v1` in localStorage, written by the quiz, the
+ * flashcard verdicts and the project mark, never sent anywhere.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Plate from '@/components/ds/Plate.svelte';
+import { documentTitle, getLocalizedPath, type Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEn = locale === 'en';
+
+const currentPath = isEn ? '/en/progress' : '/progresso';
+const alternatePt = '/progresso';
+const alternateEn = '/en/progress';
+
+const copy = isEn
+  ? {
+      title: 'How progress works',
+      description:
+        'Progress lives in this browser, not on a server. What is recorded, what completes a lesson, how to move it to another device and what happens when you clear site data.',
+      lead: 'There is no account yet, so your progress lives in this browser. Nothing is sent to a server, and nothing is lost by reading quietly.',
+      sections: [
+        {
+          title: 'What is recorded',
+          paragraphs: [
+            'Four things, all inside one localStorage key on your device (`dcg:study:v1`): a lesson whose quiz you finished, a flashcard you judged as known, a course project you marked as delivered, and the quiz results that come with them.',
+            'A lesson is only complete when you answer every question of its quiz. There is no checkbox, because a lesson you skipped past has not been studied.',
+          ],
+        },
+        {
+          title: 'What is not recorded',
+          paragraphs: [
+            'Nothing about your reading: no page views, no time on page, no scroll depth. Closing the tab keeps what you finished and drops nothing else.',
+            'No name, no e-mail, no address. The site cannot tell who you are between one visit and the next, only what this browser has marked.',
+          ],
+        },
+        {
+          title: 'One device, and one browser',
+          paragraphs: [
+            'The same person in another browser, in a private window, or on another computer starts at zero. Clearing site data erases progress, and so does the browser evicting storage when the disk is full.',
+            'That is the whole reason the Login exists: an account moves these marks to a server so they follow you. The account page says plainly that this sync is not built yet.',
+          ],
+        },
+        {
+          title: 'Moving it by hand',
+          paragraphs: [
+            'The Progresso menu exports the marks as JSON and imports them back. Copy the file before changing computers, format a disk, or clear the browser: importing a snapshot restores every mark it carries.',
+            'The same menu has Reset, which erases everything this browser holds. It asks first, and it cannot be undone.',
+          ],
+        },
+      ],
+      menuLabel: 'Open the progress menu',
+      menuHint: 'The menu in the navbar holds export, import and reset.',
+      tracksLabel: 'See the tracks',
+    }
+  : {
+      title: 'Como o progresso funciona',
+      description:
+        'O progresso vive neste navegador, não em um servidor. O que é registrado, o que conclui uma lição, como levar para outro aparelho e o que acontece ao limpar os dados do site.',
+      lead: 'Ainda não existe conta, então seu progresso vive neste navegador. Nada é enviado a um servidor, e ler não perde nada.',
+      sections: [
+        {
+          title: 'O que é registrado',
+          paragraphs: [
+            'Quatro coisas, todas dentro de uma chave do localStorage do seu aparelho (`dcg:study:v1`): a lição cujo quiz você terminou, o cartão que você julgou saber, o projeto de curso que você marcou como entregue e os resultados de quiz que vêm junto.',
+            'Uma lição só fica concluída quando você responde todas as perguntas do quiz dela. Não existe caixa de seleção, porque lição que você pulou não foi estudada.',
+          ],
+        },
+        {
+          title: 'O que não é registrado',
+          paragraphs: [
+            'Nada sobre a sua leitura: nenhuma página vista, nenhum tempo na página, nenhuma profundidade de rolagem. Fechar a aba guarda o que você concluiu e descarta o resto.',
+            'Nenhum nome, nenhum e-mail, nenhum endereço. O site não sabe quem você é entre uma visita e outra, só o que este navegador marcou.',
+          ],
+        },
+        {
+          title: 'Um aparelho, um navegador',
+          paragraphs: [
+            'A mesma pessoa em outro navegador, numa janela anônima ou em outro computador começa do zero. Limpar os dados do site apaga o progresso, e o navegador também pode descartar o armazenamento quando o disco enche.',
+            'É exatamente por isso que o login existe: uma conta leva essas marcas para um servidor, para seguirem você. A página da conta diz, sem rodeio, que essa sincronização ainda não foi construída.',
+          ],
+        },
+        {
+          title: 'Levar na mão',
+          paragraphs: [
+            'O menu Progresso exporta as marcas em JSON e importa de volta. Copie o arquivo antes de trocar de computador, formatar o disco ou limpar o navegador: importar um snapshot devolve todas as marcas que ele carrega.',
+            'O mesmo menu tem Zerar, que apaga tudo o que este navegador guarda. Ele pergunta antes e não tem volta.',
+          ],
+        },
+      ],
+      menuLabel: 'Abrir o menu de progresso',
+      menuHint: 'O menu na barra de cima tem exportar, importar e zerar.',
+      tracksLabel: 'Ver as trilhas',
+    };
+---
+
+<BaseLayout
+  title={documentTitle(copy.title, locale)}
+  description={copy.description}
+  locale={locale}
+  currentPath={currentPath}
+  alternatePt={alternatePt}
+  alternateEn={alternateEn}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="t-display">{copy.title}</h1>
+      <p class="t-lead page-lead">{copy.lead}</p>
+    </header>
+
+    {
+      copy.sections.map((section, index) => (
+        <section class="block" aria-labelledby={`progress-${index}`}>
+          <h2 id={`progress-${index}`} class="t-head">
+            {section.title}
+          </h2>
+          {section.paragraphs.map((paragraph) => (
+            <p class="prose-line">{paragraph}</p>
+          ))}
+        </section>
+      ))
+    }
+
+    <p class="t-small menu-hint">
+      {copy.menuHint}
+    </p>
+
+    <p class="back">
+      <a class="link-prose" href={getLocalizedPath('/tracks', locale)}>{copy.tracksLabel}</a>
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-block: clamp(1rem, 2.5vw, 2rem) 0;
+  }
+
+  .page-lead {
+    max-width: 58ch;
+    margin-block-start: 0.75rem;
+    color: var(--ink-secondary);
+  }
+
+  .block {
+    margin-block-start: var(--section-gap);
+    max-inline-size: 62ch;
+  }
+
+  .prose-line {
+    margin-block-start: 0.85rem;
+    color: var(--ink-secondary);
+  }
+
+  .menu-hint {
+    margin-block-start: var(--block-gap);
+    color: var(--ink-muted);
+  }
+
+  .back {
+    margin-block-start: var(--block-gap);
+  }
+</style>

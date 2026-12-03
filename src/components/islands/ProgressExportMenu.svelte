@@ -9,13 +9,15 @@
 
   import Button from '@/components/ui/Button.svelte';
   import Dialog from '@/components/ui/Dialog.svelte';
-  import { t, type Locale } from '@/lib/i18n';
+  import { getLocalizedPath, t, type Locale } from '@/lib/i18n';
   import { studyState } from '@/lib/study-state.svelte';
 
   let { locale, initialOpen = false }: { locale: Locale; /** Storybook/tests: open the panel on mount instead of waiting for a click. */ initialOpen?: boolean } = $props();
 
   let open = $state(untrack(() => initialOpen));
   let importText = $state('');
+
+const progressHref = $derived(getLocalizedPath('/progresso', locale));
   let confirmingReset = $state(false);
   let feedback = $state<{ kind: 'ok' | 'error'; message: string } | null>(null);
 
@@ -121,7 +123,11 @@
         class="w-full border-b border-border bg-transparent p-1 font-mono text-xs leading-5 text-ink-secondary"
       ></textarea>
       <div class="flex flex-wrap gap-2">
-        <Button variant="outline" size="sm" onclick={download}>
+        <p class="t-small">
+        <a class="underline" href={progressHref}>{locale === 'en' ? 'How progress works' : 'Como o progresso funciona'}</a>
+      </p>
+
+      <Button variant="outline" size="sm" onclick={download}>
           <Download class="size-4" aria-hidden="true" focusable="false" />
           JSON
         </Button>
