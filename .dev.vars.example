@@ -1,0 +1,19 @@
+# Copy this file to `.dev.vars` to enable the real GitHub OAuth flow.
+#   cp .dev.vars.example .dev.vars
+#
+# Without these two values the site runs in credential-less mode: the login
+# route signs a local development identity and never contacts GitHub.
+
+# OAuth app "Client ID". Create the app under the `linhagem-tech` organisation:
+#   https://github.com/organizations/linhagem-tech/settings/applications
+# and set its Authorization callback URL to:
+#   https://linhagem.dev.br/api/auth/github/callback
+GITHUB_CLIENT_ID=
+
+# OAuth app "Client secret". Read at runtime on the Worker only; never shipped
+# to the client and never logged. Generate it on the same settings page.
+GITHUB_CLIENT_SECRET=
+
+# There is no SESSION_SECRET to set. Sessions are signed by Astro's session API
+# backed by the `SESSION` KV binding in wrangler.jsonc — the cookie carries only
+# a session id, and the data lives in KV. No secret is needed for the cookie.

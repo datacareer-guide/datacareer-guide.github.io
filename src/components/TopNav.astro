@@ -8,6 +8,7 @@
  */
 import ProgressExportMenu from '@/components/islands/ProgressExportMenu.svelte';
 import SearchDialog from '@/components/islands/SearchDialog.svelte';
+import AuthButton from '@/components/islands/AuthButton.svelte';
 import ThemeToggle from '@/components/islands/ThemeToggle.svelte';
 import {
   getLocalizedPath,
@@ -97,6 +98,7 @@ const isActive = (path: string): boolean =>
     <div class="ml-auto flex items-center gap-5">
       <SearchDialog client:idle locale={locale} />
       <ProgressExportMenu client:idle locale={locale} />
+      <AuthButton client:idle locale={locale} />
       <ThemeToggle client:idle locale={locale} />
 
       <span class="hidden items-center gap-1.5 text-[0.9375rem] sm:flex">

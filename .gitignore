@@ -12,3 +12,8 @@ storybook-static/
 
 # Wrangler's local state: D1 databases and KV emulation used by `astro dev`.
 .wrangler/
+
+# Local secrets for wrangler/astro dev (OAuth credentials).
+.dev.vars
+.dev.vars.*
+!.dev.vars.example

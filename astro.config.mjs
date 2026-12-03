@@ -14,6 +14,11 @@ export default defineConfig({
   // Static by default: every page builds to a file. A route that sets
   // `prerender = false` runs on the Worker instead (the waitlist is the first).
   output: 'static',
+  // Sessions are backed by the `SESSION` KV binding (see wrangler.jsonc); the
+  // Cloudflare adapter wires that driver in. The login session lives 30 days.
+  session: {
+    ttl: 60 * 60 * 24 * 30,
+  },
   adapter: cloudflare({ imageService: 'compile' }),
   i18n: {
     defaultLocale: 'pt',

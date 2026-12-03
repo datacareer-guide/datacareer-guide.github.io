@@ -1,0 +1,15 @@
+---
+/**
+ * EN account page. On-demand (not prerendered) because it reads the session.
+ */
+import AccountView from '@/views/AccountView.astro';
+import { isDevelopmentUser, readSessionUser } from '@/lib/auth';
+
+export const prerender = false;
+
+const session = Astro.session;
+const user = session ? await readSessionUser(session) : null;
+const development = user !== null && isDevelopmentUser(user);
+---
+
+<AccountView locale="en" user={user} development={development} />

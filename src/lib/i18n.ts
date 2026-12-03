@@ -151,6 +151,10 @@ const pt = {
   'waitlist.readTracks': 'Conhecer as trilhas',
   'waitlist.followRepo': 'Acompanhar o repositório',
 
+  'auth.signIn': 'Entrar',
+  'auth.signOut': 'Sair',
+  'auth.development': 'Identidade de desenvolvimento',
+
   'footer.license': 'Licença',
   'footer.contribute': 'Contribuir',
   'footer.github': 'GitHub',
@@ -262,6 +266,10 @@ const en: Record<TranslationKey, string> = {
     "The waitlist is not open yet: we haven't connected it to a delivery service. In the meantime, read the tracks or follow the repository.",
   'waitlist.readTracks': 'Read the tracks',
   'waitlist.followRepo': 'Follow the repository',
+
+  'auth.signIn': 'Sign in',
+  'auth.signOut': 'Sign out',
+  'auth.development': 'Development identity',
 
   'footer.license': 'License',
   'footer.contribute': 'Contribute',
