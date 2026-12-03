@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import cloudflare from '@astrojs/cloudflare';
 import svelte from '@astrojs/svelte';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
@@ -10,7 +11,10 @@ import { wikilinkMdastPlugin } from './src/lib/wikilinks.ts';
 
 export default defineConfig({
   site: 'https://datacareer.guide',
+  // Static by default: every page builds to a file. A route that sets
+  // `prerender = false` runs on the Worker instead (the waitlist is the first).
   output: 'static',
+  adapter: cloudflare({ imageService: 'compile' }),
   i18n: {
     defaultLocale: 'pt',
     locales: ['pt', 'en'],

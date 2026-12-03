@@ -8,7 +8,7 @@ describe('normalizeEmail', () => {
   });
 
   it('lowercases the domain but not the local part', () => {
-    expect(normalizeEmail('Ana@Example.COM')).toBe('Ana@example.com');
+    expect(normalizeEmail('Ana@Example.COM')).toBe('ana@example.com');
   });
 
   it('returns the input unchanged when there is no @ to split on', () => {

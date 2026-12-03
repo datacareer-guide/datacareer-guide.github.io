@@ -19,9 +19,9 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 bun run build >/dev/null
-cp node_modules/axe-core/axe.min.js dist/axe.min.js
+cp node_modules/axe-core/axe.min.js dist/client/axe.min.js
 
-cat > dist/__axe.html <<'HTML'
+cat > dist/client/__axe.html <<'HTML'
 <!doctype html><html><head><meta charset="utf-8"><title>axe</title></head><body><pre id="out">running</pre><script>
 (async () => {
   const targets = (new URLSearchParams(location.search).get('p') || '/').split(',');
@@ -53,7 +53,7 @@ cat > dist/__axe.html <<'HTML'
 </script></body></html>
 HTML
 
-python3 -m http.server "$PORT" --bind 127.0.0.1 --directory dist >/dev/null 2>&1 &
+python3 -m http.server "$PORT" --bind 127.0.0.1 --directory dist/client >/dev/null 2>&1 &
 SERVER=$!
 trap 'kill $SERVER 2>/dev/null || true' EXIT
 sleep 1

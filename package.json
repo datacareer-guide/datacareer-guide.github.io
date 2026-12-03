@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "check": "astro sync && astro check && svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
-    "build": "astro build && bunx pagefind --site dist",
+    "build": "astro build && bunx pagefind --site dist/client",
     "preview": "astro preview",
     "storybook": "storybook dev -p 6006",
     "storybook:build": "storybook build -o storybook-static",
@@ -38,6 +38,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@astrojs/cloudflare": "^14.4.10",
     "@storybook/addon-a11y": "^9",
     "@storybook/addon-docs": "^9",
     "@storybook/svelte": "^9",
