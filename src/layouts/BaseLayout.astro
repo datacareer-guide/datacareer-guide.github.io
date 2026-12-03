@@ -26,6 +26,9 @@ interface Props {
    * timed simulado turns it off, because during the run only the run matters.
    */
   chrome?: boolean;
+  /** Override the automatic hreflang alternate for routes whose slug differs between locales. */
+  alternatePt?: string;
+  alternateEn?: string;
 }
 
 const {
@@ -35,12 +38,14 @@ const {
   currentPath = Astro.url.pathname,
   pagefindBody = true,
   chrome = true,
+  alternatePt,
+  alternateEn,
 } = Astro.props;
 
 const site = Astro.site ?? new URL(Astro.url.origin);
 const canonical = new URL(currentPath, site).href;
-const ptHref = new URL(getLocalizedPath(currentPath, 'pt'), site).href;
-const enHref = new URL(getLocalizedPath(currentPath, 'en'), site).href;
+const ptHref = new URL(alternatePt ?? getLocalizedPath(currentPath, 'pt'), site).href;
+const enHref = new URL(alternateEn ?? getLocalizedPath(currentPath, 'en'), site).href;
 const htmlLang = locale === 'en' ? 'en' : 'pt-BR';
 ---
 
@@ -79,7 +84,7 @@ const htmlLang = locale === 'en' ? 'en' : 'pt-BR';
       {t(locale, 'nav.skipToContent')}
     </a>
 
-    {chrome && <TopNav locale={locale} currentPath={currentPath} />}
+    {chrome && <TopNav locale={locale} currentPath={currentPath} alternatePt={alternatePt} alternateEn={alternateEn} />}
 
     <main id="main-content" class="flex-1" data-pagefind-body={pagefindBody ? '' : undefined}>
       <slot />

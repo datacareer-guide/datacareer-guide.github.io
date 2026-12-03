@@ -20,13 +20,18 @@ import {
 interface Props {
   locale: Locale;
   currentPath?: string;
+  /** Override the locale-switch target for routes whose slug differs between locales. */
+  alternatePt?: string;
+  alternateEn?: string;
 }
 
-const { locale, currentPath = Astro.url.pathname } = Astro.props;
+const { locale, currentPath = Astro.url.pathname, alternatePt, alternateEn } = Astro.props;
 
 const barePath = stripLocalePrefix(currentPath);
 const homeHref = getLocalizedPath('/', locale);
 const otherLocale: Locale = locale === 'en' ? 'pt' : 'en';
+const switchHref = (target: Locale): string =>
+  (target === 'en' ? alternateEn : alternatePt) ?? getLocalizedPath(currentPath, target);
 
 const destinations = [
   { key: 'nav.tracks', path: '/tracks' },
@@ -96,7 +101,7 @@ const isActive = (path: string): boolean =>
 
       <span class="hidden items-center gap-1.5 text-[0.9375rem] sm:flex">
         <a
-          href={getLocalizedPath(currentPath, 'pt')}
+          href={switchHref('pt')}
           hreflang="pt-BR"
           aria-current={locale === 'pt' ? 'true' : undefined}
           class:list={[locale === 'pt' ? 'text-ink' : 'text-ink-muted hover:text-ink']}
@@ -105,7 +110,7 @@ const isActive = (path: string): boolean =>
         </a>
         <span class="text-ink-muted" aria-hidden="true">·</span>
         <a
-          href={getLocalizedPath(currentPath, 'en')}
+          href={switchHref('en')}
           hreflang="en"
           aria-current={locale === 'en' ? 'true' : undefined}
           class:list={[locale === 'en' ? 'text-ink' : 'text-ink-muted hover:text-ink']}
@@ -160,7 +165,7 @@ const isActive = (path: string): boolean =>
           </nav>
 
           <a
-            href={getLocalizedPath(currentPath, otherLocale)}
+            href={switchHref(otherLocale)}
             hreflang={otherLocale === 'en' ? 'en' : 'pt-BR'}
             class="mt-3 flex min-h-12 items-center text-[0.9375rem] text-ink-muted"
           >

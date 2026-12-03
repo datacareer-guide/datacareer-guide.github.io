@@ -139,6 +139,18 @@ const pt = {
   'consent.targeting': 'Personalização',
   'consent.privacyLink': 'Sobre privacidade',
 
+  'waitlist.email': 'E-mail',
+  'waitlist.placeholder': 'voce@exemplo.com',
+  'waitlist.submit': 'Entrar na lista de espera',
+  'waitlist.submitting': 'Enviando…',
+  'waitlist.success': 'Você entrou na lista. Avisaremos quando abrirmos.',
+  'waitlist.invalid': 'Digite um e-mail válido, como voce@exemplo.com.',
+  'waitlist.error': 'Não conseguimos enviar agora. Tente de novo em instantes.',
+  'waitlist.notConfigured':
+    'A lista de espera ainda não está aberta: ainda não a ligamos a um serviço de envio. Enquanto isso, você pode conhecer as trilhas ou acompanhar o repositório.',
+  'waitlist.readTracks': 'Conhecer as trilhas',
+  'waitlist.followRepo': 'Acompanhar o repositório',
+
   'footer.license': 'Licença',
   'footer.contribute': 'Contribuir',
   'footer.github': 'GitHub',
@@ -238,6 +250,18 @@ const en: Record<TranslationKey, string> = {
   'consent.analytics': 'Analytics',
   'consent.targeting': 'Personalization',
   'consent.privacyLink': 'About privacy',
+
+  'waitlist.email': 'Email',
+  'waitlist.placeholder': 'you@example.com',
+  'waitlist.submit': 'Join the waitlist',
+  'waitlist.submitting': 'Sending…',
+  'waitlist.success': "You're on the list. We'll write when it opens.",
+  'waitlist.invalid': 'Enter a valid email, like you@example.com.',
+  'waitlist.error': "We couldn't send that right now. Try again in a moment.",
+  'waitlist.notConfigured':
+    "The waitlist is not open yet: we haven't connected it to a delivery service. In the meantime, read the tracks or follow the repository.",
+  'waitlist.readTracks': 'Read the tracks',
+  'waitlist.followRepo': 'Follow the repository',
 
   'footer.license': 'License',
   'footer.contribute': 'Contribute',
