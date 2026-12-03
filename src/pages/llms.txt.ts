@@ -82,6 +82,7 @@ export const GET: APIRoute = async () => {
   out.push('');
   out.push(line('Flashcards', '/flashcards', 'A deck per note, studied one card at a time.'));
   out.push(line('Mock exams', '/certifications', 'Timed practice graded by exam domain.'));
+  out.push(line('About', '/sobre', 'Why the site exists, who writes it, and what stays free.'));
   out.push(line('How to contribute', '/contributing', 'The shapes the content layer accepts.'));
   out.push(line('Privacy', '/privacy', 'What the site measures and what it stores.'));
   out.push('');

@@ -133,3 +133,22 @@ faz sentido depois que a tabela `users` existir.
   um registro por questão.
 - **Um dispositivo por conta ou vários?** Vários é o ponto da feature; o custo é
   resolver conflito de escrita, que a regra do `updated_at` já resolve.
+
+## 4. Autoria e contribuição por conteúdo
+
+O dono quer que cada conteúdo carregue **quem escreveu e quem contribuiu**. Hoje o
+`author` do JSON-LD é a organização, o que é honesto enquanto uma pessoa escreve
+tudo, e deixa de ser quando a comunidade entra.
+
+O que o dado precisa antes da interface:
+
+- `authors: string[]` e `contributors: string[]` por entrada (nota, lição, curso),
+  com ids estáveis de pessoa, não nomes soltos;
+- uma tabela/coleção `people` com id, nome, GitHub e site opcional;
+- no JSON-LD, `author` passa a apontar para `Person` quando houver pessoa;
+- na página, "escrito por" e "revisado por" separados, com link para o perfil;
+- no `/contributing`, o passo a passo de como aparecer como contribuidor.
+
+Decisão pendente: contribuição vira linha em `CONTRIBUTORS.md` (como hoje) ou
+passa a ser dado por arquivo, com histórico? A segunda é a única que responde
+"quem escreveu esta lição".

@@ -1,0 +1,188 @@
+---
+/**
+ * About. Written from the owner's answers, in his voice, without promises the
+ * site cannot keep: open knowledge as a principle, written content free, the
+ * rest undecided.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { REPO_URL } from '@/lib/site';
+import { documentTitle, getLocalizedPath, type Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEn = locale === 'en';
+
+const currentPath = isEn ? '/en/about' : '/sobre';
+const alternatePt = '/sobre';
+const alternateEn = '/en/about';
+
+const copy = isEn
+  ? {
+      title: 'About',
+      description:
+        'Why Linhagem exists, who writes it, where the content comes from, what stays free, and where the site is today.',
+      lead: 'Linhagem is a career guide for people who work with data, written by one person in the open. The written content is free and stays free.',
+      sections: [
+        {
+          title: 'Why it exists',
+          paragraphs: [
+            'In 2022 I wanted more purpose. People kept asking me what to study, which path to take, where to start, and I liked writing about it. Doing it on my own blog felt small, so I put it in a public repository to get help from the community. It did not work: nobody helped, and I did not keep it up either.',
+            'What brought it back is what happened to the field. A lot of people stopped learning and started delegating to a model. I think knowing the fundamentals is still a real difference, and the fundamentals are exactly what a model will not build for you.',
+            'Two things pushed it off the paper this time: Teo Me Why stopped publishing, and the market filled with paid courses. I believe in open knowledge. That is the principle, not a marketing line.',
+          ],
+        },
+        {
+          title: 'Who it is for',
+          paragraphs: [
+            'People deciding whether to enter data, people thinking about moving from another area, and people who already work with it and want to organise what they know.',
+            'Certifications are part of it, but they are the smallest part. The syllabus is there because it is a good outline to follow, not because a certificate is the goal.',
+          ],
+        },
+        {
+          title: 'Where the content comes from',
+          paragraphs: [
+            'Mostly from my own study, chasing strong references in each area instead of rewriting the first search result. The exam syllabi are transcribed from the vendors official guides, which is why every certification page links back to the source document.',
+            'Transcribing the syllabus is not the point. It is the skeleton I will use to add my own way of explaining each subject, as that writing gets done.',
+          ],
+        },
+        {
+          title: 'What is free',
+          paragraphs: [
+            'The written content is free, fully, and will stay that way. There is no company behind the site and no paid course to sell.',
+            'Other things may come later: an assistant, generated practice, interactive labs, review of a readers project. I would like all of it to be free and I have not decided how to pay for it. If some of it ever sits behind a payment, the pages that exist today stay where they are: open.',
+          ],
+        },
+        {
+          title: 'Where the site is today',
+          paragraphs: [
+            'A skeleton. The structure, the tracks, the certification syllabi and the study tools exist; most of the lessons do not. The target is to have something reasonable by 7 January 2027.',
+            'Every page that is still empty says so, which is why the site carries a Previa tag, and why the mock course is labelled as a mock.',
+          ],
+        },
+      ],
+      contactTitle: 'Contact',
+      contactText: 'An issue in the repository is the way to reach me.',
+      repoLabel: 'Open the repository',
+      notesLabel: 'Read the notes',
+    }
+  : {
+      title: 'Sobre',
+      description:
+        'Por que o Linhagem existe, quem escreve, de onde vem o conteúdo, o que continua gratuito e em que ponto o site está hoje.',
+      lead: 'O Linhagem é um guia de carreira em dados escrito por uma pessoa, aberto. O conteúdo escrito é gratuito e continua gratuito.',
+      sections: [
+        {
+          title: 'Por que existe',
+          paragraphs: [
+            'Em 2022 eu queria mais propósito. As pessoas me perguntavam o que estudar, que caminho seguir, por onde começar, e eu gostava de escrever sobre isso. Fazer no meu blog parecia pequeno, então coloquei num repositório público para ter ajuda da comunidade. Não deu certo: ninguém ajudou, e eu também não me dediquei.',
+            'O que trouxe de volta foi o que aconteceu com a área. Muita gente parou de aprender e começou a delegar para um modelo. Eu acredito que saber os fundamentos continua sendo um diferencial real, e fundamento é justamente o que um modelo não constrói por você.',
+            'Duas coisas fizeram sair do papel desta vez: o Teo Me Why parou de publicar, e o mercado encheu de curso pago. Eu acredito em conhecimento aberto. Isso é princípio, não frase de divulgação.',
+          ],
+        },
+        {
+          title: 'Para quem',
+          paragraphs: [
+            'Quem está decidindo se entra em dados, quem pensa em migrar de outra área e quem já trabalha com isso e quer organizar o que sabe.',
+            'Certificações fazem parte, mas são a menor parte. A ementa está ali porque é um bom roteiro para seguir, não porque o certificado seja o objetivo.',
+          ],
+        },
+        {
+          title: 'De onde vem o conteúdo',
+          paragraphs: [
+            'Principalmente do meu próprio estudo, buscando referências fortes em cada área em vez de reescrever o primeiro resultado de busca. As ementas de prova são transcritas dos guias oficiais dos fornecedores, e é por isso que cada página de certificação aponta de volta para o documento original.',
+            'Transcrever a ementa não é o ponto. Ela é o esqueleto onde eu vou acrescentar o meu jeito de explicar cada assunto, conforme essa escrita for acontecendo.',
+          ],
+        },
+        {
+          title: 'O que é gratuito',
+          paragraphs: [
+            'O conteúdo escrito é gratuito, inteiro, e continua assim. Não existe empresa por trás do site nem curso pago para vender.',
+            'Outras coisas podem vir depois: assistente, prática gerada, laboratórios interativos, revisão do projeto de quem lê. Eu gostaria que tudo fosse gratuito e não decidi como pagar por isso. Se algum dia algo ficar atrás de pagamento, as páginas que existem hoje ficam onde estão: abertas.',
+          ],
+        },
+        {
+          title: 'Onde o site está',
+          paragraphs: [
+            'Um esqueleto. A estrutura, as trilhas, as ementas das certificações e as ferramentas de estudo existem; a maior parte das lições não. A meta é ter algo razoável até 7 de janeiro de 2027.',
+            'Toda página ainda vazia diz que está vazia, e é por isso que o site carrega a etiqueta de Prévia, e que o curso de demonstração se chama demonstração.',
+          ],
+        },
+      ],
+      contactTitle: 'Contato',
+      contactText: 'Uma issue no repositório é o jeito de falar comigo.',
+      repoLabel: 'Abrir o repositório',
+      notesLabel: 'Ler as notas',
+    };
+---
+
+<BaseLayout
+  title={documentTitle(copy.title, locale)}
+  description={copy.description}
+  locale={locale}
+  currentPath={currentPath}
+  alternatePt={alternatePt}
+  alternateEn={alternateEn}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="t-display">{copy.title}</h1>
+      <p class="t-lead page-lead">{copy.lead}</p>
+    </header>
+
+    {
+      copy.sections.map((section, index) => (
+        <section class="block" aria-labelledby={`about-${index}`}>
+          <h2 id={`about-${index}`} class="t-head">
+            {section.title}
+          </h2>
+          {section.paragraphs.map((paragraph) => (
+            <p class="prose-line">{paragraph}</p>
+          ))}
+        </section>
+      ))
+    }
+
+    <section class="block" aria-labelledby="about-contact">
+      <h2 id="about-contact" class="t-head">{copy.contactTitle}</h2>
+      <p class="prose-line">{copy.contactText}</p>
+      <p class="links">
+        <a class="link-prose" href={`${REPO_URL}/issues`} rel="noreferrer noopener" target="_blank">
+          {copy.repoLabel}
+        </a>
+        <a class="link-prose" href={getLocalizedPath('/notes', locale)}>{copy.notesLabel}</a>
+      </p>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-block: clamp(1rem, 2.5vw, 2rem) 0;
+  }
+
+  .page-lead {
+    max-width: 58ch;
+    margin-block-start: 0.75rem;
+    color: var(--ink-secondary);
+  }
+
+  .block {
+    margin-block-start: var(--section-gap);
+    max-inline-size: 62ch;
+  }
+
+  .prose-line {
+    margin-block-start: 0.85rem;
+    color: var(--ink-secondary);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    margin-block-start: 0.9rem;
+  }
+</style>
