@@ -310,7 +310,7 @@ Rules:
 - **`hreflang`** pairs are emitted from `translationKey`; pages without a counterpart emit a
   self-referencing canonical only.
 - **Sitemap** (`@astrojs/sitemap`) includes both trees; `site` is fixed at
-  `https://datacareer.guide` so absolute URLs and canonicals are correct.
+  `https://linhagem.dev.br` so absolute URLs and canonicals are correct.
 
 ## 8. Search
 

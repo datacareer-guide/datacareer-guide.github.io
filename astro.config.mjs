@@ -10,7 +10,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { wikilinkMdastPlugin } from './src/lib/wikilinks.ts';
 
 export default defineConfig({
-  site: 'https://datacareer.guide',
+  site: 'https://linhagem.dev.br',
   // Static by default: every page builds to a file. A route that sets
   // `prerender = false` runs on the Worker instead (the waitlist is the first).
   output: 'static',
