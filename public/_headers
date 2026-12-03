@@ -1,0 +1,6 @@
+# Until the site is announced, nothing here should be indexed: the content is
+# seeds, one course is a mock, and an indexed preview competes with the real
+# thing later. Delete this file on launch day; robots.txt already allows
+# everything and is correct for that moment.
+/*
+  X-Robots-Tag: noindex, nofollow

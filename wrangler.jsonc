@@ -15,6 +15,10 @@
     "binding": "ASSETS",
     "not_found_handling": "404-page"
   },
+  // Public values only. The client secret is a Worker secret, never here.
+  "vars": {
+    "GITHUB_CLIENT_ID": "Ov23liUmUbijiTXUSA9e"
+  },
   "observability": {
     "enabled": true
   },
@@ -23,7 +27,7 @@
     {
       "binding": "DB",
       "database_name": "linhagem",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "b13860ce-ae2f-43c3-9d04-a7922fed39ec",
       "migrations_dir": "migrations"
     }
   ],
@@ -31,7 +35,7 @@
   "kv_namespaces": [
     {
       "binding": "SESSION",
-      "id": "00000000000000000000000000000000"
+      "id": "1842f0eaced74cbfbd6d9ddfaa2c14f0"
     }
   ]
 }
