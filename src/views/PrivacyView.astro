@@ -24,11 +24,11 @@ const copy = isEn
   ? {
       title: 'Privacy and cookies',
       description:
-        'How Linhagem handles data: no accounts, no server-side storage, consent-gated Google Tag Manager GTM-M5J5H4R, and three local storage keys you can clear at any time.',
+        'How Linhagem handles data: the waitlist e-mail you choose to submit, consent-gated Google Tag Manager GTM-M5J5H4R, and the local storage keys you can clear at any time.',
       updatedLabel: 'Last updated',
-      updated: '2 December 2026',
+      updated: '3 December 2026',
       intro:
-        'Linhagem is a static site. Reading it does not create an account, does not store anything on a server we control, and does not require a cookie to display content. This page states what is measured, on which lawful basis, and how to withdraw a choice.',
+        'Linhagem is a static site. Reading it does not create an account, does not require a cookie to display content, and writes nothing to a server. Two things do reach a server: an e-mail you choose to submit to the waitlist, and analytics you choose to allow. This page states what is collected, on which lawful basis, and how to withdraw a choice.',
       sections: [
         {
           id: 'controller',
@@ -37,6 +37,19 @@ const copy = isEn
           paragraphs: [
             'Linhagem is an open-source project maintained by its contributors. There is no company behind it and no commercial data product is built on your reading behaviour.',
             'The project repository is the single point of contact for privacy requests, including access, correction and deletion: open an issue at ' + REPO_HANDLE + '. Requests are answered in the repository, in public, unless the request itself contains personal data. In that case, say so and it will be handled privately.',
+          ],
+        },
+        {
+          id: 'waitlist',
+          kind: 'waitlist',
+          title: 'Waitlist',
+          paragraphs: [
+            'If you submit an e-mail on the waitlist, we keep that address to tell you when the site opens. It is the only personal data this site stores on a server.',
+            'Recorded: the e-mail address, the date and time of the submission, and the click source when the page reports one. Nothing else: no name, no IP address tied to the record, no browsing history.',
+            'Lawful basis: consent, given when you submit the form (LGPD art. 7, I; GDPR art. 6(1)(a)). Telling you when the site opens is the only purpose. There is no newsletter, no offer, and the address is not sold, rented or shared.',
+            'Where it lives: a Cloudflare D1 database. Cloudflare runs the site and the database as the infrastructure provider, and like any server it logs requests for a short period for security, under its own policy.',
+            'How long: until the opening notice is sent, and for up to six months after that so anyone can still ask to be removed. After that the records are deleted.',
+            'To leave earlier: open an issue in the repository asking for removal. The removal happens in the database and is confirmed in the issue, without exposing the address.',
           ],
         },
         {
@@ -128,9 +141,9 @@ const copy = isEn
       description:
         'Como o Linhagem trata dados: sem contas, sem armazenamento em servidor, Google Tag Manager GTM-M5J5H4R condicionado a consentimento e três chaves de armazenamento local que você pode limpar quando quiser.',
       updatedLabel: 'Última atualização',
-      updated: '2 de dezembro de 2026',
+      updated: '3 de dezembro de 2026',
       intro:
-        'A Linhagem é um site estático. Ler não cria conta, não guarda nada em servidor nosso e não exige cookie para exibir conteúdo. Esta página diz o que é medido, com qual base legal, e como revogar uma escolha.',
+        'O Linhagem é um site estático. Ler não cria conta, não exige cookie para exibir conteúdo e não grava nada em servidor. Duas coisas chegam a um servidor: um e-mail que você escolhe enviar para a lista de espera, e a medição que você escolhe permitir. Esta página diz o que é coletado, com qual base legal, e como revogar uma escolha.',
       sections: [
         {
           id: 'controlador',
@@ -139,6 +152,19 @@ const copy = isEn
           paragraphs: [
             'A Linhagem é um projeto de código aberto mantido por seus colaboradores. Não há empresa por trás dele nem produto comercial construído sobre o seu comportamento de leitura.',
             'O repositório do projeto é o ponto único de contato para pedidos de privacidade, incluindo acesso, correção e exclusão: abra uma issue em ' + REPO_HANDLE + '. Os pedidos são respondidos no repositório, em público, a menos que o próprio pedido contenha dado pessoal. Nesse caso, diga isso e o tratamento será privado.',
+          ],
+        },
+        {
+          id: 'lista-de-espera',
+          kind: 'waitlist',
+          title: 'Lista de espera',
+          paragraphs: [
+            'Se você enviar um e-mail na lista de espera, guardamos esse endereço para avisar quando o site abrir. É o único dado pessoal que este site armazena em servidor.',
+            'O que fica gravado: o endereço de e-mail, a data e a hora do envio e, quando a página informa, a origem do clique. Nada além disso: sem nome, sem IP associado ao registro, sem histórico de navegação.',
+            'Base legal: consentimento, dado no momento em que você envia o formulário (LGPD art. 7, I; GDPR art. 6(1)(a)). Avisar quando o site abre é a única finalidade. Não existe boletim, não existe oferta, e o endereço não é vendido, alugado ou compartilhado.',
+            'Onde fica: banco D1 da Cloudflare. A Cloudflare hospeda o site e o banco como fornecedora de infraestrutura e, como todo servidor, registra requisições por um período curto para segurança, sob a política dela.',
+            'Por quanto tempo: até o aviso de abertura ser enviado e por até seis meses depois, para que qualquer pessoa ainda possa pedir remoção. Passado esse prazo, os registros são apagados.',
+            'Para sair antes: abra uma issue no repositório pedindo a remoção. A remoção acontece no banco e é confirmada na issue, sem expor o endereço.',
           ],
         },
         {
