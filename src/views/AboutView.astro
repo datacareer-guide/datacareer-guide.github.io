@@ -31,7 +31,6 @@ const copy = isEn
           paragraphs: [
             'In 2022 I wanted more purpose. People kept asking me what to study, which path to take, where to start, and I liked writing about it. Doing it on my own blog felt small, so I put it in a public repository to get help from the community. It did not work: nobody helped, and I did not keep it up either.',
             'What brought it back is what happened to the field. A lot of people stopped learning and started delegating to a model. I think knowing the fundamentals is still a real difference, and the fundamentals are exactly what a model will not build for you.',
-            'Two things pushed it off the paper this time: Teo Me Why stopped publishing, and the market filled with paid courses. I believe in open knowledge. That is the principle, not a marketing line.',
           ],
         },
         {
@@ -63,6 +62,13 @@ const copy = isEn
           ],
         },
       ],
+      teo: {
+        lead: 'Two things pushed it off the paper this time: ',
+        name: 'Teo Me Why',
+        mid: ' ',
+        claim: 'stopped publishing',
+        tail: ', and the market filled with paid courses. I believe in open knowledge. That is the principle, not a marketing line.',
+      },
       contactTitle: 'Contact',
       contactText: 'An issue in the repository is the way to reach me.',
       repoLabel: 'Open the repository',
@@ -79,7 +85,6 @@ const copy = isEn
           paragraphs: [
             'Em 2022 eu queria mais propósito. As pessoas me perguntavam o que estudar, que caminho seguir, por onde começar, e eu gostava de escrever sobre isso. Fazer no meu blog parecia pequeno, então coloquei num repositório público para ter ajuda da comunidade. Não deu certo: ninguém ajudou, e eu também não me dediquei.',
             'O que trouxe de volta foi o que aconteceu com a área. Muita gente parou de aprender e começou a delegar para um modelo. Eu acredito que saber os fundamentos continua sendo um diferencial real, e fundamento é justamente o que um modelo não constrói por você.',
-            'Duas coisas fizeram sair do papel desta vez: o Teo Me Why parou de publicar, e o mercado encheu de curso pago. Eu acredito em conhecimento aberto. Isso é princípio, não frase de divulgação.',
           ],
         },
         {
@@ -111,6 +116,13 @@ const copy = isEn
           ],
         },
       ],
+      teo: {
+        lead: 'Duas coisas fizeram sair do papel desta vez: o ',
+        name: 'Teo Me Why',
+        mid: ' ',
+        claim: 'parou de publicar',
+        tail: ', e o mercado encheu de curso pago. Eu acredito em conhecimento aberto. Isso é princípio, não frase de divulgação.',
+      },
       contactTitle: 'Contato',
       contactText: 'Uma issue no repositório é o jeito de falar comigo.',
       repoLabel: 'Abrir o repositório',
@@ -141,6 +153,25 @@ const copy = isEn
           {section.paragraphs.map((paragraph) => (
             <p class="prose-line">{paragraph}</p>
           ))}
+          {index === 0 && (
+            <p class="prose-line">
+              {copy.teo.lead}
+              <a class="link-prose" href="https://teomewhy.org" rel="noreferrer noopener" target="_blank">
+                {copy.teo.name}
+              </a>
+              {copy.teo.mid}
+              <a
+                class="link-prose"
+                href="https://youtu.be/-ohdO4haESQ"
+                rel="noreferrer noopener"
+                target="_blank"
+                title={copy.teo.name}
+              >
+                {copy.teo.claim}
+              </a>
+              {copy.teo.tail}
+            </p>
+          )}
         </section>
       ))
     }
