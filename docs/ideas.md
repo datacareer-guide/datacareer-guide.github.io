@@ -78,8 +78,12 @@ Escopo `read:user`, que devolve `id`, `login`, `name` e `avatar_url`.
 Sobre o avatar: usar `avatar_url` na navbar faz **toda página vista por uma pessoa
 logada** carregar uma imagem de `avatars.githubusercontent.com`. Isso é uma
 requisição a terceiro por pageview, o que é rastreamento de fato e custa LCP.
-Decisão: monograma na navbar, avatar só em `/conta`. Se um dia quisermos o avatar
-em todo lugar, ele é baixado no login e servido do nosso domínio, com cache.
+
+Decisão tomada: **monograma na navbar** (implementado, `lib/monogram.ts`), avatar
+real só em `/conta`. O passo seguinte, quando o avatar importar, é **baixar uma
+vez no login** e servir do nosso domínio: `R2` para o arquivo, caminho estável no
+`users` (`avatar_key`), `Cache-Control` longo e revalidação na troca de foto. Só
+faz sentido depois que a tabela `users` existir.
 
 ### Fundação (sem isso, nenhuma feature abaixo existe)
 
