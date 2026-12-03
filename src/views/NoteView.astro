@@ -13,6 +13,7 @@ import { getNoteBySlug, loadSiteData } from '@/lib/content-loader';
 import { getLocalGraph, getStudyForNote, noteHref, trackHref } from '@/lib/graph';
 import { documentTitle, getLocalizedPath, t, type Locale } from '@/lib/i18n';
 import { repoFileUrl } from '@/lib/site';
+import { breadcrumbNode, noteNode, organizationNode, websiteNode } from '@/lib/structured-data';
 
 interface Props {
   locale: Locale;
@@ -94,6 +95,24 @@ const copy = isEn
         'Esta nota ainda não foi traduzida para o inglês, então a versão em português é servida.',
       fallbackCta: 'Ajude a traduzir no GitHub',
     };
+
+const noteUrl = noteHref(locale, slug);
+const jsonLd = [
+  organizationNode(),
+  websiteNode(locale),
+  breadcrumbNode([
+    { name: copy.home, url: getLocalizedPath('/', locale) },
+    { name: copy.notes, url: getLocalizedPath('/notes', locale) },
+    { name: noteTitle, url: noteUrl },
+  ]),
+  noteNode({
+    name: noteTitle,
+    description: entry.data.summary,
+    url: noteUrl,
+    locale,
+    dateModified: entry.data.updatedAt,
+  }),
+];
 ---
 
 <BaseLayout
@@ -101,6 +120,7 @@ const copy = isEn
   description={entry.data.summary}
   locale={locale}
   currentPath={noteHref(locale, note.slug)}
+  jsonLd={jsonLd}
 >
   <div class="wrap note-wrap">
     <nav class="crumbs t-small" aria-label={isEn ? 'Breadcrumb' : 'Trilha de navegação'} data-pagefind-ignore>

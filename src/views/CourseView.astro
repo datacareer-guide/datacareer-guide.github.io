@@ -11,6 +11,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getCourse, listLessonsByCourse, loadSiteData } from '@/lib/content-loader';
 import { certHref, courseHref, trackHref } from '@/lib/graph';
 import { documentTitle, getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
+import { breadcrumbNode, courseNode, organizationNode, websiteNode } from '@/lib/structured-data';
 
 interface Props {
   locale: Locale;
@@ -170,9 +171,26 @@ const copy = isEn
     };
 
 const courseUrl = courseHref(locale, courseId);
+
+const jsonLd = [
+  organizationNode(),
+  websiteNode(locale),
+  breadcrumbNode([
+    { name: copy.home, url: getLocalizedPath('/', locale) },
+    { name: copy.tracks, url: getLocalizedPath('/tracks', locale) },
+    { name: pickLocalized(track.title, locale), url: trackHref(locale, track.id) },
+    { name: title, url: courseUrl },
+  ]),
+  courseNode({
+    name: title,
+    description: summary,
+    url: courseUrl,
+    locale,
+  }),
+];
 ---
 
-<BaseLayout title={documentTitle(title, locale)} description={summary} locale={locale} currentPath={courseUrl}>
+<BaseLayout title={documentTitle(title, locale)} description={summary} locale={locale} currentPath={courseUrl} jsonLd={jsonLd}>
   <div class="wrap">
     <nav class="crumbs t-small" aria-label={copy.tracks}>
       <a href={getLocalizedPath('/', locale)}>{copy.home}</a>

@@ -10,6 +10,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import { loadSiteData, listLessonsByCourse } from '@/lib/content-loader';
 import { certHref, getStudyForCert, noteHref, trackHref } from '@/lib/graph';
 import { documentTitle, getLocalizedPath, pickLocalized, type Locale } from '@/lib/i18n';
+import { breadcrumbNode, courseNode, organizationNode, websiteNode } from '@/lib/structured-data';
 
 interface Props {
   locale: Locale;
@@ -184,6 +185,23 @@ const quickLinks = [
 
 const objectiveTotal = domains.reduce((sum, domain) => sum + domain.objectives.length, 0);
 const noteTotal = relatedNotes.length;
+
+const certUrl = certHref(locale, cert.id);
+const jsonLd = [
+  organizationNode(),
+  websiteNode(locale),
+  breadcrumbNode([
+    { name: copy.home, url: getLocalizedPath('/', locale) },
+    { name: copy.certifications, url: getLocalizedPath('/certifications', locale) },
+    { name: certTitle, url: certUrl },
+  ]),
+  courseNode({
+    name: certTitle,
+    description: certSummary !== '' ? certSummary : certTitle,
+    url: certUrl,
+    locale,
+  }),
+];
 ---
 
 <BaseLayout
@@ -191,6 +209,7 @@ const noteTotal = relatedNotes.length;
   description={certSummary !== '' ? certSummary : certTitle}
   locale={locale}
   currentPath={certHref(locale, cert.id)}
+  jsonLd={jsonLd}
 >
   <div class="wrap">
     <nav class="crumbs t-small" aria-label={isEn ? 'Breadcrumb' : 'Trilha de navegação'} data-pagefind-ignore>
