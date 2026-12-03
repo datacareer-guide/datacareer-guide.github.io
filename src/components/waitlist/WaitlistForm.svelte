@@ -23,9 +23,12 @@
   const repo = REPO_URL;
 
   let {
+    layout = 'stacked',
     locale,
     initialState,
   }: {
+    /** `inline` sits in a band on the home page: one row, label hidden visually. */
+    layout?: 'stacked' | 'inline';
     locale: Locale;
     /** Storybook/tests: render a fixed state instead of reading the env and the form. */
     initialState?: FormState;
@@ -121,7 +124,7 @@
       </p>
     </div>
   {:else}
-    <form onsubmit={onSubmit} novalidate>
+    <form onsubmit={onSubmit} novalidate class:inline={layout === 'inline'}>
       <div class="field">
         <label for="dcg-waitlist-email">{t(locale, 'waitlist.email')}</label>
         <input
@@ -196,6 +199,28 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 1rem;
+  }
+
+  /* One row on the home band: field and button side by side, label for readers. */
+  form.inline {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  form.inline .field {
+    flex: 1 1 18rem;
+    min-width: 0;
+  }
+
+  form.inline .field label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .field {

@@ -21,7 +21,7 @@ const links = [
   { label: locale === 'en' ? 'Progress' : 'Progresso', href: getLocalizedPath('/progresso', locale), external: false },
   {
     label: locale === 'en' ? 'Waitlist' : 'Lista de espera',
-    href: locale === 'en' ? '/en/waitlist' : '/lista-de-espera',
+    href: `${getLocalizedPath('/', locale)}#lista-de-espera`,
     external: false,
   },
   {

@@ -6,6 +6,7 @@
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Plate from '@/components/ds/Plate.svelte';
+import WaitlistForm from '@/components/waitlist/WaitlistForm.svelte';
 import { loadSiteData } from '@/lib/content-loader';
 import { certHref, noteHref, trackHref } from '@/lib/graph';
 import { getLocalizedPath, homeTitle, pickLocalized, type Locale } from '@/lib/i18n';
@@ -92,6 +93,9 @@ const plateFocus = { x: 240, y: 76, label: specimen.title };
 
 const copy = isEn
   ? {
+      bandTitle: 'In development',
+      bandText:
+        'The site opens in pieces, starting with the Data Engineering and Analytics Engineering tracks. Leave an e-mail and we tell you when it opens. One message, nothing else.',
       title: 'A career in data',
       description:
         'Data career tracks laid out in tiers. Each module says what it needs first, which note covers it, and which exam domain it prepares.',
@@ -117,6 +121,9 @@ const copy = isEn
       noNote: 'no note',
     }
   : {
+      bandTitle: 'Em desenvolvimento',
+      bandText:
+        'O site abre aos poucos, começando pelas trilhas de Engenharia de Dados e Analytics Engineering. Deixe um e-mail e avisamos quando abrir. Uma mensagem, nada além disso.',
       title: 'Carreira em dados',
       description:
         'Trilhas de carreira em dados divididas em níveis. Cada módulo diz o que exige antes, qual nota o explica e para qual prova ele prepara.',
@@ -151,6 +158,18 @@ const homeHref = getLocalizedPath('/', locale);
   locale={locale}
   currentPath={homeHref}
 >
+  <!-- The waitlist is the first thing on the page, not a page of its own: the
+       project is unfinished and the reader should know before reading. -->
+  <section class="waitlist-band" id="lista-de-espera" aria-labelledby="dcg-waitlist-title">
+    <div class="wrap waitlist-band-inner">
+      <div class="waitlist-band-copy">
+        <h2 id="dcg-waitlist-title" class="waitlist-band-title">{copy.bandTitle}</h2>
+        <p class="waitlist-band-text">{copy.bandText}</p>
+      </div>
+      <WaitlistForm client:load layout="inline" {locale} />
+    </div>
+  </section>
+
   <!-- Hero: the plate beside the headline; the text sits low in the frame. -->
   <section class="hero" aria-labelledby="dcg-hero-title">
     <div class="wrap hero-grid">
@@ -394,5 +413,40 @@ const homeHref = getLocalizedPath('/', locale);
     .tier-list {
       grid-template-columns: 1fr;
     }
+  }
+
+  .waitlist-band {
+    background-color: var(--surface);
+    padding-block: clamp(0.9rem, 2vw, 1.35rem);
+  }
+
+  .waitlist-band-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 2.5rem;
+  }
+
+  .waitlist-band-copy {
+    flex: 1 1 26rem;
+    min-width: 0;
+  }
+
+  .waitlist-band-title {
+    margin: 0;
+    font-family: var(--font-serif), serif;
+    font-size: 1.0625rem;
+    letter-spacing: -0.01em;
+  }
+
+  .waitlist-band-text {
+    margin: 0.2rem 0 0;
+    font-size: var(--step-small);
+    color: var(--ink-muted);
+    max-inline-size: 62ch;
+  }
+
+  .waitlist-band :global(form) {
+    flex: 1 1 24rem;
   }
 </style>
