@@ -9,3 +9,6 @@ storybook-static/
 
 # design working files (screenshots, drafts)
 .taste-skill/
+
+# Wrangler's local state: D1 databases and KV emulation used by `astro dev`.
+.wrangler/
