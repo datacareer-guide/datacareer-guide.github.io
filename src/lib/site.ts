@@ -7,8 +7,8 @@
  * the privacy contact, the "edit this page" links and the waitlist fallback.
  */
 
-export const REPO_OWNER = 'datacareer-guide';
-export const REPO_NAME = 'datacareer-guide.github.io';
+export const REPO_OWNER = 'linhagem-tech';
+export const REPO_NAME = 'site';
 export const REPO_BRANCH = 'main';
 
 /** `github.com/<owner>/<repo>`, for prose that names the repository. */

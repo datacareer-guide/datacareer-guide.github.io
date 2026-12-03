@@ -12,7 +12,7 @@ const meta = {
     previousHref: null,
     endHref: '/courses/demo-module',
     links: [
-      { label: 'MIT License', href: 'https://github.com/datacareer-guide/datacareer-guide.github.io/blob/main/LICENSE', external: true },
+      { label: 'MIT License', href: 'https://github.com/linhagem-tech/site/blob/main/LICENSE', external: true },
       { label: 'Contribuir', href: '/contributing' },
       { label: 'Privacidade', href: '/privacy' },
     ],
